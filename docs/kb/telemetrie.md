@@ -110,6 +110,9 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 1700 | Debug | `Server/Trash/TrashLog` | Papierkorb aufgelistet: Anzahl Einträge |
 | 1701 | Information | `Server/Trash/TrashLog` | Papierkorb-Anfrage beantwortet: Aktion, Eintrag-Id, Ergebnis |
 | 1702 | Information | `Server/Trash/TrashLog` | Papierkorb geleert: Anzahl Einträge endgültig entfernt |
+| 1800 | Debug | `Server/Deadlines/DeadlinesLog` | Fristen aufgelistet: Umfang (`open`, `with-done`, `upcoming`, `document`), Anzahl Einträge |
+| 1801 | Information | `Server/Deadlines/DeadlinesLog` | Fristenanfrage beantwortet: Aktion (`add`, `change`, `confirm`, `dismiss`, `done`, `reopen`), Frist- bzw. Dokument-Id, Ergebnis |
+| 1802 | Information | `Server/Deadlines/DeadlinesLog` | Anfrage zu den Fristarten beantwortet: Aktion, Ergebnis |
 | 2000 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat gestartet, Intervall in s |
 | 2001 | Warning | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nicht geschrieben (nur der erste Fehler eines Ausfalls) |
 | 2002 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nach einem Ausfall wieder geschrieben |
@@ -439,6 +442,15 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 5807 | Warning | `Application/Deadlines/DeadlineStageLog` | Fristenstufe nach dem letzten Versuch aufgegeben; das Dokument bleibt fertig |
 | 5808 | Warning | `Application/Deadlines/DeadlineStageLog` | Fristenversuch hat den Anspruch verloren; Ergebnis verworfen |
 | 5809 | Error | `Application/Deadlines/DeadlineStageLog` | Ergebnis der Fristenstufe nicht speicherbar: Ausnahmetyp; der Auftrag läuft nach Ablauf der Sperre erneut |
+| 5830 | Information | `Application/Deadlines/DeadlineLog` | Frist bestätigt: Frist-, Dokument-, Konto-Id |
+| 5831 | Information | `Application/Deadlines/DeadlineLog` | Frist verworfen: Frist-, Dokument-, Konto-Id |
+| 5832 | Information | `Application/Deadlines/DeadlineLog` | Frist erledigt: Frist-, Dokument-, Konto-Id |
+| 5833 | Information | `Application/Deadlines/DeadlineLog` | Frist wieder geöffnet: Frist-, Dokument-, Konto-Id |
+| 5834 | Information | `Application/Deadlines/DeadlineLog` | Frist geändert: Frist-, Dokument-, Konto-Id, Art (nie Text, Datum, Betrag) |
+| 5835 | Information | `Application/Deadlines/DeadlineLog` | Frist von Hand angelegt: Frist-, Dokument-, Konto-Id, Art |
+| 5836 | Warning | `Application/Deadlines/DeadlineLog` | Friständerung abgelehnt: Konto-Id, Ergebnis (`NotFound`, `Invalid`, `Conflict`), Aktion, Frist-Id (leer beim Anlegen); ein unsichtbares oder nicht bearbeitbares Dokument meldet `DocumentChangeGuard` mit der Dokument-Id (Klassifizierungs-Ereignis) |
+| 5837 | Information | `Application/Deadlines/DeadlineLog` | Fristarten eines Kontos gespeichert: Konto-Id, Anzahl Arten |
+| 5838 | Warning | `Application/Deadlines/DeadlineLog` | Änderung der Fristarten abgelehnt: Konto-Id, Ergebnis |
 
 Web.Client: Die Ereignisse erscheinen nur in der Browser-Konsole und enthalten nur Sprachkürzel,
 Größen, Anzahlen, Statuscodes, Dauern und technische Fehlernamen – nie Dateinamen, Titel,

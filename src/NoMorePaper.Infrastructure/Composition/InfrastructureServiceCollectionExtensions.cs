@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using NoMorePaper.Application.Classification;
+using NoMorePaper.Application.Deadlines;
 using NoMorePaper.Application.Documents;
 using NoMorePaper.Application.Editing;
 using NoMorePaper.Application.Heartbeat;
@@ -13,6 +14,7 @@ using NoMorePaper.Application.Processing;
 using NoMorePaper.Application.Search;
 using NoMorePaper.Application.Trash;
 using NoMorePaper.Infrastructure.Classification;
+using NoMorePaper.Infrastructure.Deadlines;
 using NoMorePaper.Infrastructure.Documents;
 using NoMorePaper.Infrastructure.Editing;
 using NoMorePaper.Infrastructure.Heartbeat;
@@ -53,6 +55,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<ISearchIndex, PostgresSearchIndex>();
         services.AddScoped<IClassificationStore, ClassificationStore>();
         services.AddScoped<IDocumentFieldsStore, EfDocumentFieldsStore>();
+        services.AddScoped<IDeadlineStore, EfDeadlineStore>();
         services.AddSingleton<IAppLinks>(provider => new ConfiguredAppLinks(
             configuration[InfrastructureSettings.PublicUrlKey], provider.GetRequiredService<ILogger<ConfiguredAppLinks>>()));
         services.AddInputs();

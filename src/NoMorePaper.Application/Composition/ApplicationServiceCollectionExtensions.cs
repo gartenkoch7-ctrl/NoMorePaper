@@ -41,6 +41,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ConfigureMailbox>();
         services.AddAccounts();
         services.AddClassification();
+        services.AddDeadlines();
         return services;
     }
 

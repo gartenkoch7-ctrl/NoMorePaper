@@ -58,7 +58,7 @@ Daraus abgeleitet (Planer, aus Code und ADRs):
 - [x] Stufe `Deadlines`: Vorfilter, eigener Prompt + Schema, Prüfungen (Datum/Betrag im Text, Plausibilität), Abschluss
       in der Warteschlange; Übergabe/Bearbeitung/Erkennung neu setzen die Stufe richtig zurück
 - [x] Bestand nachholen (nur bei F7 = ja), niedrige Priorität
-- [ ] Anwendungsfälle + Endpunkte: auflisten, nächste Fristen, je Dokument, bestätigen, verwerfen, erledigt/wieder offen,
+- [x] Anwendungsfälle + Endpunkte: auflisten, nächste Fristen, je Dokument, bestätigen, verwerfen, erledigt/wieder offen,
       bearbeiten, von Hand anlegen (F8), Fristart-Einstellungen lesen/ändern
 - [ ] Seite `/fristen` (Gruppen, Aktionen, Bearbeiten in der Zeile), Abschnitt „Fristarten“ in `/fristen/einstellungen`
 - [ ] Startseite „Nächste Fristen“; Viewer-Abschnitt „Fristen“ (F8)
