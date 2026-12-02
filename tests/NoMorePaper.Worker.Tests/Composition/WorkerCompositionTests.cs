@@ -16,6 +16,10 @@ namespace NoMorePaper.Worker.Tests.Composition;
 /// </summary>
 public sealed class WorkerCompositionTests : IDisposable
 {
+    // M5 step 0 adds the stage; package P1b registers its runner and empties this list. No job reaches the
+    // stage before that, since recognition still removes its job when done.
+    private static readonly JobStage[] s_stagesWithoutRunnerYet = [JobStage.Deadlines];
+
     private readonly DirectoryInfo _dataRoot = Directory.CreateTempSubdirectory("nomorepaper-composition-tests-");
 
     public void Dispose() => _dataRoot.Delete(recursive: true);
@@ -42,7 +46,9 @@ public sealed class WorkerCompositionTests : IDisposable
         var scope = app.Services.CreateAsyncScope();
         await using (scope)
         {
-            Assert.All(Enum.GetValues<JobStage>(), stage => Assert.NotNull(scope.ServiceProvider.GetKeyedService<IStageRunner>(stage)));
+            Assert.All(
+                Enum.GetValues<JobStage>().Except(s_stagesWithoutRunnerYet),
+                stage => Assert.NotNull(scope.ServiceProvider.GetKeyedService<IStageRunner>(stage)));
         }
 
         Assert.NotEmpty(app.Services.GetServices<IHostedService>());

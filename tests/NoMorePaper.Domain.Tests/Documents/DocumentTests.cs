@@ -24,6 +24,19 @@ public sealed class DocumentTests
     }
 
     [Fact]
+    public void MarkDeadlinesScanned_KeepsTheLastTimeInUtc()
+    {
+        var document = Document.Receive("Letter", s_receivedAt, s_owner, isPrivate: false);
+        Assert.Null(document.DeadlineScanAt);
+
+        document.MarkDeadlinesScanned(s_receivedAt.ToOffset(TimeSpan.FromHours(1)));
+        document.MarkDeadlinesScanned(s_receivedAt.AddDays(1));
+
+        Assert.Equal(s_receivedAt.AddDays(1), document.DeadlineScanAt);
+        Assert.Equal(TimeSpan.Zero, document.DeadlineScanAt!.Value.Offset);
+    }
+
+    [Fact]
     public void Receive_StoresTheTimeInUtc()
     {
         var document = Document.Receive("Letter", s_receivedAt.ToOffset(TimeSpan.FromHours(1)), s_owner, isPrivate: false);

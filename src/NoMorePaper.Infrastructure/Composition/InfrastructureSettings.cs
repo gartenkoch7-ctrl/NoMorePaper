@@ -21,6 +21,12 @@ public static class InfrastructureSettings
     /// <summary>Data root when <see cref="DataPathKey"/> is not set: the volume mounted in the containers.</summary>
     public const string DefaultDataPath = "/data";
 
+    /// <summary>
+    /// Address of the app as the household reaches it, https only (env <c>NoMorePaper__PublicUrl</c>), e.g.
+    /// <c>https://nomorepaper.tailnet-name.ts.net</c>; links in calendar events and the integration API (M5).
+    /// </summary>
+    public const string PublicUrlKey = "NoMorePaper:PublicUrl";
+
     /// <summary>Shared by Server and Worker so each can unprotect what the other protected.</summary>
     public const string DataProtectionApplicationName = "NoMorePaper";
 }

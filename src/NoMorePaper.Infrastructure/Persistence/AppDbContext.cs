@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using NoMorePaper.Domain.Classification;
+using NoMorePaper.Domain.Deadlines;
 using NoMorePaper.Domain.Documents;
 using NoMorePaper.Infrastructure.Accounts;
 using NoMorePaper.Infrastructure.Heartbeat;
@@ -32,6 +33,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<DocumentType> DocumentTypes => Set<DocumentType>();
 
     public DbSet<Tag> Tags => Set<Tag>();
+
+    public DbSet<Deadline> Deadlines => Set<Deadline>();
 
     // Pinned, so the model is the same at design time (migrations) and at run time, whatever the
     // Identity options say: version 1 has no passkey table (sign-in is user name and password only).
