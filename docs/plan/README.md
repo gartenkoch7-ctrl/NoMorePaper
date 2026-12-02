@@ -15,7 +15,7 @@ vorführen** kann.
 | M4 | [Eingänge](m4-eingaenge.md) | PWA-Kamera mit Kantenerkennung, Ansagen und Auto-Auslöser; Scanner-Ordner (Samba); Mail mit Spam-Prüfung durch das LLM; iCloud-Sync (nach Nutzertest, ADR-0018); Seite „Eingänge“ (ADR-0024) | L | in develop 2026-11-19 (ohne iCloud) – iPhone-/NVDA-Prüfung, iCloud-Test und Spur D offen |
 | M4u | [Neue Oberfläche (Stitch)](m4u-oberflaeche.md) | Theme, Seitenleiste mit 5 Hauptpunkten, Seiten Anmelden, Dokumente, Dokument ansehen (Reiter „Erkannter Text“), Eingänge nach den [Stitch-Entwürfen](../ui/stitch/README.md); restliche Seiten angleichen | M | in develop 2026-11-23 (CI grün) – NVDA- und iPhone-Prüfung durch den Nutzer offen |
 | M4b | [Scan-Bearbeitung](m4b-scan-bearbeitung.md) | Seiten drehen/löschen/umsortieren/zuschneiden, zusammenfügen/teilen, Stapel-Trennung als Vorschlag, Versionen + Papierkorb (ADR-0013); Umsetzung ADR-0025 | L | in develop 2026-12-02 – NVDA-Prüfung durch den Nutzer, Messung Trennung (12 Stapel), CI offen |
-| M5 | Fristen, Kalender & Home Assistant | Fristen erkennen und auflisten, Fristarten mit Übernahme-/Vorlauf-Einstellung, iCloud-Kalender per CalDAV (ADR-0012), API-Token, HA-Integration (HACS) mit Sensoren und Erinnerungen | L | offen |
+| M5 | [Fristen, Kalender & Home Assistant](m5-fristen-kalender-ha.md) | Fristen erkennen und auflisten, Fristarten mit Übernahme-/Vorlauf-Einstellung, iCloud-Kalender per CalDAV (ADR-0012), API-Token, HA-Integration (HACS) mit Sensoren und Erinnerungen | L | geplant 2026-12-02 – Fragen F1–F18 entschieden 2026-12-02, Stitch S0 offen |
 | M6 | Verträge & Kosten | Verträge mit LLM-Vorschlag, Kostenübersicht nach Kategorie und Jahr, Kündigungsfrist → Frist, Preiserhöhung erkennen (ADR-0014) | M | offen |
 | M7 | Backup, Steuer-Export & Release 1.0 | Verschlüsseltes Backup mit getestetem Restore, Steuer-Export, Doku, Tag `v1.0.0` | M | offen |
 
@@ -37,7 +37,7 @@ M0 ─► M1 ─► M2 ─┬─► M3 ─┬─► M5 ─► M6 ─┐
 - M4u und M4b laufen gleichzeitig: Das Backend von M4b (Schritt 0, Spuren A, C-Server, D) braucht
   M4u nicht; die Oberfläche von M4b (Spur B, `/papierkorb`) startet erst nach M4u Spur C, damit sie
   gleich im neuen Design entsteht.
-- M5 braucht die Fristen-Felder aus M3.
+- M5 baut auf der Erkennung aus M3 auf (eigener zweiter LLM-Durchlauf für Fristen; M3 hat keine Fristen-Felder angelegt).
 - M6 braucht Fristen und Kalender aus M5 (Kündigungsfristen laufen als normale Fristen).
 
 ## Querschnittsregeln für alle Meilensteine
