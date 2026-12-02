@@ -151,6 +151,22 @@ Integrationsbranch, steuernde Sitzung. Reihenfolge: ADR → Domain → Schema/Mi
 
 - **Telemetrie:** 3051 (Adresse fehlt/ungültig). **Akzeptanz:** Build ohne Warnungen, alle Tests grün; DT für Datum (alle F6-Fälle),
   Regel (privat, Papierkorb, jede Übernahme, vorbei), Titel; MigrationTests mit neuen Tabellen.
+- **Umgesetzt (2026-12-02), Abweichungen – gelten für die Spuren:**
+  - `Deadline`: `Dismiss(at)`, `Reopen(at)` (aus `Done` **und** `Dismissed`), `Change(kind, date, time, what, at)`; `Confirm`,
+    `Dismiss`, `MarkDone` nur aus `Open`; zusätzlich `IsOverdue(today)` (offen, Tag vorbei, nicht Termin/Ablauf).
+  - `Document.MarkDeadlinesScanned(at)` setzt `DeadlineScanAt`.
+  - `RelativeSpan(amount, RelativeUnit { Days, Weeks, Months })` für `DeadlineDate.Resolve`; Datum > Tag+Monat > relativ.
+  - `DeadlineEligibility.For(deadline, document, accountId, setting, today)` → `DateOnly?` (Erinnerungstag oder `null`);
+    Überladung `For(deadline, bool documentVisible, setting, today)` für Abfragen, die Sichtbarkeit schon filtern;
+    `RemindOn(deadline, setting)`. `DeadlineDefaults.Complete(stored)` → eine Einstellung je Art.
+  - `deadlines.amount` `numeric(18,4)` wie `documents.amount` (statt 12,2: `Money` erlaubt 4 Nachkommastellen).
+  - `calendar_connections.status`/`problem` als Text (`Ok`/`AuthFailed`/`Throttled`/`Failing`; Problem-Klasse ≤ 32);
+    `calendar_events` mit FK auf `calendar_connections` (cascade) und Index `deadline_id`. `api_tokens`: Check `octet_length(hash) = 32`.
+  - `DeadlineCreateDto(Kind, DueDate, DueTime?, What?)` **ohne** `DocumentId` (steht in der Route). V1: eigenes `DeadlineKindV1Dto`.
+    `CalendarConnectRequestDto` und `ApiTokenCreatedDto` geben in `ToString()` nichts Geheimes aus.
+  - `WorkerCompositionTests`: `JobStage.Deadlines` steht in `s_stagesWithoutRunnerYet` – **P1b entfernt den Eintrag**.
+  - `docker-compose.yml`/`.env.example`: `NOMOREPAPER_PUBLIC_URL` → `NoMorePaper__PublicUrl` (Server und Worker).
+    `NoMorePaper:TimeZone` ist noch nicht angelegt (P1d/P2b).
 
 ## Paket P0u – UI-Grundlagen · Modell: **Sonnet** · Effort: `medium`
 

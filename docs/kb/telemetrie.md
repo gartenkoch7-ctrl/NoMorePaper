@@ -65,6 +65,16 @@ Blöcke M4b ([Detailplan](../plan/features/m4b-scan-bearbeitung-detail.md)), bel
 
 Block der Startseite (M4u Spur E): Web.Client 4950–4999 (Startseite).
 
+Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), reserviert in Schritt 0:
+- Server 1800–1849 (Fristen, `DeadlinesLog`), 1850–1879 (Kalender, `CalendarLog`), 1900–1949 (Token und `/api/v1`,
+  `IntegrationLog`).
+- Worker 2700–2749 (Kalender-Abgleich, `CalendarSyncLog`), 2750–2769 (Fristen-Bestand, `DeadlineBacklogLog`).
+- Infrastructure 3050–3099 (3051 App-Adresse `LinksLog`; CalDAV `CalDavLog` ab 3052), 3450–3469 (LLM-Prüfung der Fristen,
+  `DeadlineAssessorLog`).
+- Web.Client 4050–4099 (Fristen, Start, Viewer), 4150–4179 (Kalender-Abschnitt), 4250–4279 (Zugriffsschlüssel).
+- Application 5800–5829 (Stufe `Deadlines`, `DeadlineStageLog`), 5830–5869 (Fristen, `DeadlineLog`), 5900–5949 (Kalender),
+  5950–5979 (Token).
+
 ## Katalog
 
 ### Log-Ereignisse
@@ -134,6 +144,7 @@ Block der Startseite (M4u Spur E): Web.Client 4950–4999 (Startseite).
 | 3000 | Information | `Infrastructure/Persistence/PersistenceLog` | Migration beginnt, Anzahl bekannter Migrationen |
 | 3001 | Information | `Infrastructure/Persistence/PersistenceLog` | Schema aktuell, Dauer in ms |
 | 3002 | Error | `Infrastructure/Persistence/PersistenceLog` | Migration fehlgeschlagen |
+| 3051 | Warning | `Infrastructure/Links/LinksLog` | App-Adresse `NoMorePaper:PublicUrl` fehlt (`missing`) oder ist keine gültige https-Adresse (`invalid`); Termine und `/api/v1` ohne Link. Einmal je Prozessstart, nie die Adresse selbst |
 | 3100 | Information | `Infrastructure/Documents/DocumentStorageLog` | Datei gespeichert: Art, Dokument-Id, Bereich (`inbox`/`archive`), Größe in Bytes |
 | 3101 | Warning | `Infrastructure/Documents/DocumentStorageLog` | Speichern fehlgeschlagen (nur Ausnahmetyp, keine Meldung mit Pfad); die halbe Datei wurde verworfen |
 | 3102 | Information | `Infrastructure/Documents/DocumentStorageLog` | Original vom Eingang ins Archiv verschoben |

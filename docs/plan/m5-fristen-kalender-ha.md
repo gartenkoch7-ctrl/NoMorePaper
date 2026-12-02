@@ -44,13 +44,13 @@ Daraus abgeleitet (Planer, aus Code und ADRs):
 ## Aufgaben
 
 ### 0. Gemeinsame Bausteine (Schritt 0)
-- [ ] ADR-0028 „Fristen, Kalender-Abgleich und Integrations-API“ (Antworten auf F1–F18)
-- [ ] Domain `Deadlines/`: `Deadline`, Fristarten, Zustände, Übernahme, Vorlauf, Werkswerte, Datumsauflösung, Regel
+- [x] ADR-0028 „Fristen, Kalender-Abgleich und Integrations-API“ (Antworten auf F1–F18)
+- [x] Domain `Deadlines/`: `Deadline`, Fristarten, Zustände, Übernahme, Vorlauf, Werkswerte, Datumsauflösung, Regel
       „gehört in Kalender/Erinnerung von Konto X“ (rein, für B und C)
-- [ ] Schema + Migration `Deadlines`: `deadlines`, `deadline_kind_settings`, `calendar_connections`, `calendar_events`,
+- [x] Schema + Migration `Deadlines`: `deadlines`, `deadline_kind_settings`, `calendar_connections`, `calendar_events`,
       `api_tokens`, `documents.deadline_scan_at`; `JobStage.Deadlines`; `SecretPurposes.CalendarPassword`
-- [ ] App-Adresse `NoMorePaper:PublicUrl` + Port `IAppLinks` (Link im Termin und in der API); Contracts aller Spuren
-- [ ] `scripts/check-file-length.ps1` prüft auch `.py`
+- [x] App-Adresse `NoMorePaper:PublicUrl` + Port `IAppLinks` (Link im Termin und in der API); Contracts aller Spuren
+- [x] `scripts/check-file-length.ps1` prüft auch `.py`
 - [ ] Stitch-Nachtrag S0 (17 Fristen, 18 Fristen-Einstellungen, 05 Start, Seitenleiste, Viewer-Abschnitt, 09 Konto) →
       Freigabe; danach UI-Grundlagen (Texte, CSS-Dateien, API-Clients, Navigation „Fristen“)
 
