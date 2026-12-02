@@ -1,0 +1,3 @@
+# Needs Python 3.13 (the version of current Home Assistant); it pins pytest, aiohttp and Home Assistant itself.
+pytest-homeassistant-custom-component
+ruff

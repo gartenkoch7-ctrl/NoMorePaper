@@ -79,3 +79,35 @@ jobs:
           name: test-results
           path: "**/TestResults/**"
           if-no-files-found: ignore
+
+  ha-integration:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: ha-integration/requirements_test.txt
+
+      - name: Install test requirements
+        run: pip install -r ha-integration/requirements_test.txt
+
+      - name: Lint (ruff)
+        run: |
+          ruff check custom_components ha-integration
+          ruff format --check custom_components ha-integration
+
+      - name: Test (pytest)
+        working-directory: ha-integration
+        run: pytest
+
+      # Home Assistant's and HACS's own checks of manifest, translations and repo layout.
+      - uses: home-assistant/actions/hassfest@master
+
+      - uses: hacs/action@main
+        with:
+          category: integration
+          # Brand images are not in home-assistant/brands for a custom repository.
+          ignore: brands

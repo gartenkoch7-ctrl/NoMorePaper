@@ -1,0 +1,61 @@
+blueprint:
+  name: NoMorePaper Fristen-Erinnerung
+  description: >
+    Schickt dir zur gewählten Uhrzeit für jede Frist, an die heute erinnert werden soll,
+    eine Benachrichtigung. Der Text ist der Titel der Frist, zum Beispiel
+    "Zahlung: Stadtwerke". Die Frist selbst kommt aus NoMorePaper; Beträge und
+    Dokumentinhalte gehen nie an Home Assistant.
+  domain: automation
+  source_url: https://github.com/gartenkoch7-ctrl/NoMorePaper/blob/main/ha-integration/blueprints/automation/nomorepaper/fristen_erinnerung.yaml
+  input:
+    reminders_sensor:
+      name: Sensor "Erinnerungen heute"
+      description: Der Sensor der NoMorePaper-Integration mit der Liste der heutigen Erinnerungen.
+      selector:
+        entity:
+          filter:
+            - integration: nomorepaper
+              domain: sensor
+    reminder_time:
+      name: Uhrzeit der Erinnerung
+      description: Zu dieser Uhrzeit wird jeden Tag geprüft und benachrichtigt.
+      default: "08:00:00"
+      selector:
+        time:
+    notify_service:
+      name: Benachrichtigungsdienst
+      description: >
+        Name des Dienstes, zum Beispiel notify.mobile_app_mein_iphone
+        (Companion-App) oder notify.familie (Benachrichtigungsgruppe).
+      default: notify.notify
+      selector:
+        text:
+
+mode: single
+max_exceeded: silent
+
+variables:
+  reminders_sensor: !input reminders_sensor
+  notify_service: !input notify_service
+
+triggers:
+  - trigger: time
+    at: !input reminder_time
+
+conditions:
+  - condition: template
+    value_template: >
+      {{ state_attr(reminders_sensor, 'deadlines') | default([], true) | count > 0 }}
+
+actions:
+  - repeat:
+      for_each: "{{ state_attr(reminders_sensor, 'deadlines') }}"
+      sequence:
+        - action: "{{ notify_service }}"
+          data:
+            title: NoMorePaper
+            message: "{{ repeat.item.title }} ({{ repeat.item.due_date }})"
+            data:
+              # Companion app: tapping the notification opens the document (iOS: url, Android: clickAction).
+              url: "{{ repeat.item.link or '' }}"
+              clickAction: "{{ repeat.item.link or '' }}"
