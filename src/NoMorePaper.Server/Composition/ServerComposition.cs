@@ -7,6 +7,7 @@ using NoMorePaper.Server.Accounts;
 using NoMorePaper.Server.Documents;
 using NoMorePaper.Server.Health;
 using NoMorePaper.Server.Hosting;
+using NoMorePaper.Server.Integration;
 using NoMorePaper.Server.Startup;
 using NoMorePaper.Server.Telemetry;
 
@@ -24,6 +25,7 @@ internal static class ServerComposition
         builder.Services.AddAccountStore();
         builder.Services.AddApplication();
         builder.Services.AddServerAccounts();
+        builder.Services.AddApiTokens();
         builder.Services.AddProblemDetails();
         builder.Services.AddServerForwardedHeaders();
 

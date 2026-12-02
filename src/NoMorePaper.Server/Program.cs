@@ -5,6 +5,7 @@ using NoMorePaper.Server.Deadlines;
 using NoMorePaper.Server.Documents;
 using NoMorePaper.Server.Editing;
 using NoMorePaper.Server.Inputs;
+using NoMorePaper.Server.Integration;
 using NoMorePaper.Server.Search;
 using NoMorePaper.Server.Security;
 using NoMorePaper.Server.Trash;
@@ -44,6 +45,9 @@ api.MapSplitSuggestionEndpoints();
 api.MapTrashEndpoints();
 api.MapEditingEndpoints();
 api.MapDeadlineEndpoints();
+
+// The token API /api/v1 is a group of its own beside /api: API token only, never the cookie (ADR-0028).
+app.MapApiTokens(api);
 app.MapFallbackToFile("index.html");
 
 await app.RunAsync();
