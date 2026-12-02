@@ -8,20 +8,28 @@ public sealed class OpenDocumentFile(IDocumentRepository documents, IDocumentSto
 {
     /// <returns>
     /// The file and its bytes, or <c>null</c> if the document, the file or its bytes do not exist, or
-    /// the document is private to another account.
+    /// the document is private to another account or in the trash.
     /// </returns>
     public async Task<DocumentFileContent?> OpenAsync(Guid id, DocumentFileKind kind, CancellationToken cancellationToken)
     {
         var detail = await documents.GetAsync(id, current.Id, cancellationToken).ConfigureAwait(false);
-        var file = kind == DocumentFileKind.Original ? detail?.Original : detail?.Archive;
-        if (file is null)
+        var file = kind switch
+        {
+            DocumentFileKind.Original => detail?.Original,
+            DocumentFileKind.Archive => detail?.Archive,
+            DocumentFileKind.Edited => detail?.Edited,
+            _ => null,
+        };
+        if (detail is null || file is null)
         {
             return null;
         }
 
         try
         {
-            return new DocumentFileContent(file, storage.OpenRead(id, kind));
+            // An edit never replaces the original; one it drops is no longer named (see EditFinisher), so it is always settled.
+            var settled = kind == DocumentFileKind.Original || !detail.FilesMoving;
+            return new DocumentFileContent(file, storage.OpenRead(id, kind), settled);
         }
         catch (FileNotFoundException)
         {

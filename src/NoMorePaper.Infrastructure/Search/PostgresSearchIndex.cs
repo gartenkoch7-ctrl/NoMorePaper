@@ -24,11 +24,11 @@ public sealed class PostgresSearchIndex(AppDbContext db, ILogger<PostgresSearchI
     // Columns every hit carries besides snippet and rank. @viewer is the account searching.
     private const string HitColumns = """
         d.id AS "Id", d.title AS "Title", d.received_at AS "ReceivedAt",
-        d.is_private AS "IsPrivate", d.owner_id IS NOT DISTINCT FROM @viewer AS "IsMine",
+        d.is_private AS "IsPrivate", d.owner_id IS NOT DISTINCT FROM @viewer AS "IsMine", d.edited_at AS "EditedAt",
         """ + DocumentFilterSql.LabelColumns;
 
-    // Only finished documents the viewer may see; the filters of the list narrow it further.
-    private const string Visible = " WHERE d.state = 'Done' AND (d.owner_id = @viewer OR NOT d.is_private)";
+    // Only finished documents the viewer may see, never those in the trash; the filters of the list narrow it further.
+    private const string Visible = " WHERE d.state = 'Done' AND " + TrashSql.NotInTrash + " AND (d.owner_id = @viewer OR NOT d.is_private)";
 
     private static readonly Histogram<double> s_duration = InfrastructureTelemetry.Meter.CreateHistogram<double>(
         "nomorepaper.search.duration", unit: "ms", description: "Time to answer a search");
@@ -110,5 +110,5 @@ public sealed class PostgresSearchIndex(AppDbContext db, ILogger<PostgresSearchI
 
     private static List<SearchHit> ToHits(List<SearchRow> rows) =>
         [.. rows.Select(row => new SearchHit(
-            row.Id, row.Title, row.ReceivedAt, row.Snippet ?? string.Empty, row.Rank, row.IsPrivate, row.IsMine, row.ToLabels()))];
+            row.Id, row.Title, row.ReceivedAt, row.Snippet ?? string.Empty, row.Rank, row.IsPrivate, row.IsMine, row.ToLabels(), row.EditedAt))];
 }

@@ -40,12 +40,15 @@ else
             </div>
             <div class="doc-view-actions">
                 <ul class="doc-view-downloads" aria-label="@L["ViewerDownloads"]">
-                    <li>
-                        <a class="doc-view-action" href="@DocumentLinks.Original(Id)" download aria-label="@L["DownloadOriginal"]">
-                            <MudIcon Icon="@Icons.Material.Filled.Download" aria-hidden="true" />
-                            <span>@L["DownloadOriginalShort"]</span>
-                        </a>
-                    </li>
+                    @if (_detail.Original is not null)
+                    {
+                        <li>
+                            <a class="doc-view-action" href="@DocumentLinks.Original(Id)" download aria-label="@L["DownloadOriginal"]">
+                                <MudIcon Icon="@Icons.Material.Filled.Download" aria-hidden="true" />
+                                <span>@L["DownloadOriginalShort"]</span>
+                            </a>
+                        </li>
+                    }
                     @if (_detail.Archive is not null)
                     {
                         <li>
@@ -56,6 +59,7 @@ else
                         </li>
                     }
                 </ul>
+                <MoveToTrashButton Detail="_detail" />
             </div>
         </header>
 
@@ -67,6 +71,7 @@ else
                     <div role="tabpanel" id="doc-fields-panel" aria-labelledby="doc-fields-tab" tabindex="0" hidden="@(_tab != FieldsTab)">
                         <DocumentFieldsPanel DocumentId="Id" Title="@_detail.Title" IsMine="_detail.IsMine" OnTitleChanged="OnTitleChanged"
                                              IsPrivate="_detail.IsPrivate" OnPrivacyChanged="OnPrivacyChanged" OnFieldsLoaded="OnFieldsLoaded" />
+                        <VersionsSection Detail="_detail" Fields="_fields" OnEditFinished="ReloadAsync" OnDetailChanged="OnDetailChanged" />
                     </div>
                     <div role="tabpanel" id="doc-text-panel" aria-labelledby="doc-text-tab" tabindex="0" hidden="@(_tab != TextTab)">
                         <RecognizedTextPanel DocumentId="Id" State="_detail.State" Active="@(_tab == TextTab)" />

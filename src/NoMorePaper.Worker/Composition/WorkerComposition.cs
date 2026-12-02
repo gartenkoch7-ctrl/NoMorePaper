@@ -5,11 +5,13 @@ using NoMorePaper.Application.Telemetry;
 using NoMorePaper.Infrastructure.Composition;
 using NoMorePaper.Infrastructure.Ocr;
 using NoMorePaper.Infrastructure.Telemetry;
+using NoMorePaper.Worker.Editing;
 using NoMorePaper.Worker.Heartbeat;
 using NoMorePaper.Worker.Inputs;
 using NoMorePaper.Worker.Processing;
 using NoMorePaper.Worker.Recognition;
 using NoMorePaper.Worker.Telemetry;
+using NoMorePaper.Worker.Trash;
 
 namespace NoMorePaper.Worker.Composition;
 
@@ -27,8 +29,8 @@ internal static class WorkerComposition
         builder.Services.AddHealthChecks().AddCheck<HeartbeatHealthCheck>("heartbeat");
         builder.AddWorkerTelemetry(ApplicationTelemetry.Name, InfrastructureTelemetry.Name);
 
-        // OCR runs only in the Worker, whose image contains the tools (Dockerfile.worker).
-        builder.Services.AddSingleton<ExternalProcess>();
+        // OCR runs only in the Worker, whose image contains the tools (Dockerfile.worker); the
+        // ExternalProcess it uses comes from AddInfrastructure, shared with the page tools.
         builder.Services.AddSingleton<IOcrEngine, OcrMyPdfEngine>();
 
         // Read when first resolved, like the data root of the storage (AddInfrastructure).
@@ -39,6 +41,7 @@ internal static class WorkerComposition
             provider.GetRequiredService<ILogger<WorkingFolder>>()));
         builder.Services.AddSingleton<IWorkingFolder>(provider => provider.GetRequiredService<WorkingFolder>());
         builder.Services.AddHostedService<DocumentProcessor>();
+        builder.Services.AddHostedService<PageBacklogStartup>();
 
         // Recognition by the local LLM (Ollama on the compose network) and its start: model, backlog.
         builder.Services.AddRecognition(builder.Configuration);
@@ -49,6 +52,7 @@ internal static class WorkerComposition
         builder.Services.AddAccountStore();
         builder.Services.AddInputSources(builder.Configuration);
         builder.Services.AddHostedService<InputScheduler>();
+        builder.Services.AddHostedService<TrashPurger>();
 
         return builder;
     }

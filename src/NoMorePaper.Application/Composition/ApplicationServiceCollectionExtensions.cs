@@ -3,11 +3,14 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using NoMorePaper.Application.Accounts;
 using NoMorePaper.Application.Classification;
 using NoMorePaper.Application.Documents;
+using NoMorePaper.Application.Editing;
 using NoMorePaper.Application.Inputs;
 using NoMorePaper.Application.Inputs.Mail;
 using NoMorePaper.Application.Processing;
 using NoMorePaper.Application.Recognition;
 using NoMorePaper.Application.Search;
+using NoMorePaper.Application.Separation;
+using NoMorePaper.Application.Trash;
 
 namespace NoMorePaper.Application.Composition;
 
@@ -30,11 +33,25 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<OpenDocumentFile>();
         services.AddScoped<SearchDocuments>();
         services.AddScoped<SetDocumentPrivacy>();
+        services.AddScoped<MoveDocumentToTrash>();
+        services.AddTrash();
+        services.AddEditing();
         services.AddScoped<ListInputStatus>();
         services.AddScoped<ConfigureMailbox>();
         services.AddAccounts();
         services.AddClassification();
         return services;
+    }
+
+    // Scan editing (M4b track A): requests of the Server; the Worker carries them out (AddStageRunners).
+    private static void AddEditing(this IServiceCollection services)
+    {
+        services.AddScoped<RequestPageEdit>();
+        services.AddScoped<SplitDocument>();
+        services.AddScoped<ISplitRequester>(provider => provider.GetRequiredService<SplitDocument>());
+        services.AddScoped<AppendDocument>();
+        services.AddScoped<ChooseVersions>();
+        services.AddScoped<GetDocumentPages>();
     }
 
     private static void AddClassification(this IServiceCollection services)
@@ -52,6 +69,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<MergeEntries>();
         services.AddScoped<ConfirmOwnerCheck>();
         services.AddScoped<HandOverDocument>();
+        services.AddScoped<AnswerSplitSuggestion>();
     }
 
     private static void AddAccounts(this IServiceCollection services)
@@ -74,6 +92,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ResetWithEmergencyCode>();
         services.AddScoped<GetPreferences>();
         services.AddScoped<ChangePreferences>();
+        services.AddScoped<GetAfterEditing>();
+        services.AddScoped<ChangeAfterEditing>();
     }
 
     /// <summary>
@@ -91,6 +111,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<RecognizeDocument>();
         services.AddScoped<FindContentDuplicate>();
         services.AddScoped<EnqueueBacklog>();
+        services.AddTrashPurge();
+        services.AddStageRunners();
 
         // The background inputs (ADR-0024) take files in without a signed-in account.
         services.AddScoped<IntakeDocument>();
@@ -98,6 +120,26 @@ public static class ApplicationServiceCollectionExtensions
         // The mail input asks the local LLM (IMailAssessor), which only the Worker provides.
         services.AddScoped<MailIntake>();
         services.AddScoped<ProcessMailbox>();
+        return services;
+    }
+
+    /// <summary>
+    /// The runner of each <see cref="JobStage"/>, keyed by the stage (<see cref="ProcessNextDocument"/>).
+    /// Part of <see cref="AddDocumentProcessing"/>; the Worker tests wire it on its own.
+    /// </summary>
+    public static IServiceCollection AddStageRunners(this IServiceCollection services)
+    {
+        services.AddKeyedScoped<IStageRunner, OcrStageRunner>(JobStage.Ocr);
+        services.AddKeyedScoped<IStageRunner, RecognitionStageRunner>(JobStage.Recognition);
+        services.AddKeyedScoped<IStageRunner, SeparationStageRunner>(JobStage.Separation);
+        services.AddKeyedScoped<IStageRunner, EditStageRunner>(JobStage.Edit);
+        services.AddScoped<EditSources>();
+        services.AddScoped<EditFinisher>();
+        services.AddScoped<VersionStep>();
+        services.AddScoped<SplitStep>();
+        services.AddScoped<PageAnalysis>();
+        services.AddScoped<EnqueuePageBacklog>();
+        services.TryAddScoped<IntakeDocument>();
         return services;
     }
 }

@@ -1,7 +1,9 @@
+using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
 using NoMorePaper.Application.Processing;
 using NoMorePaper.Application.Recognition;
 using NoMorePaper.Domain.Documents;
+using NoMorePaper.Infrastructure.Persistence;
 
 namespace NoMorePaper.Infrastructure.Processing;
 
@@ -28,11 +30,9 @@ public sealed partial class JobQueue
         var transaction = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
         await using (transaction.ConfigureAwait(false))
         {
-            // The document first, then the job: deleting a document locks them in this order too (the
-            // job goes by cascade), so the two never wait for each other. A confirmation committed
-            // before is seen below; confirmed fields are never overwritten.
-            await db.Database.ExecuteSqlAsync($"SELECT 1 FROM documents WHERE id = {claim.DocumentId} FOR NO KEY UPDATE", cancellationToken)
-                .ConfigureAwait(false);
+            // The document first, then the job (see LockDocumentAsync). A confirmation committed before
+            // is seen below; confirmed fields are never overwritten.
+            await LockDocumentAsync(claim.DocumentId, cancellationToken).ConfigureAwait(false);
             var job = await LockClaimedJobAsync(claim, cancellationToken).ConfigureAwait(false);
             if (job is null)
             {
@@ -78,24 +78,39 @@ public sealed partial class JobQueue
     /// <inheritdoc />
     public async Task<bool> RequeueRecognitionAsync(Guid documentId, CancellationToken cancellationToken)
     {
-        // One statement in the caller's transaction (ExecuteSql joins it): a new unclaimed job, or
-        // the recognition job reset: a running attempt loses its claim and its result is discarded. An
-        // OCR job is left alone; recognition follows it with the owner of that moment.
+        // In the caller's transaction (ExecuteSql joins it): a new unclaimed job, or the recognition job
+        // reset: a running attempt loses its claim and its result is discarded. A page analysis (an edit
+        // job without planned edit, M4b) becomes the recognition; the backlog reads its pages on a later
+        // start. An OCR or separation job is left alone, recognition follows it with the owner of that
+        // moment; so it does a planned edit, which is told to recognize afterwards (EndEditAsync).
         var stage = nameof(JobStage.Recognition);
+        var edit = nameof(JobStage.Edit);
         var done = nameof(ProcessingState.Done);
         var now = time.GetUtcNow();
+        // {0} stage, {1} now, {2} document, {3} Done, {4} edit.
         var changed = await db.Database.ExecuteSqlAsync(
-            $"""
-            INSERT INTO processing_jobs (document_id, stage, priority, attempt, next_attempt_at)
-            SELECT d.id, {stage}, 0, 0, {now} FROM documents d
-            WHERE d.id = {documentId} AND d.state = {done} AND d.owner_id IS NOT NULL AND d.content_text ~ '\S'
-            ON CONFLICT (document_id) DO UPDATE SET
-                priority = 0, attempt = 0, next_attempt_at = EXCLUDED.next_attempt_at,
-                claim_id = NULL, locked_until = NULL, last_error = NULL
-            WHERE processing_jobs.stage = {stage}
-            """,
+            FormattableStringFactory.Create(
+                $$"""
+                INSERT INTO processing_jobs (document_id, stage, priority, attempt, next_attempt_at)
+                SELECT d.id, {0}, 0, 0, {1} FROM documents d
+                WHERE d.id = {2} AND d.state = {3} AND d.owner_id IS NOT NULL AND d.content_text ~ '\S' AND {{TrashSql.NotInTrash}}
+                ON CONFLICT (document_id) DO UPDATE SET
+                    stage = {0}, priority = 0, attempt = 0, next_attempt_at = EXCLUDED.next_attempt_at,
+                    claim_id = NULL, locked_until = NULL, last_error = NULL
+                WHERE processing_jobs.stage = {0}
+                   OR (processing_jobs.stage = {4}
+                       AND NOT EXISTS (SELECT 1 FROM document_edits e WHERE e.document_id = processing_jobs.document_id))
+                """,
+                stage,
+                now,
+                documentId,
+                done,
+                edit),
             cancellationToken).ConfigureAwait(false);
-        return changed > 0;
+        var afterEdit = await db.Database.ExecuteSqlAsync(
+            $"UPDATE document_edits SET recognize_after = TRUE WHERE document_id = {documentId}",
+            cancellationToken).ConfigureAwait(false);
+        return changed > 0 || afterEdit > 0;
     }
 
     /// <inheritdoc />
@@ -106,14 +121,22 @@ public sealed partial class JobQueue
         var done = nameof(ProcessingState.Done);
         var none = nameof(RecognitionState.None);
         var dueAt = now.ToUniversalTime();
+        // {0} stage, {1} priority, {2} due, {3} Done, {4} no fields.
         return db.Database.ExecuteSqlAsync(
-            $"""
-            INSERT INTO processing_jobs (document_id, stage, priority, attempt, next_attempt_at)
-            SELECT d.id, {stage}, {priority}, 0, {dueAt} FROM documents d
-            WHERE d.state = {done} AND d.recognition = {none} AND d.owner_id IS NOT NULL AND d.content_text ~ '\S'
-              AND NOT EXISTS (SELECT 1 FROM processing_jobs j WHERE j.document_id = d.id)
-            ON CONFLICT (document_id) DO NOTHING
-            """,
+            FormattableStringFactory.Create(
+                $$"""
+                INSERT INTO processing_jobs (document_id, stage, priority, attempt, next_attempt_at)
+                SELECT d.id, {0}, {1}, 0, {2} FROM documents d
+                WHERE d.state = {3} AND d.recognition = {4} AND d.owner_id IS NOT NULL AND d.content_text ~ '\S'
+                  AND {{TrashSql.NotInTrash}}
+                  AND NOT EXISTS (SELECT 1 FROM processing_jobs j WHERE j.document_id = d.id)
+                ON CONFLICT (document_id) DO NOTHING
+                """,
+                stage,
+                priority,
+                dueAt,
+                done,
+                none),
             cancellationToken);
     }
 }

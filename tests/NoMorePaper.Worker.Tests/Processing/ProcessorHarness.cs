@@ -3,6 +3,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using NoMorePaper.Application.Classification;
+using NoMorePaper.Application.Composition;
+using NoMorePaper.Application.Documents;
+using NoMorePaper.Application.Editing;
 using NoMorePaper.Application.Processing;
 using NoMorePaper.Application.Recognition;
 using NoMorePaper.Domain.Documents;
@@ -12,6 +15,7 @@ using NoMorePaper.Infrastructure.Persistence;
 using NoMorePaper.Infrastructure.Processing;
 using NoMorePaper.Infrastructure.Recognition;
 using NoMorePaper.Worker.Processing;
+using NoMorePaper.Worker.Tests.Editing;
 using NoMorePaper.Worker.Tests.Persistence;
 using Xunit;
 
@@ -38,7 +42,17 @@ internal sealed class ProcessorHarness : IAsyncDisposable
     {
         _postgres = postgres;
         _database = database;
+        Storage = new FileSystemDocumentStorage(_dataRoot.FullName, new SkippedDirectorySync(), NullLogger<FileSystemDocumentStorage>.Instance);
+        WorkingFolder = new WorkingFolder(Path.Combine(_dataRoot.FullName, WorkingFolder.FolderName), Time, NullLogger<WorkingFolder>.Instance);
+        WorkingFolder.Prepare();
+
         var services = new ServiceCollection();
+        services.AddSingleton<IDocumentStorage>(Storage);
+        services.AddSingleton<IOcrEngine>(Ocr);
+        services.AddSingleton<IWorkingFolder>(WorkingFolder);
+        services.AddSingleton<IPageAnalyzer>(Pages);
+        services.AddSingleton<ILogger<ProcessNextDocument>>(Log);
+        services.AddStageRunners();
         services.AddSingleton<TimeProvider>(Time);
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(postgres.ConnectionString(database)));
         services.AddScoped<IJobQueue, JobQueue>();
@@ -52,15 +66,22 @@ internal sealed class ProcessorHarness : IAsyncDisposable
         services.AddScoped<RecognizeDocument>();
         services.AddScoped<FindContentDuplicate>();
         services.AddScoped<EnqueueBacklog>();
+        services.AddSeparation(Separator);
+        EditingServices.Add(services, _dataRoot.FullName, Pdf);
         _services = services.BuildServiceProvider();
 
-        Storage = new FileSystemDocumentStorage(_dataRoot.FullName, new SkippedDirectorySync(), NullLogger<FileSystemDocumentStorage>.Instance);
-        WorkingFolder = new WorkingFolder(Path.Combine(_dataRoot.FullName, WorkingFolder.FolderName), Time, NullLogger<WorkingFolder>.Instance);
-        WorkingFolder.Prepare();
         Readiness.MarkReady();
-        Processor = new ProcessNextDocument(
-            _services.GetRequiredService<IServiceScopeFactory>(), Storage, Ocr, WorkingFolder, Readiness, Time, Log);
+        Processor = new ProcessNextDocument(_services.GetRequiredService<IServiceScopeFactory>(), Readiness, Time, Log);
     }
+
+    /// <summary>Stands in for qpdf in the edit stage.</summary>
+    public FakePdfTool Pdf { get; } = new();
+
+    /// <summary>The data root of documents, edits and the trash.</summary>
+    public string DataRoot => _dataRoot.FullName;
+
+    /// <summary>Stands in for the page analysis with poppler.</summary>
+    public FakePageAnalyzer Pages { get; } = new();
 
     /// <summary>Ready from the start; a test that waits for the model sets up its own.</summary>
     public RecognitionReadiness Readiness { get; } = new();
@@ -72,6 +93,9 @@ internal sealed class ProcessorHarness : IAsyncDisposable
     public RecordingLogger<ProcessNextDocument> Log { get; } = new();
 
     public FakeRecognizer Recognizer { get; } = new();
+
+    /// <summary>Stands in for the local LLM of the stack separation.</summary>
+    public FakeSeparationAssessor Separator { get; } = new();
 
     public RecordingLogger<RecognizeDocument> RecognitionLog { get; } = new();
 
