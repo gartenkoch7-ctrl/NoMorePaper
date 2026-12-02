@@ -67,7 +67,7 @@ public sealed partial class JobQueue
 
             if (completion.Final)
             {
-                await EndEditAsync(job, document, cancellationToken).ConfigureAwait(false);
+                await EndEditAsync(job, document, givenUp: false, cancellationToken).ConfigureAwait(false);
             }
             else
             {
@@ -97,7 +97,7 @@ public sealed partial class JobQueue
             }
 
             var document = await ReadDocumentAsync(claim.DocumentId, cancellationToken).ConfigureAwait(false);
-            await EndEditAsync(job, document, cancellationToken).ConfigureAwait(false);
+            await EndEditAsync(job, document, givenUp: false, cancellationToken).ConfigureAwait(false);
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             return true;
@@ -105,16 +105,20 @@ public sealed partial class JobQueue
     }
 
     // A given-up edit leaves the document as it was: its planned edit goes, and a recognition it had taken
-    // over runs again. The caller holds the locks of document and job.
+    // over runs again, else its deadlines are looked at again if a deadline stage it had taken over left them
+    // not looked at. The caller holds the locks of document and job.
     private async Task GiveUpEditAsync(ProcessingJob job, CancellationToken cancellationToken)
     {
         var document = await ReadDocumentAsync(job.DocumentId, cancellationToken).ConfigureAwait(false);
-        await EndEditAsync(job, document, cancellationToken).ConfigureAwait(false);
+        await EndEditAsync(job, document, givenUp: true, cancellationToken).ConfigureAwait(false);
     }
 
     // Removes the planned edit; the job moves on to recognition when the edit asked for it and there is
-    // something to recognize (as after OCR), else it goes. A page analysis has no planned edit.
-    private async Task EndEditAsync(ProcessingJob job, Document? document, CancellationToken cancellationToken)
+    // something to recognize (as after OCR), else after a planned edit to the deadlines of the new pages
+    // (M5). A page analysis has no planned edit: it moves on to the deadlines only like their backlog. A given-up
+    // edit changed no text: it moves on only for a text not looked at yet (e.g. a deadline stage it took over),
+    // whatever its age, like a given-up recognition.
+    private async Task EndEditAsync(ProcessingJob job, Document? document, bool givenUp, CancellationToken cancellationToken)
     {
         var edit = await Edits(job.DocumentId).AsNoTracking().SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         await Edits(job.DocumentId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
@@ -124,8 +128,27 @@ public sealed partial class JobQueue
             && document.Recognition != RecognitionState.Confirmed;
         if (!recognize)
         {
-            db.ProcessingJobs.Remove(job);
+            if (document is null)
+            {
+                db.ProcessingJobs.Remove(job);
+            }
+            else if (edit is null || givenUp)
+            {
+                await EndOrLookForDeadlinesAsync(job, document, likeBacklog: edit is null, cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                await MoveOnToDeadlinesAsync(job, document, cancellationToken).ConfigureAwait(false);
+            }
+
             return;
+        }
+
+        // The deadlines follow recognition, also a given-up one when the text was not looked at yet
+        // (JobQueue.Failure.cs); an edit carried out changed the text.
+        if (!givenUp)
+        {
+            await ForgetDeadlineScanAsync(job.DocumentId, cancellationToken).ConfigureAwait(false);
         }
 
         job.Stage = JobStage.Recognition;

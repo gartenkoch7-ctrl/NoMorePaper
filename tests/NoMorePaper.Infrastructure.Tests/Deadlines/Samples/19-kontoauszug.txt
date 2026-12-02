@@ -1,0 +1,8 @@
+Musterbank eG · Kontoauszug 11/2026
+Konto DE00 0000 0000 0000 0000 00
+Datum 30.11.2026
+
+01.11.2026 Lastschrift Stadtwerke Musterstadt -84,20
+05.11.2026 Lastschrift Telefon Beispiel AG -39,99
+15.11.2026 Gehalt +2.450,00
+Neuer Kontostand 3.112,45 EUR

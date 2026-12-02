@@ -10,7 +10,8 @@ namespace NoMorePaper.Application.Recognition;
 /// <summary>
 /// The recognition stage of a claimed job (M3 plan, task 2): runs a <see cref="RecognitionAttempt"/> and
 /// records its outcome. A failed attempt is retried like OCR (<see cref="RetryPolicy"/>: after 1, 5 and
-/// 30 minutes); after the last one the job is removed and the document stays done without fields. A
+/// 30 minutes); after the last one the document stays done without fields and the queue removes the job or
+/// moves it on to the deadlines (<see cref="IJobQueue.FailAsync"/>). A
 /// confirmed document is never recognized again.
 /// </summary>
 /// <remarks>

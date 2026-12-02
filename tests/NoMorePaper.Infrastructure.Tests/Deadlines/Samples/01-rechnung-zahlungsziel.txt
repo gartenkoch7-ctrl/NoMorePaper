@@ -1,0 +1,18 @@
+Stadtwerke Musterstadt GmbH · Beispielweg 1 · 12345 Musterstadt
+Herrn Max Mustermann
+Musterstraße 7
+12345 Musterstadt
+
+Rechnung Nr. 2026-4711
+Rechnungsdatum: 20.11.2026
+Kundennummer: 100200300
+
+Sehr geehrter Herr Mustermann,
+für Ihren Stromverbrauch im Zeitraum 01.10.2026 bis 31.10.2026 berechnen wir Ihnen:
+Arbeitspreis 212 kWh x 0,38 EUR = 80,56 EUR
+Grundpreis anteilig = 3,64 EUR
+Rechnungsbetrag: 84,20 EUR
+
+Bitte überweisen Sie den Rechnungsbetrag bis zum 15.12.2026 auf das unten genannte Konto.
+Mit freundlichen Grüßen
+Ihre Stadtwerke Musterstadt

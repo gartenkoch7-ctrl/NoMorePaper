@@ -32,7 +32,7 @@ Beschreibt, wie ein Dokument im Worker verarbeitet wird. Entscheidung und Begrü
 
 ## Stufen (M4b)
 
-`processing_jobs.stage` kennt `Recognition`, `Edit` und `Separation` (`JobStage`). Jede Stufe hat einen
+`processing_jobs.stage` kennt `Recognition`, `Edit`, `Separation` und `Deadlines` (M5) (`JobStage`). Jede Stufe hat einen
 Ausführer `IStageRunner` (`RunAsync(queue, claim, stoppingToken)`), registriert als Schlüsseldienst je
 Stufe. `ProcessNextDocument` löst den Ausführer über den Scope des Auftrags auf und ruft ihn auf; fehlt er,
 schreibt die Verarbeitung Fehler 5000 (`StageRunnerMissing`), und der Versuch zählt als fehlgeschlagen.
@@ -44,8 +44,21 @@ schreibt die Verarbeitung Fehler 5000 (`StageRunnerMissing`), und der Versuch z�
 - Die Weiche zwischen den Stufen liegt in der Warteschlange (`JobQueue.CompleteAsync`, `SeparationHeuristics.IsScannedStack`): Nach der OCR
   folgt `Separation`, wenn der Scan mehrseitig ist und keine eigene Textebene hat und kein Teil eines Splits ist
   (`Document.SplitFrom`); sonst direkt `Recognition`.
+- `Deadlines` (`DeadlineStageRunner`, M5, ADR-0028): Fristen per lokalem LLM. Folgt jeder Erkennung und jeder
+  geplanten Bearbeitung; direkt nach OCR bzw. Trennung bei bestätigten Feldern. Nach einer aufgegebenen Erkennung,
+  oder Bearbeitung, wenn der Text noch nicht nach Fristen durchsucht ist (`deadline_scan_at` leer, Text und
+  Besitzer), gleich wie alt;
+  nach einer Seitenanalyse nur, wenn der Fristen-Rückstand das Dokument nähme (zusätzlich erkannt und eingegangen in
+  den letzten 12 Monaten). Der Fristen-Rückstand lässt Dokumente ohne Seiteninformation dem Seiten-Rückstand,
+  dessen Analyse dann zu den Fristen weitergeht; so nimmt beim Start keiner dem anderen ein Dokument weg. Wer die Stufe
+  betritt oder neuen Text bekommt (OCR, Bearbeitung), verliert `deadline_scan_at`: Eine aufgegebene Stufe holt so
+  der Rückstand beim nächsten Start nach. Ohne Text oder Besitzer gibt es keinen Auftrag; ohne Text gehen die offenen
+  automatischen Fristen gleich mit (der Text, aus dem sie stammen, ist weg), ohne auf das Modell zu warten. Scheitert
+  der letzte Versuch der Stufe, wird nur der Auftrag entfernt.
 - Eine Bearbeitung übernimmt einen wartenden Erkennungs- oder Trennauftrag des Dokuments (3976): die Erkennung folgt
-  der Bearbeitung. Läuft ein Auftrag des Dokuments oder wartet ein anderer, wird die Bearbeitung abgelehnt (3977).
+  der Bearbeitung. Einen Fristenauftrag übernimmt sie auch, wenn ein Worker ihn hält (3451); dessen Versuch verliert
+  den Anspruch, die Fristen folgen der Bearbeitung. Läuft ein anderer Auftrag des Dokuments oder wartet einer, wird
+  die Bearbeitung abgelehnt (3977).
 - Erkennung neu anstoßen (`RequeueRecognitionAsync`, z. B. beim Übergeben): ein Erkennungsauftrag beginnt neu, eine
   wartende oder laufende Seitenanalyse (Stufe `Edit` ohne geplante Bearbeitung) wird zur Erkennung; einer geplanten
   Bearbeitung wird `recognize_after` gesetzt, OCR und Trennung führen ohnehin zur Erkennung. Sonst bliebe ein

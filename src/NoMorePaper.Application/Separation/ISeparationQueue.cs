@@ -13,8 +13,8 @@ public interface ISeparationQueue
 {
     /// <summary>
     /// Ends the separation stage in one transaction: notes <paramref name="suggestion"/> on the document and
-    /// moves the job on to <see cref="JobStage.Recognition"/>, due at once with its attempts reset, or removes
-    /// it when there is nothing to recognize (no text, no owner, confirmed fields), like the OCR stage does.
+    /// moves the job on to <see cref="JobStage.Recognition"/>, due at once with its attempts reset, like the OCR
+    /// stage does: removed without text or owner, on to <see cref="JobStage.Deadlines"/> with confirmed fields.
     /// </summary>
     /// <param name="suggestion">Where the stack probably splits; <c>null</c> leaves the document as it is.</param>
     /// <returns><c>false</c> when the claim is lost and nothing was changed.</returns>

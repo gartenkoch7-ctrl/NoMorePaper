@@ -131,7 +131,7 @@ public sealed class RecognitionVisibilityTests(PostgresFixture postgres)
         Assert.Equal(1, harness.Ocr.Calls);
         Assert.Empty(harness.Recognizer.Requests);
 
-        Assert.Equal(2, await harness.ProcessAllAsync());
+        Assert.Equal(4, await harness.ProcessAllAsync()); // recognition and deadlines of both
         Assert.Equal([FakeOcrEngine.Text, "Alter Brief vom Amt"], harness.Recognizer.Requests.Select(request => request.Text).ToArray());
         Assert.Equal(RecognitionState.Automatic, (await harness.DocumentAsync(old.Id)).Recognition);
         Assert.Equal(RecognitionState.Automatic, (await harness.DocumentAsync(upload)).Recognition);

@@ -28,7 +28,7 @@ public sealed partial class JobQueue : ISeparationQueue
                 document.SuggestSplit(suggestion);
             }
 
-            MoveOn(job, document, JobStage.Recognition);
+            await MoveOnAsync(job, document, JobStage.Recognition, cancellationToken).ConfigureAwait(false);
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             return true;

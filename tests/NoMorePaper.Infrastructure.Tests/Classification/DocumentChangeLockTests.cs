@@ -41,7 +41,7 @@ public sealed class DocumentChangeLockTests(PostgresFixture postgres)
         Assert.Equal(RecognitionCommit.JobRemoved, await completing);
         var saved = await data.DocumentAsync(id);
         Assert.Equal((RecognitionState.Confirmed, "Scan 1"), (saved.Recognition, saved.Title));
-        Assert.Null(await data.JobAsync(id));
+        Assert.Equal(JobStage.Deadlines, (await data.JobAsync(id))?.Stage);
     }
 
     [Fact]

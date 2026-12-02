@@ -18,7 +18,8 @@ namespace NoMorePaper.Infrastructure.Processing;
 /// never get the same job, and hold it until <c>locked_until</c>; a crashed Worker's job becomes due
 /// again once that has passed. Failures are in <c>JobQueue.Failure.cs</c>, the recognition stage in
 /// <c>JobQueue.Recognition.cs</c>, queuing edits and dropping jobs in <c>JobQueue.Enqueue.cs</c>, the page
-/// information in <c>JobQueue.Pages.cs</c>, the stack separation in <c>JobQueue.Separation.cs</c>.
+/// information in <c>JobQueue.Pages.cs</c>, the stack separation in <c>JobQueue.Separation.cs</c>, the
+/// deadline stage in <c>JobQueue.Deadlines.cs</c>.
 /// </summary>
 /// <remarks>
 /// Every claim gets a new <see cref="JobClaim.ClaimId"/>, and every later call acts only while the
@@ -120,11 +121,12 @@ public sealed partial class JobQueue(AppDbContext db, TimeProvider time, ILogger
                 DocumentFileKind.Archive, ArchiveFileName(document), ArchiveMediaType, archive.SizeBytes, archive.Sha256));
             document.Complete(text);
             await ReplacePagesAsync(claim.DocumentId, pages, cancellationToken).ConfigureAwait(false);
+            await ForgetDeadlineScanAsync(claim.DocumentId, cancellationToken).ConfigureAwait(false);
 
             // A scanned stack may hold several documents: separation looks first, recognition follows it. A part
             // of a split is not looked at again: the user settled its pages (e.g. kept some together on purpose).
             var stack = document.SplitFrom is null && SeparationHeuristics.IsScannedStack(pages);
-            MoveOn(job, document, stack ? JobStage.Separation : JobStage.Recognition);
+            await MoveOnAsync(job, document, stack ? JobStage.Separation : JobStage.Recognition, cancellationToken).ConfigureAwait(false);
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             return true;
@@ -133,12 +135,15 @@ public sealed partial class JobQueue(AppDbContext db, TimeProvider time, ILogger
 
     // The next stage follows at once, with attempts of its own and the job's priority, unless there is
     // nothing to recognize: no text, no owner whose lists it could use (M1, before setup), or fields
-    // somebody confirmed already while OCR ran. Separation only prepares recognition, so the same holds.
-    private void MoveOn(ProcessingJob job, Document document, JobStage next)
+    // somebody confirmed already while OCR ran. Those go on to the deadlines (M5), which skip the LLM without
+    // text or owner and then remove the automatic deadlines of a text that is gone. Separation only prepares
+    // recognition, so the same holds.
+    private async Task MoveOnAsync(ProcessingJob job, Document document, JobStage next, CancellationToken cancellationToken)
     {
-        if (document.OwnerId is null || string.IsNullOrWhiteSpace(document.ContentText) || document.Recognition == RecognitionState.Confirmed)
+        if (document.OwnerId is null || string.IsNullOrWhiteSpace(document.ContentText)
+            || document.Recognition == RecognitionState.Confirmed)
         {
-            db.ProcessingJobs.Remove(job);
+            await MoveOnToDeadlinesAsync(job, document, cancellationToken).ConfigureAwait(false);
             return;
         }
 

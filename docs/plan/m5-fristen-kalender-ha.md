@@ -55,9 +55,9 @@ Daraus abgeleitet (Planer, aus Code und ADRs):
       Freigabe; danach UI-Grundlagen (Texte, CSS-Dateien, API-Clients, Navigation „Fristen“)
 
 ### A. Fristen (zuerst)
-- [ ] Stufe `Deadlines`: Vorfilter, eigener Prompt + Schema, Prüfungen (Datum/Betrag im Text, Plausibilität), Abschluss
+- [x] Stufe `Deadlines`: Vorfilter, eigener Prompt + Schema, Prüfungen (Datum/Betrag im Text, Plausibilität), Abschluss
       in der Warteschlange; Übergabe/Bearbeitung/Erkennung neu setzen die Stufe richtig zurück
-- [ ] Bestand nachholen (nur bei F7 = ja), niedrige Priorität
+- [x] Bestand nachholen (nur bei F7 = ja), niedrige Priorität
 - [ ] Anwendungsfälle + Endpunkte: auflisten, nächste Fristen, je Dokument, bestätigen, verwerfen, erledigt/wieder offen,
       bearbeiten, von Hand anlegen (F8), Fristart-Einstellungen lesen/ändern
 - [ ] Seite `/fristen` (Gruppen, Aktionen, Bearbeiten in der Zeile), Abschnitt „Fristarten“ in `/fristen/einstellungen`

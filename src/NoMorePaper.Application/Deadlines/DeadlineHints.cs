@@ -144,10 +144,10 @@ public static partial class DeadlineHints
     }
 
     // Word stems, so that "fällig", "Fälligkeit", "kündigen", "Kündigungsfrist" all count; umlauts also as
-    // "ae" or lost by the OCR. "Termin" only as a word of its own ("Termin am", "Ihr Termin"), since
-    // "Terminvereinbarung" in a letterhead says nothing.
+    // "ae" or lost by the OCR. "Termin" only at the end of a word ("Ihr Termin", "Arzttermin", "Ablesetermin"),
+    // since "Terminvereinbarung" in a letterhead says nothing.
     [GeneratedRegex(
-        @"zahlbar|f(?:ä|ae|a)llig|zahlungsziel|zahlungsfrist|zu zahlen|zahlen sie|(?:ü|ue|u)berweisen sie|bis (?:zum|sp(?:ä|ae|a)testens)|sp(?:ä|ae|a)testens|frist|k(?:ü|ue|u)ndig|\btermin\b|g(?:ü|ue|u)ltig bis|l(?:ä|ae|a)uft\b[^\n]{0,40}?\bab\b|ablaufdatum|widerspruch|einspruch|einzureichen|einreichen|nachzureichen|vorzulegen|binnen|innerhalb von"
+        @"zahlbar|f(?:ä|ae|a)llig|zahlungsziel|zahlungsfrist|zu zahlen|zahlen sie|(?:ü|ue|u)berweisen sie|bis (?:zum|sp(?:ä|ae|a)testens)|sp(?:ä|ae|a)testens|frist|k(?:ü|ue|u)ndig|termin\b|g(?:ü|ue|u)ltig bis|l(?:ä|ae|a)uft\b[^\n]{0,40}?\bab\b|ablaufdatum|widerspruch|einspruch|einzureichen|einreichen|nachzureichen|vorzulegen|binnen|innerhalb von"
         + @"|\bdue\b|payable|deadline|no later than|expir|valid until|valid through|appointment|\bcancel|objection|appeal|submit|within\s+\S+\s+(?:days?|weeks?|months?)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SignalWords();

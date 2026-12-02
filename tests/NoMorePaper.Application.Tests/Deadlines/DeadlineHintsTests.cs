@@ -14,6 +14,7 @@ public sealed class DeadlineHintsTests
     [InlineData("Bitte überweisen Sie den Betrag bis 15.12.2026.")]
     [InlineData("Die Kündigungsfrist beträgt drei Monate zum Monatsende.")]
     [InlineData("Ihr Termin: Dienstag, 08.12.2026, 10:30 Uhr")]
+    [InlineData("Ablesetermin: Dienstag, 8. Dezember, 8 bis 12 Uhr")]
     [InlineData("Personalausweis gültig bis 03.04.2031")]
     [InlineData("Der Vertrag läuft am 31.12.2026 ab.")]
     [InlineData("Gegen diesen Bescheid kann binnen eines Monats nach Bekanntgabe Widerspruch erhoben werden.")]

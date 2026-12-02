@@ -3,12 +3,13 @@ namespace NoMorePaper.Application.Recognition;
 /// <summary>What <see cref="Processing.IJobQueue.CompleteRecognitionAsync"/> did.</summary>
 public enum RecognitionCommit
 {
-    /// <summary>The fields were taken and the job removed.</summary>
+    /// <summary>The fields were taken and the job moved on to the deadline stage.</summary>
     Classified,
 
     /// <summary>
-    /// Only the job was removed: there were no fields, or somebody confirmed the document during
-    /// recognition, and confirmed fields are never overwritten.
+    /// No fields were taken, and the job moved on to the deadline stage (named before M5, when it was removed):
+    /// there were no fields, or somebody confirmed the document during recognition, and confirmed fields are
+    /// never overwritten.
     /// </summary>
     JobRemoved,
 
