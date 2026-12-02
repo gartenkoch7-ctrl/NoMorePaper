@@ -14,5 +14,6 @@ internal static class StartPageMocks
     {
         await ApiMocks.ListAsync(page, Array.Empty<object>());
         await ApiMocks.RespondAsync(page, new Regex("/api/inputs$"), "GET", Array.Empty<object>());
+        await ApiMocks.RespondAsync(page, new Regex("/api/deadlines/upcoming$"), "GET", new { overdue = 0, next = Array.Empty<object>() });
     }
 }

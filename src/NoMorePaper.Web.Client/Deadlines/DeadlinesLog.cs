@@ -4,7 +4,7 @@ using NoMorePaper.Contracts.Deadlines;
 namespace NoMorePaper.Web.Client.Deadlines;
 
 /// <summary>
-/// Log events of the deadlines page and the deadline kinds (EventId range 4050–4062 of the M5 block 4050–4099,
+/// Log events of the deadlines page and the deadline kinds (EventId range 4050–4068 of the M5 block 4050–4099,
 /// see docs/kb/telemetrie.md). Only counts, fixed words and states are logged, never titles, correspondents or
 /// descriptions. Failed calls are logged by the API client as well (operation and status).
 /// </summary>
@@ -62,4 +62,29 @@ internal static partial class DeadlinesLog
     [LoggerMessage(EventId = 4062, EventName = "DeadlineKindsSaveFailed", Level = LogLevel.Warning,
         Message = "Deadline kind settings not saved: {Reason}")]
     public static partial void DeadlineKindsSaveFailed(this ILogger logger, string reason);
+
+    [LoggerMessage(EventId = 4063, EventName = "StartDeadlinesLoaded", Level = LogLevel.Debug,
+        Message = "Start page deadlines loaded: {Shown} shown, {Overdue} overdue")]
+    public static partial void StartDeadlinesLoaded(this ILogger logger, int shown, int overdue);
+
+    // The status of the failed call is in the API client's event (4790).
+    [LoggerMessage(EventId = 4064, EventName = "StartDeadlinesLoadFailed", Level = LogLevel.Warning,
+        Message = "Start page deadlines not loaded")]
+    public static partial void StartDeadlinesLoadFailed(this ILogger logger);
+
+    [LoggerMessage(EventId = 4065, EventName = "DocumentDeadlinesLoaded", Level = LogLevel.Debug,
+        Message = "Deadlines of a document loaded: {Count}")]
+    public static partial void DocumentDeadlinesLoaded(this ILogger logger, int count);
+
+    [LoggerMessage(EventId = 4066, EventName = "DocumentDeadlineAdded", Level = LogLevel.Information,
+        Message = "A deadline was added by hand: kind {Kind}")]
+    public static partial void DocumentDeadlineAdded(this ILogger logger, DeadlineKindDto kind);
+
+    [LoggerMessage(EventId = 4067, EventName = "DocumentDeadlineAddFailed", Level = LogLevel.Warning,
+        Message = "A deadline could not be added, conflict: {Conflict}")]
+    public static partial void DocumentDeadlineAddFailed(this ILogger logger, bool conflict);
+
+    [LoggerMessage(EventId = 4068, EventName = "DocumentDeadlinesLoadFailed", Level = LogLevel.Warning,
+        Message = "Deadlines of a document not loaded")]
+    public static partial void DocumentDeadlinesLoadFailed(this ILogger logger);
 }

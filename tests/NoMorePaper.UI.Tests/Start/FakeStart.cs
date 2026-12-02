@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
+using NoMorePaper.Contracts.Deadlines;
 using NoMorePaper.Contracts.Documents;
 using NoMorePaper.Contracts.Inputs;
 using NoMorePaper.UI.Tests.Accounts;
@@ -24,6 +25,11 @@ internal sealed class FakeStart
     public DocumentSummaryDto[] Recent { get; set; } = [];
 
     public int RecentStatus { get; set; } = 200;
+
+    /// <summary>The card "Nächste Fristen"; <see cref="UpcomingStatus"/> other than 200 shows its error.</summary>
+    public UpcomingDeadlinesDto Upcoming { get; set; } = new(0, []);
+
+    public int UpcomingStatus { get; set; } = 200;
 
     public List<InputStatusDto> Inputs { get; } = [];
 
@@ -50,6 +56,9 @@ internal sealed class FakeStart
         await page.RouteAsync(new Regex(@"/api/documents\?page=1&pageSize=5$"), route => route.Request.Method != "GET"
             ? route.FallbackAsync()
             : Fulfil(route, RecentStatus, RecentStatus == 200 ? JsonSerializer.Serialize(Recent, _json) : "{}"));
+        await page.RouteAsync(new Regex("/api/deadlines/upcoming$"), route => route.Request.Method != "GET"
+            ? route.FallbackAsync()
+            : Fulfil(route, UpcomingStatus, UpcomingStatus == 200 ? JsonSerializer.Serialize(Upcoming, _json) : "{}"));
         await page.RouteAsync(new Regex("/api/inputs$"), route => route.Request.Method != "GET"
             ? route.FallbackAsync()
             : Fulfil(route, InputsStatus, InputsStatus == 200 ? JsonSerializer.Serialize(Inputs, _json) : "{}"));

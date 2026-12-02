@@ -1,0 +1,54 @@
+@* "Fristen" in the tab "Angaben" of the viewer (Stitch 20): the deadlines of this document as compact entries,
+   then "Frist hinzufügen", which opens the form inside the page. Actions are said in the live region and focus
+   lands next to where it was. *@
+<section class="dl-doc" aria-labelledby="dl-doc-heading">
+    <MudText Typo="Typo.h2" id="dl-doc-heading" tabindex="-1">@L["DlDocumentHeading"]</MudText>
+    <LiveRegion @ref="_status" />
+    @if (_actionError is not null)
+    {
+        <NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@_actionError" />
+    }
+
+    @if (_loading)
+    {
+        <p role="status">@L["DlLoading"]</p>
+    }
+    else if (_loadError is not null)
+    {
+        <div data-dl-ready><NoticeBox Kind="NoticeKind.Error" Message="@L["DlLoadError", _loadError]" /></div>
+        <button type="button" id="dl-doc-retry" class="nmp-button" @onclick="ReloadAsync">@L["Retry"]</button>
+    }
+    else
+    {
+        @if (_items.Count == 0)
+        {
+            <p class="dl-doc-empty" data-dl-ready>@L["DlDocumentEmpty"]</p>
+        }
+        else
+        {
+            <ul class="dl-list" data-dl-ready>
+                @foreach (var deadline in _items)
+                {
+                    <li @key="deadline.Id">
+                        <DeadlineEntry Deadline="deadline" Group="DeadlineGroups.GroupOf(deadline, _today)" Today="_today" Busy="_busy" Compact="true"
+                                       Editing="_editing == deadline.Id" Asking="_asking == deadline.Id"
+                                       OnAction="action => OnActionAsync(deadline, action)" OnSave="values => SaveAsync(deadline, values)" />
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (_adding)
+        {
+            <DeadlineEditForm Prefix="dl-doc-new" Heading="@L["DlAddHeading"]" AutoFocus="true" Busy="_busy"
+                              OnSave="AddAsync" OnCancel="CancelAdd" />
+        }
+        else if (CanAdd)
+        {
+            <button type="button" id="dl-doc-add" class="nmp-button dl-doc-add" aria-disabled="@(_busy ? "true" : null)" @onclick="OpenAdd">
+                <MudIcon Icon="@Icons.Material.Outlined.Add" aria-hidden="true" />
+                <span>@L["DlAdd"]</span>
+            </button>
+        }
+    }
+</section>
