@@ -1,0 +1,117 @@
+@using System.Globalization
+@inject IStringLocalizer<Strings> L
+
+@* One deadline of the deadlines page (Stitch 17): the date in words is the heading, then the sentence, the kind
+   and the marks (symbol and word each, never colour alone). The buttons carry visible text and sit in a named
+   group; they exist only for an account that may edit the document. Editing and the question before
+   dismissing open inside the entry; the page decides what is open and where focus goes afterwards. *@
+<article class="dl-entry" aria-labelledby="@HeadingId">
+    <div class="dl-entry-head">
+        <MudText Typo="Typo.h4" HtmlTag="h3" Class="dl-date" id="@HeadingId" tabindex="-1">@DateLong</MudText>
+        <div class="dl-marks">
+            @if (Deadline.Automatic)
+            {
+                <Badge Icon="@Icons.Material.Outlined.AutoAwesome" Text="@L["DlBadgeAuto"]" />
+            }
+            @if (Deadline.InCalendar)
+            {
+                <Badge Icon="@Icons.Material.Outlined.Event" Text="@L["DlInCalendar"]" />
+            }
+            @if (OverdueDays > 0)
+            {
+                <span class="dl-overdue">
+                    <Badge Icon="@Icons.Material.Filled.Warning"
+                           Text="@(OverdueDays == 1 ? L["DlOverdueSinceOne"] : L["DlOverdueSince", OverdueDays])" />
+                </span>
+            }
+            @if (Deadline.State == DeadlineStateDto.Done)
+            {
+                <Badge Icon="@Icons.Material.Outlined.CheckCircle" Text="@L["DlDone"]" />
+            }
+        </div>
+    </div>
+    <p class="dl-sentence">@Sentence</p>
+    <p class="dl-kind">@L["DlKindLine", KindName]</p>
+
+    @if (Editing)
+    {
+        @* Named with the date: several forms may be open, and each landmark needs its own name. *@
+        <DeadlineEditForm Prefix="@DeadlineFocus.Form(Deadline.Id)" Kind="Deadline.Kind" DueDate="Deadline.DueDate"
+                          DueTime="Deadline.DueTime" What="@Deadline.What" Label="@($"{L["DlEdit"]}, {DateLong}")" AutoFocus="true" Busy="Busy"
+                          OnSave="values => OnSave.InvokeAsync(values)" OnCancel="() => Raise(DeadlineAction.CancelEdit)" />
+    }
+    else
+    {
+        <div class="dl-entry-foot">
+            <a class="dl-doc-link" href="@DocumentLinks.Viewer(Deadline.DocumentId)">
+                <MudIcon Icon="@Icons.Material.Outlined.Description" aria-hidden="true" />
+                <span>@L["DlOpenDocument", Deadline.DocumentTitle]</span>
+            </a>
+            @if (Deadline.CanEdit)
+            {
+                @* Sentence and date: two payments to the same company still get groups with different names. *@
+                <div class="dl-actions" role="group" aria-label="@L["DlActionsFor", $"{Sentence}, {DateLong}"]">
+                    @if (Deadline.State == DeadlineStateDto.Done)
+                    {
+                        @Button(DeadlineFocus.ReopenAction, DeadlineAction.Reopen, L["DlReopen"], primary: false)
+                    }
+                    else
+                    {
+                        @if (Group == DeadlineGroup.New)
+                        {
+                            @Button(DeadlineFocus.ConfirmAction, DeadlineAction.Confirm, L["DlConfirm"], primary: true)
+                        }
+                        @Button(DeadlineFocus.DismissAction, DeadlineAction.AskDismiss, L["DlDismiss"], primary: false)
+                        @Button(DeadlineFocus.DoneAction, DeadlineAction.MarkDone, L["DlMarkDone"], primary: false)
+                        @Button(DeadlineFocus.EditAction, DeadlineAction.Edit, L["DlEdit"], primary: false)
+                    }
+                </div>
+            }
+        </div>
+        @if (Asking)
+        {
+            <ConfirmBox Id="@("dl-confirm-" + Deadline.Id.ToString("N"))" HeadingLevel="4" Title="@L["DlDismissQuestion"]"
+                        Text="@L["DlDismissExplain"]" ConfirmLabel="@L["DlDismiss"]"
+                        OnConfirm="() => Raise(DeadlineAction.Dismiss)" OnCancel="() => Raise(DeadlineAction.CancelDismiss)" />
+        }
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public DeadlineDto Deadline { get; set; } = default!;
+
+    /// <summary>The group the entry is shown in; "Bestätigen" exists only in "Neu erkannt".</summary>
+    [Parameter] public DeadlineGroup Group { get; set; }
+
+    /// <summary>The browser's day, for "Überfällig seit n Tagen".</summary>
+    [Parameter] public DateOnly Today { get; set; }
+
+    [Parameter] public bool Editing { get; set; }
+
+    [Parameter] public bool Asking { get; set; }
+
+    [Parameter] public bool Busy { get; set; }
+
+    [Parameter] public EventCallback<DeadlineAction> OnAction { get; set; }
+
+    [Parameter] public EventCallback<DeadlineFormValues> OnSave { get; set; }
+
+    private string HeadingId => DeadlineFocus.Entry(Deadline.Id);
+
+    private string DateLong => Deadline.DueDate.ToString("D", CultureInfo.CurrentCulture);
+
+    private string KindName => L[DeadlineSentence.KindKey(Deadline.Kind)];
+
+    private string Sentence => DeadlineSentence.For(Deadline, KindName, CultureInfo.CurrentCulture);
+
+    private int OverdueDays => DeadlineGroups.OverdueDays(Deadline, Today);
+
+    private Task Raise(DeadlineAction action) => OnAction.InvokeAsync(action);
+
+    // While the page runs a call the buttons do nothing; aria-disabled says so and, unlike disabled, keeps focus.
+    private RenderFragment Button(string id, DeadlineAction action, string text, bool primary) => __builder =>
+    {
+        <button type="button" id="@DeadlineFocus.Button(id, Deadline.Id)" aria-disabled="@(Busy ? "true" : null)"
+                class="@(primary ? "nmp-button nmp-button-primary" : "nmp-button")" @onclick="() => Raise(action)">@text</button>
+    };
+}

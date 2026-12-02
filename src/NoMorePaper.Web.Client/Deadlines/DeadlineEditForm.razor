@@ -1,0 +1,167 @@
+@using System.Globalization
+@inject IStringLocalizer<Strings> L
+@inject IJSRuntime Js
+@inject ILogger<DeadlineEditForm> Logger
+
+@* Kind, date, time and description of a deadline (Stitch 17, "Bearbeiten in der Zeile"); also used for
+   "Frist hinzufügen" in the viewer. A <form>, so Enter in a field saves; Escape cancels. The time exists only
+   for an appointment. A missing date is said at the field (text with symbol and a dashed border, never colour
+   alone) and focus goes there, so the screen reader reads the field with its error. *@
+<form class="dl-form" novalidate aria-labelledby="@(Heading is null ? null : Prefix + "-heading")"
+      aria-label="@(Heading is null ? Label : null)" @onsubmit="SaveAsync" @onkeydown="OnKeyDownAsync">
+    @if (Heading is not null)
+    {
+        @if (HeadingLevel == 4)
+        {
+            <h4 id="@(Prefix)-heading" class="dl-form-heading">@Heading</h4>
+        }
+        else
+        {
+            <h3 id="@(Prefix)-heading" class="dl-form-heading">@Heading</h3>
+        }
+    }
+    <div class="dl-form-fields">
+        <div class="form-field">
+            <label for="@(Prefix)-kind">@L["DlEditKind"]</label>
+            <select id="@(Prefix)-kind" class="form-input" @bind="_kind">
+                @foreach (var kind in Enum.GetValues<DeadlineKindDto>())
+                {
+                    <option value="@kind">@L[DeadlineSentence.KindKey(kind)]</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="@(Prefix)-date">@L["DlEditDate"]</label>
+            <input id="@(Prefix)-date" class="form-input" type="date" @bind="_date" @bind:after="DateChanged"
+                   aria-required="true" aria-invalid="@(_dateMissing ? "true" : null)"
+                   aria-describedby="@(_dateMissing ? Prefix + "-date-error" : null)" />
+            @if (_dateMissing)
+            {
+                <p id="@(Prefix)-date-error" class="dl-field-error">
+                    <MudIcon Icon="@Icons.Material.Filled.Error" aria-hidden="true" />
+                    <span>@L["DlDateRequired"]</span>
+                </p>
+            }
+        </div>
+        @if (_kind == DeadlineKindDto.Appointment)
+        {
+            <div class="form-field">
+                <label for="@(Prefix)-time">@L["DlEditTime"]</label>
+                <input id="@(Prefix)-time" class="form-input" type="time" value="@_time?.ToString("HH:mm", CultureInfo.InvariantCulture)"
+                       @onchange="TimeChanged" />
+            </div>
+        }
+        <div class="form-field dl-form-what">
+            <label for="@(Prefix)-what">@L["DlEditWhat"]</label>
+            <input id="@(Prefix)-what" class="form-input" type="text" maxlength="80" autocomplete="off"
+                   @bind="_what" @bind:event="oninput" aria-describedby="@(Prefix)-what-hint" />
+            <p id="@(Prefix)-what-hint" class="form-hint">@L["DlEditWhatHint"]</p>
+        </div>
+    </div>
+    <div class="dl-form-actions">
+        <button type="button" class="nmp-button" aria-disabled="@BusyAttribute" @onclick="CancelAsync">@L["DlCancel"]</button>
+        <button type="submit" id="@(Prefix)-save" class="nmp-button nmp-button-primary" aria-disabled="@BusyAttribute">@L["DlSave"]</button>
+    </div>
+</form>
+
+@code {
+    private DeadlineKindDto _kind;
+    private DateOnly? _date;
+    private TimeOnly? _time;
+    private string _what = string.Empty;
+    private bool _dateMissing;
+    private string? _focusId;
+
+    /// <summary>Unique id prefix of the fields; the save button is "{Prefix}-save".</summary>
+    [Parameter, EditorRequired] public string Prefix { get; set; } = string.Empty;
+
+    [Parameter] public DeadlineKindDto Kind { get; set; } = DeadlineKindDto.Payment;
+
+    [Parameter] public DateOnly? DueDate { get; set; }
+
+    [Parameter] public TimeOnly? DueTime { get; set; }
+
+    [Parameter] public string? What { get; set; }
+
+    /// <summary>A visible heading (e.g. "Frist hinzufügen"); without one the form is named by <see cref="Label"/>.</summary>
+    [Parameter] public string? Heading { get; set; }
+
+    /// <summary>Level of <see cref="Heading"/>: 3 (default) or 4.</summary>
+    [Parameter] public int HeadingLevel { get; set; } = 3;
+
+    /// <summary>The form's name when it has no heading.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>Focus the first field when the form opens.</summary>
+    [Parameter] public bool AutoFocus { get; set; }
+
+    /// <summary>
+    /// While the caller saves, saving and cancelling do nothing, so what was typed survives a refused save. The
+    /// buttons say so with aria-disabled, which keeps focus on them (disabled would drop it).
+    /// </summary>
+    [Parameter] public bool Busy { get; set; }
+
+    [Parameter] public EventCallback<DeadlineFormValues> OnSave { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    // The initial values are taken once: a re-render of the caller must not overwrite what was typed.
+    protected override void OnInitialized()
+    {
+        _kind = Kind;
+        _date = DueDate;
+        _time = DueTime;
+        _what = What ?? string.Empty;
+        _focusId = AutoFocus ? Prefix + "-kind" : null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusId is not { } id)
+        {
+            return;
+        }
+
+        _focusId = null;
+        await Js.InvokeVoidAsync("nmpForms.focusById", id);
+    }
+
+    // The browser sends "HH:mm" (or "HH:mm:ss" with a step); an empty field means no time.
+    private void TimeChanged(ChangeEventArgs e) =>
+        _time = TimeOnly.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, out var time) ? time : null;
+
+    private void DateChanged()
+    {
+        if (_date is not null)
+        {
+            _dateMissing = false;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (Busy)
+        {
+            return;
+        }
+
+        if (_date is not { } date)
+        {
+            // Focus after the render, so the field is read together with its error text.
+            _dateMissing = true;
+            _focusId = Prefix + "-date";
+            Logger.DeadlineFormRefused("date");
+            return;
+        }
+
+        var what = string.IsNullOrWhiteSpace(_what) ? null : _what.Trim();
+        var time = _kind == DeadlineKindDto.Appointment ? _time : null;
+        await OnSave.InvokeAsync(new DeadlineFormValues(_kind, date, time, what));
+    }
+
+    private string? BusyAttribute => Busy ? "true" : null;
+
+    private Task OnKeyDownAsync(KeyboardEventArgs e) => e.Key == "Escape" ? CancelAsync() : Task.CompletedTask;
+
+    private Task CancelAsync() => Busy ? Task.CompletedTask : OnCancel.InvokeAsync();
+}
