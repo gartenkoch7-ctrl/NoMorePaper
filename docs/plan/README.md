@@ -16,7 +16,8 @@ vorführen** kann.
 | M4u | [Neue Oberfläche (Stitch)](m4u-oberflaeche.md) | Theme, Seitenleiste mit 5 Hauptpunkten, Seiten Anmelden, Dokumente, Dokument ansehen (Reiter „Erkannter Text“), Eingänge nach den [Stitch-Entwürfen](../ui/stitch/README.md); restliche Seiten angleichen | M | in develop 2026-11-23 (CI grün) – NVDA- und iPhone-Prüfung durch den Nutzer offen |
 | M4b | [Scan-Bearbeitung](m4b-scan-bearbeitung.md) | Seiten drehen/löschen/umsortieren/zuschneiden, zusammenfügen/teilen, Stapel-Trennung als Vorschlag, Versionen + Papierkorb (ADR-0013); Umsetzung ADR-0025 | L | in develop 2026-12-02 – NVDA-Prüfung durch den Nutzer, Messung Trennung (12 Stapel), CI offen |
 | M5 | Fristen, Kalender & Home Assistant | Fristen erkennen und auflisten, Fristarten mit Übernahme-/Vorlauf-Einstellung, iCloud-Kalender per CalDAV (ADR-0012), API-Token, HA-Integration (HACS) mit Sensoren und Erinnerungen | L | offen |
-| M6 | Verträge & Kosten | Verträge mit LLM-Vorschlag, Kostenübersicht nach Kategorie und Jahr, Kündigungsfrist → Frist, Preiserhöhung erkennen (ADR-0014) | M | offen |
+| M6 | [Verträge, Kosten & Versorger](m6-vertraege-kosten.md) | Verträge mit LLM-Vorschlag, Kostenübersicht, Kündigungsfrist → Frist, Preiserhöhung erkennen (ADR-0014); **Strom/Gas/Wasser/Fernwärme** mit Verbrauch aus Rechnung, Hand, Zählerfoto und Home Assistant, Preisverlauf (Diagramm + Tabelle), Kündigungsschreiben als PDF, CHECK24 nur nach Bestätigung (ADR-0029) | L+ | geplant 2026-12-03 – Fragen Q1–Q23 entschieden, Stitch S0 und Spike F0 offen |
+| M5b | [HA-Einbettung (Companion-App)](m5b-ha-einbettung.md) | NoMorePaper in der Home-Assistant-Companion-App auf dem iPhone ohne Apple-Entwicklerkonto: iframe-Spike, Datei-/Foto-Upload, Kurzbefehl zum Scannen, bei Bedarf Ingress-Add-on (ADR-0030) | M | geplant 2026-12-03 – Spike S1 am iPhone offen |
 | M7 | Backup, Steuer-Export & Release 1.0 | Verschlüsseltes Backup mit getestetem Restore, Steuer-Export, Doku, Tag `v1.0.0` | M | offen |
 
 Größen: **S** ≈ wenige Tage · **M** ≈ 1–2 Wochen · **L** ≈ 2–4 Wochen (grob).
@@ -38,7 +39,8 @@ M0 ─► M1 ─► M2 ─┬─► M3 ─┬─► M5 ─► M6 ─┐
   M4u nicht; die Oberfläche von M4b (Spur B, `/papierkorb`) startet erst nach M4u Spur C, damit sie
   gleich im neuen Design entsteht.
 - M5 braucht die Fristen-Felder aus M3.
-- M6 braucht Fristen und Kalender aus M5 (Kündigungsfristen laufen als normale Fristen).
+- M6 braucht Fristen und Kalender aus M5 (Kündigungsfristen laufen als normale Fristen) sowie API-Token und HA-Integration (Messungen, Sensoren).
+- M5b braucht den API-Token aus M5 und läuft parallel zu M6; es ist unabhängig vom Vertragsmodell.
 
 ## Querschnittsregeln für alle Meilensteine
 - Jede Aufgabe hält die Regeln aus [AGENTS.md](../../AGENTS.md) ein.
