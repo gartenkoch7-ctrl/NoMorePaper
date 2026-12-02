@@ -20,7 +20,7 @@ geworden ist. Pfadkürzel: `D` = `src/NoMorePaper.Domain`, `A` = `…Application
 | Zählerfoto | ~5 Dateien | hoch (OCR) | neu | entschieden | Messung | 3 |
 | Diagramm (SVG, Tastatur, Screenreader) | ~6 Dateien | hoch | neues Terrain | entschieden | Sichtprüfung NVDA/VoiceOver | 3 |
 | Verlauf-Tabelle, Text, Vergleich | ~5 Dateien | gering | Muster Listen | entschieden | Unit + UI-Tests | 2 |
-| Kündigung: Vorlagen, PDF | ~8 Dateien | mittel (PDF) | Muster `PdfSharp`/vorhanden prüfen | entschieden | Tests | 2 |
+| Kündigung: Vorlagen, PDF | ~8 Dateien | mittel (PDF) | vorhandene PDF-Bibliothek prüfen | entschieden | Tests | 2 |
 | CHECK24-Dialog | ~4 Dateien | mittel (Datenschutz) | neu | entschieden | Tests auf Adresse | 3 |
 | Hinweise, HA-Sensoren (Python) | ~8 Dateien | gering | Muster M5 | entschieden | Tests | 2 |
 | Texte, Katalog, KB, Häkchen | ~10 Dateien | keins | Muster | entschieden | Build | 1 |
