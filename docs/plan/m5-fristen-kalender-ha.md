@@ -65,8 +65,9 @@ Daraus abgeleitet (Planer, aus Code und ADRs):
 - [ ] Testsatz (20 erfundene Dokumente) + Messung mit echtem Ollama
 
 ### B. iCloud-Kalender (nach A)
-- [ ] CalDAV-Client (eigene Umsetzung, F10): Anmeldung, Kalender finden/anlegen (F11), Termin schreiben/löschen, ETags
-- [ ] Termin als ICS: Titel (F9), Link, Ganztag bzw. Uhrzeit (Termin), Alarm nach Vorlauf
+- [x] CalDAV-Client (eigene Umsetzung, F10): Anmeldung, Kalender finden/anlegen (F11), Termin schreiben/löschen, ETags
+      (P2a, gegen Fake-Server; Live-Test mit iCloud offen)
+- [x] Termin als ICS: Titel (F9), Link, Ganztag bzw. Uhrzeit (Termin), Alarm nach Vorlauf
 - [ ] Abgleich im Worker (alle 5 min + täglicher Voll-Abgleich, der Änderungen im Kalender überschreibt)
 - [ ] Verbinden (Apple-ID + app-spezifisches Passwort, verschlüsselt), testen, trennen; Abschnitt „iCloud-Kalender“
 

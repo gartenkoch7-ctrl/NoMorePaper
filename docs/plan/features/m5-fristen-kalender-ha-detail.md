@@ -226,6 +226,29 @@ Tests `*/Calendar/*`.
 
 - **Akzeptanz:** Tests grün; Live-Test mit dem iCloud-Konto des Nutzers (er gibt die Daten selbst ein) inkl. iPhone-Sichtprüfung.
   **Review:** Opus nach der Spur (Geheimnis, Löschen).
+- **P2a umgesetzt (2026-12-02, `feat/m05-b-kalender`), Abweichungen – gelten für P2b/P2c:**
+  - `ICalendarClient`: `DiscoverAsync(creds)` → Kalender-URL; `PutAsync(creds, calendar, CalendarEvent, CalendarPrecondition)` →
+    `RemoteCalendarEvent(Href, ETag?)`; `DeleteAsync(creds, href)` (404/410 = erledigt); `ListEtagsAsync(creds, calendar)`.
+    Statt `ics` + `etag?` nimmt `PutAsync` das `CalendarEvent` (App kennt kein ICS; `IcsWriter` bleibt in Inf) und eine
+    `CalendarPrecondition` (`New` = `If-None-Match: *`, `Matching(etag)` = `If-Match`, `Always` = ohne Bedingung nach 412).
+    Inhalts-Hash in P2b daher über die Werte von `CalendarEvent` (Record), nicht über den ICS-Text.
+  - `CalendarEvent(DeadlineId, Title, Link?, Date, Time?, LeadDays, Stamp)`; UID `<id>@nomorepaper`, Adresse `<calendar>/<id>.ics`;
+    `Stamp` (= `Deadline.ChangedAt`) wird `DTSTAMP`, damit gleiche Frist = gleicher Text.
+  - Fehler als `CalendarException(Problem, RetryAfter?)`; `CalendarProblem { Auth, Refused, Conflict, Throttled, NoCalendar,
+    Protocol, Network }` (Metrik-Tag in P2b: `auth`/`throttled`/`protocol`/`network`; 5xx außer 501/503/507 = `Network`).
+    `NoCalendar`: MKCALENDAR abgelehnt (403/405/409/501) oder Kalender weg (PUT 404 bzw. 409 ohne `DAV:error`, REPORT 404);
+    PUT 403/409 mit `DAV:error` (z. B. `no-uid-conflict`) und 507 = `Refused`. Unbekannte Zeitzone → `InvalidOperationException`.
+  - `ListEtagsAsync` liefert nur Ressourcen (nie eine Sammlung), `DeleteAsync` lehnt Sammlungen ab (kein Löschen des Kalenders).
+    Kalender wird am Namen nur gefunden, wenn er Termine (VEVENT) führt; eine gleichnamige Erinnerungsliste zählt nicht.
+  - Ganztag n = 1 als `TRIGGER:-PT15H` (gleichwertig zu `-P0DT15H`); n = 0 klingelt an den zwei Umstelltagen um 10 bzw. 8 Uhr
+    (hingenommen). Termin mit Uhrzeit: Alarm 9:00 Ortszeit am Erinnerungstag als genaue Stunden (`-PT41H30M`), liegt der nicht
+    vor Beginn → 1 h vorher. Ganztag zusätzlich `TRANSP:TRANSPARENT`.
+  - Weiterleitungen folgt der Client selbst (`AllowAutoRedirect = false`, höchstens 3); Zugangsdaten gehen nur per https an den
+    Root-Host oder Geschwister derselben Domain (`*.icloud.com`), auch für Adressen aus Antworten. XML ohne DTD.
+  - Registrierung `Inf/Calendar/CalendarRegistration.AddCalendar` (Singleton, beide Hosts), eine Zeile in `AddInfrastructure`.
+    `NoMorePaper:TimeZone` (Werk `Europe/Berlin`) steht vorerst als `CalDavSettings.TimeZoneKey`; die Zone wird erst beim
+    Schreiben gesucht (⚠️ `Dockerfile.server` ist Alpine, dort fehlen evtl. Zeitzonendaten – Server schreibt keine Termine).
+  - Keine Metriken in P2a (P2b: `nomorepaper.calendar.writes`/`failed`). Logs 3052–3065.
 
 ## Spur C – API-Token + Home Assistant (`feat/m05-c-ha`, nach Merge A1+A2)
 
