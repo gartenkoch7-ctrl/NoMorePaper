@@ -28,8 +28,11 @@ public sealed record DeadlineGroups(
         _ => Done,
     };
 
-    /// <summary>Open deadlines that are neither new nor overdue ("4 offen" in the summary of Stitch 17).</summary>
-    public int OpenCount => Week.Count + Later.Count;
+    /// <summary>
+    /// Open deadlines that are neither new nor overdue ("4 offen" in the summary of Stitch 17); appointments and
+    /// expiries whose day has gone by stay out, as on the server (<c>OpenDeadlines</c>).
+    /// </summary>
+    public int OpenCount(DateOnly today) => Week.Concat(Later).Count(deadline => !IsPast(deadline, today));
 
     /// <summary>
     /// Overdue deadlines for the summary, the newly recognized ones included (they keep their "Überfällig" mark

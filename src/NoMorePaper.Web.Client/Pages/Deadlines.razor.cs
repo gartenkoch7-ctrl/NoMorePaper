@@ -77,7 +77,7 @@ public sealed partial class Deadlines
 
         // The switch disappears with the last done one; the next done one must not appear already open.
         _showDone &= _groups.Done.Count > 0;
-        var open = _groups.New.Count + _groups.Overdue.Count + _groups.OpenCount;
+        var open = _groups.New.Count + _groups.Overdue.Count + _groups.OpenCount(_today);
         Logger.DeadlinesLoaded(open, _groups.Done.Count);
     }
 

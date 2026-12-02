@@ -26,7 +26,7 @@ else
 {
     @if (_groups.HasOpen)
     {
-        <p class="dl-summary" data-ready>@L["DlSummary", _groups.New.Count, _groups.OverdueCount(_today), _groups.OpenCount]</p>
+        <p class="dl-summary" data-ready>@L["DlSummary", _groups.New.Count, _groups.OverdueCount(_today), _groups.OpenCount(_today)]</p>
     }
     else
     {

@@ -103,8 +103,20 @@ public sealed class DeadlineGroupsTests
         Assert.Equal([later], groups.Later);
         Assert.Equal([done], groups.Done);
         Assert.Same(groups.Week, groups[DeadlineGroup.Week]);
-        Assert.Equal(4, groups.OpenCount);
+        Assert.Equal(4, groups.OpenCount(Today));
         Assert.True(groups.HasOpen);
+    }
+
+    [Fact]
+    public void OpenCount_LeavesOutPastAppointmentsAndExpiries()
+    {
+        var past = Deadline(Today.AddDays(-30), DeadlineKindDto.Appointment);
+        var expired = Deadline(Today.AddDays(-2), DeadlineKindDto.Expiry);
+        var current = Deadline(Today.AddDays(1));
+
+        var groups = DeadlineGroups.From([past, expired, current], Today);
+
+        Assert.Equal(1, groups.OpenCount(Today));
     }
 
     [Fact]
@@ -113,7 +125,7 @@ public sealed class DeadlineGroupsTests
         var groups = DeadlineGroups.From([Deadline(Today, state: DeadlineStateDto.Done)], Today);
 
         Assert.False(groups.HasOpen);
-        Assert.Equal(0, groups.OpenCount);
+        Assert.Equal(0, groups.OpenCount(Today));
         Assert.False(DeadlineGroups.Empty.HasOpen);
     }
 
