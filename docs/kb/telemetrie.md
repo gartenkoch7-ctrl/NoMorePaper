@@ -226,6 +226,19 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 4001 | Warning | `Web.Client/Telemetry/WebClientLog` | Gespeicherte Sprache wird nicht unterstützt, Standard wird genommen |
 | 4002 | Warning | `Web.Client/Telemetry/WebClientLog` | Sprachpräferenz nicht lesbar oder nicht speicherbar |
 | 4003 | Information | `Web.Client/Telemetry/WebClientLog` | Sprachwechsel angefordert |
+| 4050 | Debug | `Web.Client/Deadlines/DeadlinesLog` | Seite „Fristen“ geladen: Anzahl offene, Anzahl erledigte |
+| 4051 | Information | `Web.Client/Deadlines/DeadlinesLog` | Frist bestätigt |
+| 4052 | Information | `Web.Client/Deadlines/DeadlinesLog` | Frist verworfen |
+| 4053 | Information | `Web.Client/Deadlines/DeadlinesLog` | Frist erledigt |
+| 4054 | Information | `Web.Client/Deadlines/DeadlinesLog` | Frist wieder geöffnet |
+| 4055 | Information | `Web.Client/Deadlines/DeadlinesLog` | Frist geändert: Art (`Payment`, `Appointment`, …) |
+| 4056 | Warning | `Web.Client/Deadlines/DeadlinesLog` | Aktion an einer Frist fehlgeschlagen: Aktion (`confirm`, `dismiss`, `done`, `reopen`, `edit`); Status steht in 4790 |
+| 4057 | Information | `Web.Client/Deadlines/DeadlinesLog` | Aktion an einer Frist mit 409 abgelehnt (Dokument geändert oder in Bearbeitung); Liste neu geladen: Aktion |
+| 4058 | Debug | `Web.Client/Deadlines/DeadlinesLog` | Schalter „Erledigte zeigen“ umgestellt: `true`/`false` |
+| 4059 | Debug | `Web.Client/Deadlines/DeadlinesLog` | Fristformular nicht gesendet, Pflichtfeld fehlt: Feld (`date`) |
+| 4060 | Debug | `Web.Client/Deadlines/DeadlinesLog` | Fristarten-Einstellungen geladen: Anzahl Arten |
+| 4061 | Information | `Web.Client/Deadlines/DeadlinesLog` | Fristarten-Einstellungen gespeichert: Anzahl `Automatic`, Anzahl `Never` |
+| 4062 | Warning | `Web.Client/Deadlines/DeadlinesLog` | Fristarten-Einstellungen nicht gespeichert: Grund (`invalid-lead`, `refused`) |
 | 4100 | Information | `Web.Client/Documents/DocumentsLog` | Upload gestartet (Größe in Bytes) |
 | 4101 | Information | `Web.Client/Documents/DocumentsLog` | Upload vom Server angenommen |
 | 4102 | Warning | `Web.Client/Documents/DocumentsLog` | Upload abgelehnt (Grund: `empty`, `too-large`, `duplicate`) |
@@ -311,7 +324,7 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 4720 | Information | `Web.Client/Pages/MailSettingsLog` | Seite „Mail-Eingang“ geladen: ob ein Passwort gespeichert ist |
 | 4721 | Information | `Web.Client/Pages/MailSettingsLog` | Postfach gespeichert: ob ein neues Passwort dabei war |
 | 4722 | Information | `Web.Client/Pages/MailSettingsLog` | Verbindung getestet: ob die Anmeldung klappte |
-| 4790 | Warning | `Web.Client/Inputs/InputsLog` | Aufruf der Eingangs-/Einstellungs-API fehlgeschlagen: Vorgang (`preferences`, `save-preferences`, `inputs`, `owner-check`, `hand-over`, `mail-settings`, `save-mail-settings`, `test-mail-settings`), HTTP-Status |
+| 4790 | Warning | `Web.Client/Inputs/InputsLog` | Aufruf der Eingangs-/Einstellungs-API fehlgeschlagen: Vorgang (`preferences`, `save-preferences`, `inputs`, `owner-check`, `hand-over`, `mail-settings`, `save-mail-settings`, `test-mail-settings`; Fristen (`DeadlinesApi`): `deadlines`, `deadlines-upcoming`, `deadlines-document`, `deadline-add`, `deadline-confirm`, `deadline-dismiss`, `deadline-done`, `deadline-reopen`, `deadline-change`, `deadline-kinds`, `deadline-kinds-save`), HTTP-Status |
 | 4791 | Warning | `Web.Client/Inputs/InputsLog` | Eingangs-/Einstellungs-API nicht erreichbar: Vorgang, Ausnahmetyp |
 | 4800 | Debug | `Web.Client/Trash/TrashLog` | Papierkorb geladen: Anzahl Einträge |
 | 4801 | Information | `Web.Client/Trash/TrashLog` | Papierkorb-Eintrag wiederhergestellt |
