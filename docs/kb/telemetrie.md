@@ -239,6 +239,12 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 4060 | Debug | `Web.Client/Deadlines/DeadlinesLog` | Fristarten-Einstellungen geladen: Anzahl Arten |
 | 4061 | Information | `Web.Client/Deadlines/DeadlinesLog` | Fristarten-Einstellungen gespeichert: Anzahl `Automatic`, Anzahl `Never` |
 | 4062 | Warning | `Web.Client/Deadlines/DeadlinesLog` | Fristarten-Einstellungen nicht gespeichert: Grund (`invalid-lead`, `refused`) |
+| 4063 | Debug | `Web.Client/Deadlines/DeadlinesLog` | Karte „Nächste Fristen“ der Startseite geladen: Anzahl gezeigt, Anzahl überfällig |
+| 4064 | Warning | `Web.Client/Deadlines/DeadlinesLog` | Karte „Nächste Fristen“ nicht geladen; Status steht in 4790 |
+| 4065 | Debug | `Web.Client/Deadlines/DeadlinesLog` | Fristen eines Dokuments im Viewer geladen: Anzahl |
+| 4066 | Information | `Web.Client/Deadlines/DeadlinesLog` | Frist im Viewer von Hand hinzugefügt: Art |
+| 4067 | Warning | `Web.Client/Deadlines/DeadlinesLog` | Frist im Viewer nicht hinzugefügt: Konflikt (`true` bei 409); Status steht in 4790 |
+| 4068 | Warning | `Web.Client/Deadlines/DeadlinesLog` | Fristen eines Dokuments im Viewer nicht geladen; Status steht in 4790 |
 | 4100 | Information | `Web.Client/Documents/DocumentsLog` | Upload gestartet (Größe in Bytes) |
 | 4101 | Information | `Web.Client/Documents/DocumentsLog` | Upload vom Server angenommen |
 | 4102 | Warning | `Web.Client/Documents/DocumentsLog` | Upload abgelehnt (Grund: `empty`, `too-large`, `duplicate`) |

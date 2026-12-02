@@ -54,8 +54,8 @@ internal sealed class FakeDeadlines(params DeadlineDto[] deadlines)
     public static DeadlineDto Entry(
         string document, DateOnly due, DeadlineKindDto kind = DeadlineKindDto.Payment, string? correspondent = null,
         string? what = null, decimal? euro = null, TimeOnly? time = null, bool automatic = false, bool inCalendar = false,
-        DeadlineStateDto state = DeadlineStateDto.Open, bool canEdit = true) =>
-        new(Guid.NewGuid(), Guid.NewGuid(), document, kind, due, time, what, euro is { } value ? new MoneyDto(value, "EUR") : null,
+        DeadlineStateDto state = DeadlineStateDto.Open, bool canEdit = true, Guid? documentId = null) =>
+        new(Guid.NewGuid(), documentId ?? Guid.NewGuid(), document, kind, due, time, what, euro is { } value ? new MoneyDto(value, "EUR") : null,
             state, automatic, Past: false, canEdit, inCalendar, correspondent);
 
     /// <summary>The deadlines of Stitch 17: one new, one overdue, two this week, two later, one done.</summary>
@@ -105,12 +105,46 @@ internal sealed class FakeDeadlines(params DeadlineDto[] deadlines)
                 _ => route.FallbackAsync(),
             };
         });
+        await page.RouteAsync(new Regex("/api/deadlines/upcoming$"), route => JsonAsync(route, ListStatus, Upcoming()));
+        await page.RouteAsync(new Regex("/api/documents/[0-9a-f-]{36}/deadlines$"), route =>
+        {
+            var document = Guid.Parse(Regex.Match(route.Request.Url, "[0-9a-f-]{36}").Value);
+            return route.Request.Method switch
+            {
+                "GET" => JsonAsync(route, ListStatus, _items.Where(item => item.DocumentId == document && item.State != DeadlineStateDto.Dismissed).ToList()),
+                "POST" => AddAsync(route, document),
+                _ => route.FallbackAsync(),
+            };
+        });
         await page.RouteAsync(new Regex("/api/account/deadline-kinds$"), route => route.Request.Method switch
         {
             "GET" => JsonAsync(route, KindsStatus, Kinds),
             "PUT" => RespondAsync(route, KindsSaveStatus, () => SaveKinds(route.Request.PostData!)),
             _ => route.FallbackAsync(),
         });
+    }
+
+    // The start page's card: what the server answers for the same list (open, from today within 14 days, at most five).
+    private UpcomingDeadlinesDto Upcoming() => new(
+        _items.Count(item => item.State == DeadlineStateDto.Open && item.DueDate < Today),
+        [.. _items
+            .Where(item => item.State == DeadlineStateDto.Open && item.DueDate >= Today && item.DueDate <= Today.AddDays(14))
+            .OrderBy(item => item.DueDate).Take(5)]);
+
+    private Task AddAsync(IRoute route, Guid document)
+    {
+        var request = route.Request;
+        Calls.Add($"POST {new Uri(request.Url).AbsolutePath}");
+        Bodies.Add(request.PostData ?? string.Empty);
+        if (ActionStatus != 204)
+        {
+            return JsonAsync(route, ActionStatus, new { });
+        }
+
+        var create = JsonSerializer.Deserialize<DeadlineCreateDto>(request.PostData!, _json)!;
+        var added = Entry("Neues Dokument", create.DueDate, create.Kind, what: create.What, time: create.DueTime, documentId: document);
+        _items.Add(added);
+        return JsonAsync(route, 201, added);
     }
 
     private static Task JsonAsync(IRoute route, int status, object body) => route.FulfillAsync(new RouteFulfillOptions

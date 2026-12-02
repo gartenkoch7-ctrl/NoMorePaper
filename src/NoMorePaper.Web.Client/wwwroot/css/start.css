@@ -113,3 +113,49 @@
 .start-action-secondary {
     background-color: var(--nmp-elevated-high);
 }
+
+/* "Nächste Fristen" (Stitch 19): date, sentence and document link in one row; on a narrow screen they stack. */
+.start-deadlines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-sm);
+    margin: 0 0 var(--nmp-space-md);
+    padding: 0;
+    list-style: none;
+}
+
+.start-deadline {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--nmp-space-xs) var(--nmp-space-md);
+    padding: var(--nmp-space-md);
+    background: var(--nmp-elevated);
+    border-radius: var(--nmp-radius);
+}
+
+.start-deadline-date {
+    font-family: var(--nmp-font-mono);
+    font-size: 0.8125rem;
+    color: var(--nmp-text-variant);
+}
+
+.start-deadline-sentence {
+    overflow-wrap: anywhere;
+}
+
+.start-deadlines-empty {
+    margin: 0 0 var(--nmp-space-md);
+    color: var(--nmp-text-variant);
+}
+
+.start-card-head .dl-overdue .nmp-badge {
+    border-color: var(--nmp-error);
+    color: var(--nmp-error);
+}
+
+@media (min-width: 48rem) {
+    .start-deadline {
+        grid-template-columns: 11rem 1fr auto;
+        align-items: center;
+    }
+}

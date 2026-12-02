@@ -5,7 +5,7 @@
    and the marks (symbol and word each, never colour alone). The buttons carry visible text and sit in a named
    group; they exist only for an account that may edit the document. Editing and the question before
    dismissing open inside the entry; the page decides what is open and where focus goes afterwards. *@
-<article class="dl-entry" aria-labelledby="@HeadingId">
+<article class="dl-entry@(Compact ? " dl-entry-compact" : null)" aria-labelledby="@HeadingId">
     <div class="dl-entry-head">
         <MudText Typo="Typo.h4" HtmlTag="h3" Class="dl-date" id="@HeadingId" tabindex="-1">@DateLong</MudText>
         <div class="dl-marks">
@@ -31,7 +31,10 @@
         </div>
     </div>
     <p class="dl-sentence">@Sentence</p>
-    <p class="dl-kind">@L["DlKindLine", KindName]</p>
+    @if (!Compact)
+    {
+        <p class="dl-kind">@L["DlKindLine", KindName]</p>
+    }
 
     @if (Editing)
     {
@@ -42,11 +45,17 @@
     }
     else
     {
+        @* In the viewer a read-only account has nothing for the foot: the link and the buttons are both left out. *@
+        @if (!Compact || Deadline.CanEdit)
+        {
         <div class="dl-entry-foot">
-            <a class="dl-doc-link" href="@DocumentLinks.Viewer(Deadline.DocumentId)">
-                <MudIcon Icon="@Icons.Material.Outlined.Description" aria-hidden="true" />
-                <span>@L["DlOpenDocument", Deadline.DocumentTitle]</span>
-            </a>
+            @if (!Compact)
+            {
+                <a class="dl-doc-link" href="@DocumentLinks.Viewer(Deadline.DocumentId)">
+                    <MudIcon Icon="@Icons.Material.Outlined.Description" aria-hidden="true" />
+                    <span>@L["DlOpenDocument", Deadline.DocumentTitle]</span>
+                </a>
+            }
             @if (Deadline.CanEdit)
             {
                 @* Sentence and date: two payments to the same company still get groups with different names. *@
@@ -68,6 +77,7 @@
                 </div>
             }
         </div>
+        }
         @if (Asking)
         {
             <ConfirmBox Id="@("dl-confirm-" + Deadline.Id.ToString("N"))" HeadingLevel="4" Title="@L["DlDismissQuestion"]"
@@ -91,6 +101,9 @@
     [Parameter] public bool Asking { get; set; }
 
     [Parameter] public bool Busy { get; set; }
+
+    /// <summary>In the viewer (Stitch 20): no link to the document and no kind line; the sentence names the kind.</summary>
+    [Parameter] public bool Compact { get; set; }
 
     [Parameter] public EventCallback<DeadlineAction> OnAction { get; set; }
 
