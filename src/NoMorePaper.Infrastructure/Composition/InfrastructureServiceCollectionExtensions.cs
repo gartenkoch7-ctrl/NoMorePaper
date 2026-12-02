@@ -57,6 +57,7 @@ public static class InfrastructureServiceCollectionExtensions
             configuration[InfrastructureSettings.PublicUrlKey], provider.GetRequiredService<ILogger<ConfiguredAppLinks>>()));
         services.AddInputs();
         services.AddEditing(configuration);
+        Calendar.CalendarRegistration.AddCalendar(services, configuration);
 
         services.AddNoMorePaperDataProtection(configuration);
 
