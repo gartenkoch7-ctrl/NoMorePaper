@@ -51,7 +51,7 @@ Daraus abgeleitet (Planer, aus Code und ADRs):
       `api_tokens`, `documents.deadline_scan_at`; `JobStage.Deadlines`; `SecretPurposes.CalendarPassword`
 - [x] App-Adresse `NoMorePaper:PublicUrl` + Port `IAppLinks` (Link im Termin und in der API); Contracts aller Spuren
 - [x] `scripts/check-file-length.ps1` prüft auch `.py`
-- [ ] Stitch-Nachtrag S0 (17 Fristen, 18 Fristen-Einstellungen, 05 Start, Seitenleiste, Viewer-Abschnitt, 09 Konto) →
+- [x] Stitch-Nachtrag S0 (17 Fristen, 18 Fristen-Einstellungen, 05 Start, Seitenleiste, Viewer-Abschnitt, 09 Konto) →
       Freigabe; danach UI-Grundlagen (Texte, CSS-Dateien, API-Clients, Navigation „Fristen“)
 
 ### A. Fristen (zuerst)
@@ -142,7 +142,7 @@ Eigene Datei: [features/m5-fristen-kalender-ha-detail.md](features/m5-fristen-ka
 ## Offene Fragen / Risiken
 
 **Entschieden 2026-12-02 (Nutzer):** Alle Empfehlungen F1–F18 gelten. F16: Home Assistant läuft im Tailnet. F8: manuelles
-Anlegen im Viewer ist in M5 enthalten. Offen bleibt nur die Freigabe des Stitch-Nachtrags S0.
+Anlegen im Viewer ist in M5 enthalten. Stitch-Nachtrag S0 vom Nutzer freigegeben (2026-12-02).
 
 **Fragen an den Nutzer** (je mit Empfehlung; der Detailplan nimmt die Empfehlung an, eine andere Antwort ändert die
 genannten Pakete). P0 startet erst nach den Antworten (AGENTS §12.1).
@@ -168,7 +168,7 @@ genannten Pakete). P0 startet erst nach den Antworten (AGENTS §12.1).
 | F17 | „Fristen“ als sechster Hauptpunkt der Seitenleiste? | **Ja**, zwischen „Zu prüfen“ und „Einstellungen“ (prompts.md §2 sieht das vor); Fristen-Einstellungen als Unterseite. | Unter „Einstellungen“ (dann markiert `/fristen` „Start“) |
 | F18 | Wo bestätigt man erkannte Fristen? | Auf der Seite **„Fristen“** (Gruppe „Neu erkannt“ oben) und im Viewer-Abschnitt; „Zu prüfen“ bleibt unverändert. | Zusätzlich Zeile in „Zu prüfen“ (Review-Dateien, S0 06) |
 
-**Freigabe nötig** (kein Entscheid, AGENTS §2.5): Stitch-Nachtrag S0. Die UI-Pakete starten erst danach.
+**Freigabe erteilt 2026-12-02:** Stitch-Nachtrag S0 (Screens 17–21). UI-Pakete dürfen starten.
 
 **Risiken:**
 - **Dauer je Dokument:** der zweite LLM-Durchlauf kostet geschätzt 15–40 s (Erkennung: 43 s Median). Gegenmittel:
