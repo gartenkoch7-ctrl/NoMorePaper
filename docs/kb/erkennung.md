@@ -91,7 +91,10 @@ Gib jetzt das JSON aus. Übernimm für correspondent und documentType die Schrei
 
 ## Schema
 Ollama macht aus dem Schema eine Grammatik: Die Antwort hat genau diese Felder **in dieser Reihenfolge**.
-Typ-Listen mit `null`, `pattern`, `minItems`/`maxItems` und `enum` wurden von Ollama 0.40.16 angenommen.
+Typ-Listen mit `null`, `pattern`, `minItems`/`maxItems` und `enum` wurden von Ollama 0.40.16 angenommen. `maxLength` bei Zeichenketten hält Ollama 0.40.18 ein (geprüft in M5 mit erfundenem Text; die Fristen begrenzen damit `what`). Die Fristenstufe erlaubt
+`num_predict 800`: eine Frist mit allen Feldern und langem `what` kostet mit Ollamas Leerraum etwa 90 Tokens,
+fünf passen mit Reserve; eine abgeschnittene Antwort (`done_reason length`) scheitert bei Temperatur 0 in jedem
+Versuch gleich (Schätzung, nicht mit dem Standardmodell gemessen).
 
 ```json
 {

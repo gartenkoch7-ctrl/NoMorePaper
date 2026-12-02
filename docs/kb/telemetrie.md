@@ -110,6 +110,9 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 1700 | Debug | `Server/Trash/TrashLog` | Papierkorb aufgelistet: Anzahl Einträge |
 | 1701 | Information | `Server/Trash/TrashLog` | Papierkorb-Anfrage beantwortet: Aktion, Eintrag-Id, Ergebnis |
 | 1702 | Information | `Server/Trash/TrashLog` | Papierkorb geleert: Anzahl Einträge endgültig entfernt |
+| 1800 | Debug | `Server/Deadlines/DeadlinesLog` | Fristen aufgelistet: Umfang (`open`, `with-done`, `upcoming`, `document`), Anzahl Einträge |
+| 1801 | Information | `Server/Deadlines/DeadlinesLog` | Fristenanfrage beantwortet: Aktion (`add`, `change`, `confirm`, `dismiss`, `done`, `reopen`), Frist- bzw. Dokument-Id, Ergebnis |
+| 1802 | Information | `Server/Deadlines/DeadlinesLog` | Anfrage zu den Fristarten beantwortet: Aktion, Ergebnis |
 | 2000 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat gestartet, Intervall in s |
 | 2001 | Warning | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nicht geschrieben (nur der erste Fehler eines Ausfalls) |
 | 2002 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nach einem Ausfall wieder geschrieben |
@@ -141,6 +144,8 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 2500 | Information | `Worker/Trash/TrashPurgerLog` | Endgültiges Löschen gestartet: Intervall in h |
 | 2501 | Information | `Worker/Trash/TrashPurgerLog` | Endgültiges Löschen gelaufen: Anzahl Einträge, Dauer in ms |
 | 2502 | Error | `Worker/Trash/TrashPurgerLog` | Endgültiges Löschen fehlgeschlagen: Ausnahmetyp; nächster Lauf zum nächsten Termin |
+| 2750 | Information | `Worker/Deadlines/DeadlineBacklogLog` | Fristen-Bestand eingereiht (einmal je Worker-Start): Anzahl Dokumente der letzten 12 Monate |
+| 2751 | Warning | `Worker/Deadlines/DeadlineBacklogLog` | Fristen-Bestand nicht einreihbar (nur Ausnahmetyp); nächster Versuch in s |
 | 3000 | Information | `Infrastructure/Persistence/PersistenceLog` | Migration beginnt, Anzahl bekannter Migrationen |
 | 3001 | Information | `Infrastructure/Persistence/PersistenceLog` | Schema aktuell, Dauer in ms |
 | 3002 | Error | `Infrastructure/Persistence/PersistenceLog` | Migration fehlgeschlagen |
@@ -163,6 +168,8 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 3400 | Information | `Infrastructure/Composition/KeyRingCertificateGuard` | Schlüsselring mit Zertifikat verschlüsselt, Fingerabdruck (kein Geheimnis) |
 | 3401 | Warning | `Infrastructure/Composition/KeyRingCertificateGuard` | Kein Zertifikat konfiguriert, Schlüsselring unverschlüsselt (nur Development) |
 | 3410 | Warning | `Infrastructure/Composition/UnencryptedKeyRevocation` | Unverschlüsselte Schlüssel von vor dem Zertifikat (vor M2) widerrufen: Anzahl; alle Sitzungen enden einmal |
+| 3450 | Information | `Infrastructure/Recognition/DeadlineAssessorLog` | Modell hat die Ausschnitte nach Fristen gelesen: Länge der Ausschnitte (Zeichen), Prompt-Tokens, Dauer in ms, Zahl der Fristen |
+| 3451 | Information | `Infrastructure/Processing/DeadlineQueueLog` | Eine Bearbeitung hat die Fristenstufe des Dokuments übernommen (Id); ein laufender Versuch verliert seinen Anspruch |
 | 3520 | Information | `Infrastructure/Recognition/OllamaLog` | Modell hat geantwortet: Dauer in ms, Tokens der Anfrage und der Antwort, Ladezeit des Modells in ms |
 | 3521 | Warning | `Infrastructure/Recognition/OllamaLog` | Antwort des Modells unbrauchbar: Grund (`done-reason-length`, `done-reason-other`, `no-content`, `invalid-response`) |
 | 3522 | Warning | `Infrastructure/Recognition/OllamaLog` | LLM-Dienst antwortete mit HTTP-Status (nur der Statuscode, nie der Text) |
@@ -425,6 +432,25 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 5708 | Error | `Application/Separation/SeparationLog` | Ergebnis der Trennung nicht speicherbar: Ausnahmetyp |
 | 5710 | Information | `Application/Separation/SeparationLog` | Konto hat den Trennvorschlag angenommen: Konto-Id, Dokument-Id, Teile |
 | 5711 | Information | `Application/Separation/SeparationLog` | Konto hat den Trennvorschlag verworfen: Konto-Id, Dokument-Id |
+| 5800 | Information | `Application/Deadlines/DeadlineStageLog` | Fristensuche beginnt: Dokument-Id, Versuch |
+| 5801 | Information | `Application/Deadlines/DeadlineStageLog` | Fristen gefunden: Dokument-Id, Anzahl, Dauer in ms, Zahl der von den Prüfungen verworfenen Werte |
+| 5802 | Information | `Application/Deadlines/DeadlineStageLog` | Kein Signalwort mit Datum; das LLM wurde nicht gefragt: Dokument-Id |
+| 5803 | Information | `Application/Deadlines/DeadlineStageLog` | Fristenstufe übersprungen: Dokument-Id, Grund (`no-owner`/`no-text`) |
+| 5804 | Debug | `Application/Deadlines/DeadlineStageLog` | Wert einer erkannten Frist verworfen, der Text belegt ihn nicht: Feld (`kind`/`date`/`past`/`time`/`amount`), Dokument-Id |
+| 5805 | Warning | `Application/Deadlines/DeadlineStageLog` | LLM beschäftigt; Fristen warten auf den nächsten Anspruch: Dokument-Id, zurückgegeben (ja/nein) |
+| 5806 | Warning | `Application/Deadlines/DeadlineStageLog` | Fristenversuch fehlgeschlagen: Versuch, Dokument-Id, technischer Grund (Ausnahmetyp, bei `RecognitionException` mit festem Text wie HTTP-Status), nächster Versuch |
+| 5807 | Warning | `Application/Deadlines/DeadlineStageLog` | Fristenstufe nach dem letzten Versuch aufgegeben; das Dokument bleibt fertig |
+| 5808 | Warning | `Application/Deadlines/DeadlineStageLog` | Fristenversuch hat den Anspruch verloren; Ergebnis verworfen |
+| 5809 | Error | `Application/Deadlines/DeadlineStageLog` | Ergebnis der Fristenstufe nicht speicherbar: Ausnahmetyp; der Auftrag läuft nach Ablauf der Sperre erneut |
+| 5830 | Information | `Application/Deadlines/DeadlineLog` | Frist bestätigt: Frist-, Dokument-, Konto-Id |
+| 5831 | Information | `Application/Deadlines/DeadlineLog` | Frist verworfen: Frist-, Dokument-, Konto-Id |
+| 5832 | Information | `Application/Deadlines/DeadlineLog` | Frist erledigt: Frist-, Dokument-, Konto-Id |
+| 5833 | Information | `Application/Deadlines/DeadlineLog` | Frist wieder geöffnet: Frist-, Dokument-, Konto-Id |
+| 5834 | Information | `Application/Deadlines/DeadlineLog` | Frist geändert: Frist-, Dokument-, Konto-Id, Art (nie Text, Datum, Betrag) |
+| 5835 | Information | `Application/Deadlines/DeadlineLog` | Frist von Hand angelegt: Frist-, Dokument-, Konto-Id, Art |
+| 5836 | Warning | `Application/Deadlines/DeadlineLog` | Friständerung abgelehnt: Konto-Id, Ergebnis (`NotFound`, `Invalid`, `Conflict`), Aktion, Frist-Id (leer beim Anlegen); ein unsichtbares oder nicht bearbeitbares Dokument meldet `DocumentChangeGuard` mit der Dokument-Id (Klassifizierungs-Ereignis) |
+| 5837 | Information | `Application/Deadlines/DeadlineLog` | Fristarten eines Kontos gespeichert: Konto-Id, Anzahl Arten |
+| 5838 | Warning | `Application/Deadlines/DeadlineLog` | Änderung der Fristarten abgelehnt: Konto-Id, Ergebnis |
 
 Web.Client: Die Ereignisse erscheinen nur in der Browser-Konsole und enthalten nur Sprachkürzel,
 Größen, Anzahlen, Statuscodes, Dauern und technische Fehlernamen – nie Dateinamen, Titel,
@@ -446,6 +472,7 @@ In WASM gibt es keine `ActivitySource` und kein `Meter` (kein Exporter).
 | `nomorepaper.processing.document` | `NoMorePaper.Application` | ein Verarbeitungsversuch eines Dokuments (OCR, Archiv speichern, abschließen); Tag `nomorepaper.processing.attempt` |
 | `nomorepaper.recognition.document` | `NoMorePaper.Application` | ein Erkennungsversuch (Listen, Beispiele, LLM, Prüfungen, Zuordnung); Tag `nomorepaper.recognition.attempt` |
 | `nomorepaper.separation.document` | `NoMorePaper.Application` | ein Versuch der Stapel-Trennung (Seitenzeichen, LLM, Vorschlag speichern); Tag `nomorepaper.separation.attempt` |
+| `nomorepaper.deadlines.document` | `NoMorePaper.Application` | ein Versuch der Fristenstufe (Vorfilter, LLM, Prüfungen, Ersetzen); Tag `nomorepaper.deadlines.attempt` |
 
 ### Messwerte
 
@@ -473,6 +500,9 @@ In WASM gibt es keine `ActivitySource` und kein `Meter` (kein Exporter).
 | `nomorepaper.recognition.llm_duration` | Histogram (s) | `NoMorePaper.Infrastructure` | Dauer einer Anfrage an das lokale LLM (`/api/chat`) |
 | `nomorepaper.separation.completed` | Counter | `NoMorePaper.Application` | beendete Trennstufen, Tag `nomorepaper.separation.outcome` (`suggested`/`none`/`skipped`) |
 | `nomorepaper.separation.duration` | Histogram (s) | `NoMorePaper.Application` | Dauer eines Trennversuchs, Tag `nomorepaper.separation.outcome` (`suggested`/`none`) |
+| `nomorepaper.deadlines.completed` | Counter | `NoMorePaper.Application` | beendete Fristenstufen, Tag `nomorepaper.deadlines.outcome` (`found`/`none`/`no-hints`/`skipped` = ohne Besitzer oder Text/`given_up` = nach dem letzten Fehlversuch) |
+| `nomorepaper.deadlines.duration` | Histogram (s) | `NoMorePaper.Application` | Dauer eines Fristenversuchs, Tag `nomorepaper.deadlines.outcome` (wie oben, dazu `retry` = Fehlversuch mit weiteren Versuchen) |
+| `nomorepaper.deadlines.rejected_values` | Counter | `NoMorePaper.Application` | von den Prüfungen verworfene Fristen oder Werte, Tag `nomorepaper.deadlines.field` (`kind`/`date`/`past`/`time`/`amount`) |
 
 ## Health
 - **Server** `/health`: 200, wenn die Datenbank erreichbar ist, sonst 503.

@@ -28,7 +28,7 @@ public sealed class EditStageTests(PostgresFixture postgres)
             Steps = Steps((2, PageRotation.Right, false), (1, PageRotation.None, false)),
         });
 
-        Assert.Equal(1, await harness.ProcessAllAsync());
+        Assert.Equal(2, await harness.ProcessAllAsync()); // edit, deadlines
         Assert.Equal([("source.pdf", 2, 90), ("source.pdf", 1, 0)], harness.Pdf.Composed.Single());
         Assert.Equal(("application/pdf", false), harness.Ocr.LastOptions);
         var document = await harness.DocumentAsync(id);

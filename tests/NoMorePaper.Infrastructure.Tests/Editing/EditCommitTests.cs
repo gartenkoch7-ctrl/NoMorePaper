@@ -184,7 +184,7 @@ public sealed class EditCommitTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task AGivenUpEdit_WithoutRecognition_LeavesNoJob()
+    public async Task AGivenUpEdit_WithoutRecognition_LeavesOnlyTheDeadlineStage_OfATextNotLookedAtYet()
     {
         var data = await QueueDatabase.CreateAsync(postgres, "edit_commit_give_up_plain");
         var document = await DoneAsync(data);
@@ -195,7 +195,7 @@ public sealed class EditCommitTests(PostgresFixture postgres)
             Assert.Equal(FailureOutcome.GivenUp, (await data.Queue(db).FailAsync(claim, "plan", permanent: true, Start, Ct)).Outcome);
         }
 
-        Assert.Null(await data.JobAsync(document.Id));
+        Assert.Equal(JobStage.Deadlines, (await data.JobAsync(document.Id))?.Stage);
         Assert.Null(await EditAsync(data, document.Id));
     }
 }

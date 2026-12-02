@@ -1,6 +1,7 @@
 using NoMorePaper.Server.Accounts;
 using NoMorePaper.Server.Classification;
 using NoMorePaper.Server.Composition;
+using NoMorePaper.Server.Deadlines;
 using NoMorePaper.Server.Documents;
 using NoMorePaper.Server.Editing;
 using NoMorePaper.Server.Inputs;
@@ -42,6 +43,7 @@ api.MapMailSettingsEndpoints();
 api.MapSplitSuggestionEndpoints();
 api.MapTrashEndpoints();
 api.MapEditingEndpoints();
+api.MapDeadlineEndpoints();
 app.MapFallbackToFile("index.html");
 
 await app.RunAsync();

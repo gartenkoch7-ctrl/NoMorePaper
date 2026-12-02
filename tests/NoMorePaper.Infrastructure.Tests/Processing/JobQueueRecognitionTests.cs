@@ -68,7 +68,7 @@ public sealed class JobQueueRecognitionTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Fail_AtRecognition_SchedulesARetry_AndGivingUp_RemovesOnlyTheJob()
+    public async Task Fail_AtRecognition_SchedulesARetry_AndGivingUp_MovesOnToTheDeadlines()
     {
         var data = await QueueDatabase.CreateAsync(postgres, "queue_recognition_fail");
         var id = await data.AddRecognitionJobAsync(s_start);
@@ -85,7 +85,8 @@ public sealed class JobQueueRecognitionTests(PostgresFixture postgres)
         var givenUp = await queue.FailAsync(second, "TimeoutException", permanent: true, data.Time.Now, Ct);
 
         Assert.Equal(FailureOutcome.GivenUp, givenUp.Outcome);
-        Assert.Null(await data.JobAsync(id));
+        var job = (await data.JobAsync(id))!;
+        Assert.Equal((JobStage.Deadlines, 0, (Guid?)null, (string?)null), (job.Stage, job.Attempt, job.ClaimId, job.LastError));
         var document = await data.DocumentAsync(id);
         Assert.Equal((ProcessingState.Done, null, RecognitionState.None), (document.State, document.FailureReason, document.Recognition));
     }
@@ -106,7 +107,7 @@ public sealed class JobQueueRecognitionTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task CompleteRecognition_ClassifiesTheDocument_AndRemovesTheJob()
+    public async Task CompleteRecognition_ClassifiesTheDocument_AndMovesOnToDeadlines()
     {
         var data = await QueueDatabase.CreateAsync(postgres, "queue_recognition_complete");
         var id = await data.AddRecognitionJobAsync(s_start);
@@ -119,7 +120,7 @@ public sealed class JobQueueRecognitionTests(PostgresFixture postgres)
         var document = await data.DocumentAsync(id);
         Assert.Equal((RecognitionState.Automatic, "Stromrechnung November 2026"), (document.Recognition, document.Title));
         Assert.Equal((new DateOnly(2026, 11, 1), 84.2m), (document.DocumentDate, document.Amount?.Value));
-        Assert.Null(await data.JobAsync(id));
+        Assert.Equal(JobStage.Deadlines, (await data.JobAsync(id))?.Stage);
     }
 
     [Fact]
@@ -143,11 +144,11 @@ public sealed class JobQueueRecognitionTests(PostgresFixture postgres)
 
         var stored = await data.DocumentAsync(id);
         Assert.Equal((RecognitionState.Confirmed, "Scan 1", null), (stored.Recognition, stored.Title, stored.Summary));
-        Assert.Null(await data.JobAsync(id));
+        Assert.Equal(JobStage.Deadlines, (await data.JobAsync(id))?.Stage);
     }
 
     [Fact]
-    public async Task CompleteRecognition_WithoutFields_OnlyRemovesTheJob()
+    public async Task CompleteRecognition_WithoutFields_TakesNothing_AndMovesOnToDeadlines()
     {
         var data = await QueueDatabase.CreateAsync(postgres, "queue_recognition_no_fields");
         var id = await data.AddRecognitionJobAsync(s_start);
@@ -158,7 +159,8 @@ public sealed class JobQueueRecognitionTests(PostgresFixture postgres)
         Assert.Equal(RecognitionCommit.JobRemoved, await queue.CompleteRecognitionAsync(claim, fields: null, wasPrivate: false, wasOwner: null, Ct));
 
         Assert.Equal(RecognitionState.None, (await data.DocumentAsync(id)).Recognition);
-        Assert.Null(await data.JobAsync(id));
+        var job = await data.JobAsync(id);
+        Assert.Equal((JobStage.Deadlines, 0, (Guid?)null, s_start), (job?.Stage, job?.Attempt, job?.ClaimId, job?.NextAttemptAt));
     }
 
     [Fact]

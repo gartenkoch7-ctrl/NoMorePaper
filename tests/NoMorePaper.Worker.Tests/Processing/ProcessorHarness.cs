@@ -15,6 +15,7 @@ using NoMorePaper.Infrastructure.Persistence;
 using NoMorePaper.Infrastructure.Processing;
 using NoMorePaper.Infrastructure.Recognition;
 using NoMorePaper.Worker.Processing;
+using NoMorePaper.Worker.Tests.Deadlines;
 using NoMorePaper.Worker.Tests.Editing;
 using NoMorePaper.Worker.Tests.Persistence;
 using Xunit;
@@ -67,6 +68,7 @@ internal sealed class ProcessorHarness : IAsyncDisposable
         services.AddScoped<FindContentDuplicate>();
         services.AddScoped<EnqueueBacklog>();
         services.AddSeparation(Separator);
+        services.AddDeadlines(Deadlines);
         EditingServices.Add(services, _dataRoot.FullName, Pdf);
         _services = services.BuildServiceProvider();
 
@@ -96,6 +98,9 @@ internal sealed class ProcessorHarness : IAsyncDisposable
 
     /// <summary>Stands in for the local LLM of the stack separation.</summary>
     public FakeSeparationAssessor Separator { get; } = new();
+
+    /// <summary>Stands in for the local LLM of the deadline stage; finds nothing unless told.</summary>
+    public FakeDeadlineAssessor Deadlines { get; } = new();
 
     public RecordingLogger<RecognizeDocument> RecognitionLog { get; } = new();
 

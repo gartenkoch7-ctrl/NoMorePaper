@@ -33,7 +33,7 @@ public sealed class RecognitionStageTests(PostgresFixture postgres)
         harness.Ocr.Behavior = FakeOcrEngine.Recognizes(Letter);
         harness.Recognizer.Answer = Answer;
 
-        Assert.Equal(2, await harness.ProcessAllAsync());
+        Assert.Equal(3, await harness.ProcessAllAsync()); // OCR, recognition, deadlines
 
         var document = await harness.DocumentAsync(id);
         Assert.Equal((ProcessingState.Done, RecognitionState.Automatic), (document.State, document.Recognition));
@@ -96,7 +96,8 @@ public sealed class RecognitionStageTests(PostgresFixture postgres)
         foreach (var minutes in new[] { 1, 6, 36 })
         {
             harness.Time.Now = s_start.AddMinutes(minutes);
-            Assert.Equal(1, await harness.ProcessAllAsync());
+            // The deadlines follow the given-up recognition at once.
+            Assert.Equal(minutes == 36 ? 2 : 1, await harness.ProcessAllAsync());
         }
 
         Assert.Null(await harness.JobAsync(id));
@@ -142,7 +143,7 @@ public sealed class RecognitionStageTests(PostgresFixture postgres)
             return Answer;
         };
 
-        Assert.Equal(2, await harness.ProcessAllAsync());
+        Assert.Equal(3, await harness.ProcessAllAsync()); // OCR, recognition, deadlines
 
         var document = await harness.DocumentAsync(id);
         Assert.Equal((RecognitionState.Confirmed, "Scan 1", null), (document.Recognition, document.Title, document.CorrespondentId));

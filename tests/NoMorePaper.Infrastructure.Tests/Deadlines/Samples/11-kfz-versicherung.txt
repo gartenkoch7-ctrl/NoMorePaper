@@ -1,0 +1,9 @@
+Versicherung Beispiel AG · Kfz-Versicherung
+Beitragsrechnung 2027
+Datum: 01.11.2026
+
+Fahrzeug: MU-XY 123
+Haftpflicht 280,50 EUR
+Teilkasko 132,00 EUR
+Jahresbeitrag 412,50 EUR
+Der Jahresbeitrag ist fällig am 01.01.2027. Bitte überweisen Sie ihn rechtzeitig unter Angabe der Versicherungsnummer.

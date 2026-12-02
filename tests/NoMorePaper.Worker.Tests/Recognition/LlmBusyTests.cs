@@ -32,7 +32,7 @@ public sealed class LlmBusyTests(PostgresFixture postgres)
 
         harness.Recognizer.Behavior = null;
         harness.Recognizer.Answer = RecognitionStageTests.Answer;
-        Assert.Equal(1, await harness.ProcessAllAsync());
+        Assert.Equal(2, await harness.ProcessAllAsync()); // recognition, deadlines
         Assert.Equal(RecognitionState.Automatic, (await harness.DocumentAsync(id)).Recognition);
     }
 }

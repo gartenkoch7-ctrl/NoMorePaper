@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using NoMorePaper.Application.Deadlines;
 using NoMorePaper.Application.Inputs.Mail;
 using NoMorePaper.Application.Recognition;
 using NoMorePaper.Application.Separation;
@@ -9,7 +10,7 @@ using NoMorePaper.Infrastructure.Recognition;
 
 namespace NoMorePaper.Infrastructure.Composition;
 
-/// <summary>Registers recognition (local LLM, examples, content duplicates); only the Worker recognizes.</summary>
+/// <summary>Registers recognition (local LLM, examples, content duplicates, deadlines); only the Worker recognizes.</summary>
 public static class RecognitionRegistration
 {
     // A changed address of the service (container restarted) is picked up after this time.
@@ -75,6 +76,27 @@ public static class RecognitionRegistration
                 provider.GetRequiredService<ILogger<OllamaSeparationAssessor>>());
         });
         services.AddScoped<ISeparationQueue, JobQueue>();
+
+        // Deadlines (M5): the same Ollama behind the same gate, and the stage's end in the queue.
+        services.AddSingleton<IDeadlineAssessor>(provider =>
+        {
+            var settings = provider.GetRequiredService<OllamaSettings>();
+            return new OllamaDeadlineAssessor(
+                Client(settings),
+                settings,
+                provider.GetRequiredService<LlmGate>(),
+                provider.GetRequiredService<TimeProvider>(),
+                provider.GetRequiredService<ILogger<OllamaDeadlineAssessor>>());
+        });
+        services.AddScoped<IDeadlineQueue, JobQueue>();
         return services;
     }
+
+    // Each call sets its own time limit.
+    private static HttpClient Client(OllamaSettings settings) =>
+        new(new SocketsHttpHandler { PooledConnectionLifetime = s_connectionLifetime })
+        {
+            BaseAddress = settings.Endpoint,
+            Timeout = Timeout.InfiniteTimeSpan,
+        };
 }
