@@ -239,6 +239,19 @@ Tests `*/Calendar/*`.
 | **P3c** HA-Integration | **Sonnet** / `medium` | `custom_components/nomorepaper/`: `manifest.json` (`config_flow`, `iot_class: local_polling`, Version), `__init__.py`, `const.py`, `api.py` (aiohttp, `Authorization: Bearer`, Fehlerklassen), `config_flow.py` (URL + Token, prüft `/api/v1/summary`; Reauth bei 401), `coordinator.py` (`DataUpdateCoordinator`, 5 min), `sensor.py` (zu prüfen, neue Dokumente 7 Tage, offene Fristen, überfällige Fristen, nächste Frist als Datum, „Erinnerungen heute“ mit Liste im Attribut), `calendar.py` (Kalender „NoMorePaper Fristen“ aus `DeadlineV1Dto`), `strings.json`, `translations/de.json`, `en.json`; `hacs.json`; `ha-integration/blueprints/automation/nomorepaper/fristen_erinnerung.yaml` (Uhrzeit + Benachrichtigungsdienst wählbar, Text = Titel), `ha-integration/tests/*` (pytest-homeassistant-custom-component, Apache-2.0), `ha-integration/requirements_test.txt`, `ha-integration/README.md` (Deutsch: Installation über HACS benutzerdefiniertes Repository, Tailscale, Token); `ci.yml` Job `ha-integration` (Python, ruff, pytest, `home-assistant/actions/hassfest`, `hacs/action`) | pytest: Einrichtung ok/401/nicht erreichbar, Reauth, Sensoren, Kalender, keine Daten in Logs; CI grün |
 
 - **Akzeptanz:** ST/AT/UI grün, CI-Job grün; Abnahme P5 auf dem HA des Nutzers. **Review:** Opus nach P3a (Sicherheit) und nach P3c.
+- **P3a umgesetzt (2026-12-02, `feat/m05-c-ha`), Abweichungen – gelten für P3b/P3c und P4:**
+  - Token-Zufall aus eigenem Port `IApiTokenGenerator`/`RandomApiTokenGenerator` (52 Zeichen Base32 = 260 Bit), nicht
+    `ISecretGenerator` (Accounts nicht exklusiv); Form und Hash in `ApiTokenSecret` (rein), Grenzen in `ApiTokenRules`.
+  - „60 Tage“: gelistet wird, wessen **Erinnerungstag** ≤ heute + 60 liegt (deckt alle Fälligkeiten der nächsten 60 Tage);
+    überfällige bleiben, bis jemand abhakt. `summary` zählt offene/überfällige Fristen **ohne** Übernahme-Regel (wie die Liste, F2).
+  - „Heute“ = lokaler Tag des Servers, bis `NoMorePaper:TimeZone` existiert (P1d/P2b).
+  - `ToReview` wiederholt die Regel aus `EfDocumentFieldsStore.ReviewFor` (dort nicht exklusiv) – in P4/Gesamt-Review zusammenführen.
+  - Token-Principal trägt eigene Claims (`nmp:api-account`), nicht `NameIdentifier`: `ICurrentAccount` hält einen Token nie für ein angemeldetes Konto.
+  - `POST /api/account/api-tokens` → 200 + `Cache-Control: no-store`; 400/409 als Validierungsproblem auf `name` (`invalid`/`limit`).
+    v1-Antworten `Cache-Control: private, no-store`; 401 mit `WWW-Authenticate: Bearer` (bei abgelehntem Token `error="invalid_token"`).
+  - Program.cs: eine Zeile `app.MapApiTokens(api)` (Verwaltung in `/api`, v1 als eigene Gruppe).
+  - Telemetrie: Server 1900–1902, Application 5950–5956 (+ vorhandenes 5113 „Konto entfernt“), Zähler
+    `nomorepaper.api_tokens.rejected` (Tag `nomorepaper.api_tokens.reason`: `missing`/`other-scheme`/`malformed`/`unknown`).
 
 ---
 

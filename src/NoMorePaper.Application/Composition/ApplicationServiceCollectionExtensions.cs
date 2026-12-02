@@ -5,6 +5,7 @@ using NoMorePaper.Application.Classification;
 using NoMorePaper.Application.Documents;
 using NoMorePaper.Application.Editing;
 using NoMorePaper.Application.Inputs;
+using NoMorePaper.Application.Integration;
 using NoMorePaper.Application.Inputs.Mail;
 using NoMorePaper.Application.Processing;
 using NoMorePaper.Application.Recognition;
@@ -40,6 +41,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ConfigureMailbox>();
         services.AddAccounts();
         services.AddClassification();
+        services.AddIntegration();
         return services;
     }
 

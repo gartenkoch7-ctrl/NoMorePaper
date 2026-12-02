@@ -16,6 +16,7 @@ using NoMorePaper.Infrastructure.Classification;
 using NoMorePaper.Infrastructure.Documents;
 using NoMorePaper.Infrastructure.Editing;
 using NoMorePaper.Infrastructure.Heartbeat;
+using NoMorePaper.Infrastructure.Integration;
 using NoMorePaper.Infrastructure.Links;
 using NoMorePaper.Infrastructure.Persistence;
 using NoMorePaper.Infrastructure.Processing;
@@ -57,6 +58,7 @@ public static class InfrastructureServiceCollectionExtensions
             configuration[InfrastructureSettings.PublicUrlKey], provider.GetRequiredService<ILogger<ConfiguredAppLinks>>()));
         services.AddInputs();
         services.AddEditing(configuration);
+        services.AddIntegrationStores();
 
         services.AddNoMorePaperDataProtection(configuration);
 

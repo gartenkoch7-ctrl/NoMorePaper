@@ -72,7 +72,7 @@ Daraus abgeleitet (Planer, aus Code und ADRs):
 
 ### C. API-Token + Home Assistant (nach A, parallel zu B)
 - [ ] Token anlegen (einmal angezeigt, nur SHA-256 gespeichert), auflisten, widerrufen; Karte im Konto
-- [ ] Schema `ApiToken` + Richtlinie; `/api/v1/summary`, `/api/v1/deadlines` (F12–F14)
+- [x] Schema `ApiToken` + Richtlinie; `/api/v1/summary`, `/api/v1/deadlines` (F12–F14)
 - [ ] HA-Integration (HACS, F15): Einrichtung (Adresse + Token), Sensoren, Kalender, Blueprint „Fristen-Erinnerung“;
       pytest, hassfest, HACS-Prüfung in CI
 - [ ] Abnahme mit dem echten Home Assistant des Nutzers (F16)
