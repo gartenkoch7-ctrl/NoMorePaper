@@ -1,7 +1,7 @@
 namespace NoMorePaper.Web.Client.Layout;
 
 /// <summary>
-/// Which of the five main navigation items a page belongs to, so the side navigation can mark it
+/// Which of the six main navigation items a page belongs to, so the side navigation can mark it
 /// with aria-current. Sub pages count for their main item (docs/ui/stitch/prompts.md §2).
 /// </summary>
 public static class NavSection
@@ -17,6 +17,7 @@ public static class NavSection
             "hinzufuegen" or "hochladen" or "kamera" => NavItem.Add,
             "dokumente" or "suche" => NavItem.Documents,
             "zu-pruefen" => NavItem.Review,
+            "fristen" => NavItem.Deadlines,
             "einstellungen" or "konto" or "eingaenge" or "listen" or "papierkorb" or "mitglieder" => NavItem.Settings,
             _ => null,
         };

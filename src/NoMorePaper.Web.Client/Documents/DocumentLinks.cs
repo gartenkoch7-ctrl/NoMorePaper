@@ -3,6 +3,12 @@ namespace NoMorePaper.Web.Client.Documents;
 /// <summary>Where a document can be looked at or downloaded; one place for every link to it.</summary>
 public static class DocumentLinks
 {
+    /// <summary>The page with all deadlines.</summary>
+    public const string Deadlines = "fristen";
+
+    /// <summary>Settings of the deadline kinds and the calendar, a sub page of the deadlines.</summary>
+    public const string DeadlineSettings = "fristen/einstellungen";
+
     public static string RowId(Guid id) => $"doc-{id:N}";
 
     /// <summary>The document's row in the list, where its processing state is visible (used after an upload).</summary>
