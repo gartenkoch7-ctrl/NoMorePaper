@@ -29,3 +29,9 @@ test-results/
 # Claude Code agent worktrees and local settings
 .claude/worktrees/
 .claude/settings.local.json
+
+# Home Assistant integration: local test venv and caches
+.venv-ha/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
