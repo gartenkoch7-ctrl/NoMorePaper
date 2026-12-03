@@ -14,7 +14,7 @@ API `GET /api/history/contracts/{id}?range=&view=`; Anwendungsfall `GetContractH
 - „Alles“ über mehr als 36 Monate zeigt **Kalenderjahre** (`HistoryStep.Year`), damit Diagramm und Tabelle lesbar bleiben.
 - Monate ohne Preis **und** ohne Verbrauch fallen weg; Monate mit nur einem davon bleiben (Zelle „–“, vorgelesen
   „keine Angabe“).
-- **Laufender Monat/Jahr** (`Partial`, bis heute abgeschnitten, Vertrag nicht heute beendet): Zeile „Dezember 2026
+- **Verkürzter Monat/Jahr** (`Partial`: endet vor seinem natürlichen Ende, weil heute oder das Vertragsende ihn abschneidet): Zeile „Dezember 2026
   (bis 14.12.2026)“ mit allen Zahlen, aber Verbrauch und effektiver Preis zählen dort **nicht** für Diagramm, Änderung,
   Zusammenfassung und Wunschpreis-Vergleich – 14 Tage gegen volle Monate läsen sich sonst als „−55 %“ (HA schreibt
   täglich einen Stand). Der Arbeitspreis ist ein echter Preis und bleibt Punkt.
@@ -69,6 +69,8 @@ API `GET /api/history/contracts/{id}?range=&view=`; Anwendungsfall `GetContractH
 - Kein eigener Fokusrahmen (ADR-0026): der Browser zeichnet den Fokus am Punkt. Die Zeile unter dem Diagramm zeigt den
   Punkt im Fokus oder unter der Maus mit Änderung (für Lupe und Maus, `aria-hidden`).
 - Das Diagramm ist so breit, wie die Punkte brauchen (mind. 72 px je Punkt), und scrollt in seiner Karte waagrecht.
+  Perioden ohne Wert der Ansicht sind eine **Lücke** auf der x-Achse (Position nach Monat bzw. Jahr, `ChartPoint.Slot`), die
+  Linie wird dort unterbrochen; die Punkte behalten ihren Namen, die Tabelle bleibt unverändert.
   Browser-Zoom vergrößert es wie Text.
 - Razor-Eigenheit: ein SVG-`<text>` direkt in einem `@foreach`/`@for` hält Razor für sein eigenes `<text>`-Tag
   (RZ1023). Schleifenrumpf in `<g>` einpacken.

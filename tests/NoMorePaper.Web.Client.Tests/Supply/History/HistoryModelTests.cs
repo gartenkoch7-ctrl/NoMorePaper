@@ -40,6 +40,30 @@ public sealed class HistoryModelTests
     }
 
     [Fact]
+    public void AMonthWithoutTheFigure_LeavesAGapInTheSlots_AndKeepsItsRow()
+    {
+        var model = Model(HistorySample.Electricity(HistoryViewDto.Consumption));
+
+        // January and March have a consumption, February has not: two points, two slots apart.
+        Assert.Equal([0, 2], model.Points.Select(point => point.Slot - model.Points[0].Slot));
+        Assert.Equal([0, 2], model.Points.Select(point => point.Row));
+        Assert.Equal(3, model.Rows.Count);
+    }
+
+    [Fact]
+    public void WithYears_TheSlotIsTheYear()
+    {
+        var sample = HistorySample.Electricity();
+        var first = sample.Points[0] with { From = new DateOnly(2021, 1, 1), To = new DateOnly(2021, 12, 31) };
+        var last = sample.Points[2] with { From = new DateOnly(2024, 1, 1), To = new DateOnly(2024, 12, 31) };
+        var history = sample with { Step = HistoryStepDto.Year, Points = [first, last] };
+
+        var model = Model(history);
+
+        Assert.Equal([2021, 2024], model.Points.Select(point => point.Slot));
+    }
+
+    [Fact]
     public void ThePointNames_SayPeriodValueUnitAndFigure()
     {
         var model = Model(HistorySample.Electricity());

@@ -33,7 +33,7 @@ public sealed class HistoryModel
                 point.NeedsReview));
             if (HistoryFormat.ValueOf(history.View, point) is { } value)
             {
-                points.Add(new ChartPoint(rows.Count - 1, format.AxisLabel(point.From), format.Figure(history.View, value), value, texts.PointName(point, value)));
+                points.Add(new ChartPoint(rows.Count - 1, SlotOf(history.Step, point.From), format.AxisLabel(point.From), format.Figure(history.View, value), value, texts.PointName(point, value)));
             }
         }
 
@@ -48,6 +48,8 @@ public sealed class HistoryModel
 
     /// <summary>Whether there are enough values for the chart and the summary.</summary>
     public bool HasChart => Points.Count >= MinChartPoints;
+
+    private static int SlotOf(HistoryStepDto step, DateOnly from) => step == HistoryStepDto.Year ? from.Year : (from.Year * 12) + from.Month - 1;
 
     /// <summary>The table cell of a row that shows the selected figure, e.g. the working price.</summary>
     public static string? CellOf(HistoryRow row, HistoryViewDto view)

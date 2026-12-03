@@ -61,6 +61,31 @@ public sealed class ChartGeometryTests
     }
 
     [Fact]
+    public void APeriodWithoutValue_IsAGap_AndTheLineIsBrokenThere()
+    {
+        // January, February, then June: three empty months in between.
+        var layout = ChartGeometry.For([1m, 2m, 3m], [0, 1, 5]);
+
+        var spacing = layout.Spots[1].X - layout.Spots[0].X;
+        Assert.Equal(spacing * 4, layout.Spots[2].X - layout.Spots[1].X, 0.2);
+        Assert.Equal(1, layout.Path.Split(" L ").Length - 1);
+        Assert.Equal(2, layout.Path.Split("M ", StringSplitOptions.RemoveEmptyEntries).Length);
+        Assert.InRange(layout.Spots[2].X, layout.PlotLeft, layout.PlotRight);
+    }
+
+    [Fact]
+    public void Slots_AreCountedFromTheFirstPoint()
+    {
+        var shifted = ChartGeometry.For([1m, 2m], [24300, 24301]);
+
+        Assert.Equal(ChartGeometry.For([1m, 2m]).Spots, shifted.Spots);
+    }
+
+    [Fact]
+    public void ThereIsOneSlotPerValue() =>
+        Assert.Throws<ArgumentException>(() => ChartGeometry.For([1m, 2m], [0]));
+
+    [Fact]
     public void WithoutValues_ThereIsNothingToDraw()
     {
         var layout = ChartGeometry.For([]);

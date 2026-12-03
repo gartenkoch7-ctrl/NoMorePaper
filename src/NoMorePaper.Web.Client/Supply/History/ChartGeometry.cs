@@ -29,18 +29,30 @@ public static class ChartGeometry
     private const int TargetTicks = 4;
 
     /// <summary>The layout of <paramref name="values"/>, in order; empty without values.</summary>
-    public static ChartLayout For(IReadOnlyList<decimal> values)
+    /// <param name="values">The figures, oldest first.</param>
+    /// <param name="slots">
+    /// The x position of each value (ascending), e.g. its month; a jump of more than 1 leaves a gap and breaks the line.
+    /// Default: one after the other.
+    /// </param>
+    public static ChartLayout For(IReadOnlyList<decimal> values, IReadOnlyList<int>? slots = null)
     {
         ArgumentNullException.ThrowIfNull(values);
-        var spacing = values.Count == 0 ? MinSpacing : Math.Max(MinSpacing, MinPlotWidth / values.Count);
-        var plotRight = Left + (spacing * values.Count);
+        if (slots is not null && slots.Count != values.Count)
+        {
+            throw new ArgumentException("One slot per value.", nameof(slots));
+        }
+
+        var offsets = values.Select((_, index) => slots is null ? index : slots[index] - slots[0]).ToList();
+        var slotCount = offsets.Count == 0 ? 0 : offsets[^1] + 1;
+        var spacing = slotCount == 0 ? MinSpacing : Math.Max(MinSpacing, MinPlotWidth / slotCount);
+        var plotRight = Left + (spacing * slotCount);
         var plotBottom = Top + PlotHeight;
         var ticks = Ticks(values);
         var low = ticks.Count == 0 ? 0m : ticks[0];
         var high = ticks.Count == 0 ? 1m : ticks[^1];
         double YOf(decimal value) => Round(plotBottom - ((double)((value - low) / (high - low)) * PlotHeight));
 
-        var spots = values.Select((value, index) => new ChartSpot(Round(Left + (spacing * (index + 0.5))), YOf(value))).ToList();
+        var spots = values.Select((value, index) => new ChartSpot(Round(Left + (spacing * (offsets[index] + 0.5))), YOf(value))).ToList();
         return new ChartLayout(
             Round(plotRight + Right),
             Top + PlotHeight + Bottom,
@@ -50,7 +62,7 @@ public static class ChartGeometry
             plotBottom,
             [.. ticks.Select(tick => new ChartTick(tick, YOf(tick)))],
             spots,
-            PathOf(spots));
+            PathOf(spots, offsets));
     }
 
     /// <summary>
@@ -110,12 +122,13 @@ public static class ChartGeometry
 
     private static double Round(double value) => Math.Round(value, 1, MidpointRounding.AwayFromZero);
 
-    private static string PathOf(List<ChartSpot> spots)
+    // A gap in the slots starts a new sub-path: the line does not claim a trend across periods without a value.
+    private static string PathOf(List<ChartSpot> spots, List<int> offsets)
     {
         var path = new StringBuilder();
         for (var i = 0; i < spots.Count; i++)
         {
-            path.Append(i == 0 ? "M" : " L").Append(' ')
+            path.Append(i == 0 ? "M" : offsets[i] - offsets[i - 1] > 1 ? " M" : " L").Append(' ')
                 .Append(spots[i].X.ToString(CultureInfo.InvariantCulture)).Append(' ')
                 .Append(spots[i].Y.ToString(CultureInfo.InvariantCulture));
         }

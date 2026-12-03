@@ -10,7 +10,7 @@ namespace NoMorePaper.Application.Supply.History;
 /// <param name="EffectivePrice">Total of the period divided by its consumption; <c>null</c> without both.</param>
 /// <param name="Cost">Total of the period in its currency, rounded to cents; <c>null</c> without consumption and a tariff for every day.</param>
 /// <param name="NeedsReview">A tariff or meter value behind the figures is still "to be checked".</param>
-/// <param name="Partial">The running month or year, cut off at today: its consumption and effective price are not comparable.</param>
+/// <param name="Partial">A month or year cut short at today or at the contract's last day: its consumption and effective price are not comparable.</param>
 public sealed record PeriodFigures(
     BillingPeriod Period,
     decimal? Consumption,

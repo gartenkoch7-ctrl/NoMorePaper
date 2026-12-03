@@ -58,7 +58,7 @@ public sealed partial class HistoryChart
         _active = 0;
         _focused = null;
         _hovered = null;
-        Layout = ChartGeometry.For([.. Points.Select(point => point.Raw)]);
+        Layout = ChartGeometry.For([.. Points.Select(point => point.Raw)], [.. Points.Select(point => point.Slot)]);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

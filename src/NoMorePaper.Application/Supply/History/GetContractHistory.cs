@@ -28,7 +28,7 @@ public sealed class GetContractHistory(IContractStore contracts, ICurrentAccount
         var source = new HistorySource(bundle);
         var (step, periods) = HistoryPeriods.For(range, source.FirstDay, lastDay);
         var figures = periods
-            .Select(period => source.Figures(period, contract.EndedOn != today && IsPartial(period, step, today)))
+            .Select(period => source.Figures(period, IsPartial(period, step)))
             .Where(period => period.WorkingPrice is not null || period.Consumption is not null)
             .ToList();
         var summary = HistoryTrend.Summary(figures, view);
@@ -57,12 +57,12 @@ public sealed class GetContractHistory(IContractStore contracts, ICurrentAccount
         return comparison with { TargetNotComparable = target is not null && converted is null };
     }
 
-    // Only today cuts a period short; a contract's last day ends it for good.
-    private static bool IsPartial(BillingPeriod period, HistoryStep step, DateOnly today)
+    // A period ends before its natural end when today or the contract's last day cuts it short (HistoryPeriods did).
+    private static bool IsPartial(BillingPeriod period, HistoryStep step)
     {
         var naturalEnd = step == HistoryStep.Year
             ? new DateOnly(period.From.Year, 12, 31)
             : period.From.AddMonths(1).AddDays(-1);
-        return period.To == today && today < naturalEnd;
+        return period.To < naturalEnd;
     }
 }
