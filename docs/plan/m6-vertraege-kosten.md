@@ -135,6 +135,10 @@ und deren Tests. **Hotspots:** `Program.cs`-Registrierung, Texte (de/en), Teleme
 HA-Integration (nur G), Navigation. **Merge-Reihenfolge:** A, C, F, B, E, D, G; nach jedem Merge Build und Tests.
 Spur G ändert die HA-Integration von M5; vorher M5 in `develop` haben.
 
+## Entscheidungen während der Umsetzung
+
+- **2026-12-03, Messart:** `Reading` speichert nur **Zählerstände**; Verbrauch wird daraus berechnet (ADR-0029 nennt „Zählerstand oder Verbrauch“, hier enger gefasst). Rechnungen, die nur Verbrauch nennen, liefern keinen Zählerstand und gehen als Verbrauchsangabe in die Kostenrechnung, nicht in `readings`. Home Assistant muss den Gesamtzähler (steigender Zählerstand) senden. Grund: ein Modell, keine Doppelwahrheit; Zählerstände erlauben Konflikterkennung. Vom Nutzer nicht gesondert entschieden, Rückfrage bei Abnahme.
+
 ## Offene Fragen / Risiken
 - **CHECK24-Adressform** ist unbekannt und kann sich ändern → Spike F0. Ohne Vorbelegung bleibt F nutzbar.
 - **Diagramm mit Tastatursteuerung** ist der aufwendigste Oberflächenteil; Screenreader verhalten sich bei SVG
