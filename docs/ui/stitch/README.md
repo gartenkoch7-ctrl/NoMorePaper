@@ -44,6 +44,7 @@ Ablauf und Status-Stufen: [KB ui-prozess.md](../../kb/ui-prozess.md). Stitch-Pro
 | 19 | Startseite mit „Nächste Fristen“ + Seitenleiste „Fristen“ (M5, Nachtrag zu 05) | `/` | [19-startseite-fristen](19-startseite-fristen/notizen.md) | umgesetzt (Abnahme offen); freigegeben 2026-12-02 |
 | 20 | Viewer-Abschnitt „Fristen“ (M5, Nachtrag zu 03/16) | `/dokumente/{id}` | [20-viewer-fristen](20-viewer-fristen/notizen.md) | umgesetzt (Abnahme offen); freigegeben 2026-12-02 |
 | 21 | Konto v3 mit „Home Assistant“-Zugriffsschlüsseln (M5, Nachtrag zu 09) | `/konto` | [21-konto-v3](21-konto-v3/notizen.md) | umgesetzt (Abnahme offen); freigegeben 2026-12-02 |
+| 22 | Verträge, Verlauf, Messung, Kündigung, CHECK24, Einstellungen (M6, 8 Entwürfe) | `/vertraege` u. a. | [22-vertraege-m6](22-vertraege-m6/notizen.md) | Entwurf 2026-12-03, Freigabe offen |
 
 `code.html` von 05–21 wurde aus der Inline-Antwort von `download_file` übertragen (kein Direkt-Download
 möglich, siehe KB [ui-prozess.md](../../kb/ui-prozess.md)); Tippfehler sind nicht ganz ausgeschlossen, Bild

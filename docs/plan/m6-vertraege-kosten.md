@@ -58,9 +58,9 @@ Daraus abgeleitet (Planer, vor der Umsetzung gegen den M5-Stand prüfen):
 - [ ] Schema + **eine** Migration `Contracts`: `contracts`, `contract_documents`, `meters`, `readings`, `tariffs`,
       `contract_price_alerts`, `api_tokens.scope`, `accounts_postal_address` (verschlüsselt, ADR-0015)
 - [ ] Contracts (DTOs) aller Spuren; `JobStage.Contracts`; `SecretPurposes.HaToken`
-- [ ] Spike **F0**: aktuelle CHECK24-Adressform für Strom und Gas prüfen (Parameter, Vorbelegung); Ergebnis in die KB.
+- [x] Spike **F0** (2026-12-03, [check24-spike.md](../kb/check24-spike.md)): aktuelle CHECK24-Adressform für Strom und Gas prüfen (Parameter, Vorbelegung); Ergebnis in die KB.
       **Scheitert er, bleibt F ohne Vorbelegung** (nur CHECK24 öffnen), Plan bleibt gültig
-- [ ] Stitch-Nachtrag S0: Verträge (Liste, Detail, Anlegen/Bestätigen), Verlauf (Diagramm, Tabelle), Messung erfassen
+- [ ] Stitch-Nachtrag S0 (8 Entwürfe erzeugt 2026-12-03, [22-vertraege-m6](../ui/stitch/22-vertraege-m6/notizen.md); **Freigabe offen**): Verträge (Liste, Detail, Anlegen/Bestätigen), Verlauf (Diagramm, Tabelle), Messung erfassen
       (Hand/Foto), Kündigung vorbereiten, CHECK24-Dialog, Einstellungen (Absender, Schwellen, HA-Quelle); Freigabe durch
       den Nutzer; danach UI-Grundlagen (Texte, CSS, API-Clients, Navigation)
 
