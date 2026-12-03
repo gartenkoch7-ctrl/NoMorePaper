@@ -116,6 +116,9 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 1850 | Debug | `Server/Calendar/CalendarLog` | Kalender verbinden beantwortet: Ergebnis (`Connected`, `InvalidAppleId`, `InvalidPassword`, `AuthRefused`, `Unreachable`, `AccountGone`); nie Apple-ID oder Passwort |
 | 1851 | Debug | `Server/Calendar/CalendarLog` | Kalender trennen beantwortet: Ergebnis (`Disconnected`, `NotConnected`, `Unreachable` = 502, `AccountGone`) |
 | 1852 | Debug | `Server/Calendar/CalendarLog` | Kalender verbinden abgelehnt: Inhalt der Anfrage leer (`null`); unlesbares JSON lehnt schon das Framework mit 400 ab, ohne dieses Ereignis |
+| 1900 | Warning | `Server/Integration/IntegrationLog` | Anfrage an `/api/v1` abgelehnt: Grund (`other-scheme`, `malformed`, `unknown`); nie das Token. Zähler `nomorepaper.api_tokens.rejected` |
+| 1901 | Debug | `Server/Integration/IntegrationLog` | Anfrage an `/api/v1` angenommen: Konto-Id und Schlüssel-Id |
+| 1902 | Information | `Server/Integration/IntegrationLog` | Anfrage an `/api/v1` ohne `Authorization`-Header abgelehnt (Browser oder vergessene Einstellung, Grund `missing` im Zähler) |
 | 2000 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat gestartet, Intervall in s |
 | 2001 | Warning | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nicht geschrieben (nur der erste Fehler eines Ausfalls) |
 | 2002 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nach einem Ausfall wieder geschrieben |
@@ -155,6 +158,20 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 3001 | Information | `Infrastructure/Persistence/PersistenceLog` | Schema aktuell, Dauer in ms |
 | 3002 | Error | `Infrastructure/Persistence/PersistenceLog` | Migration fehlgeschlagen |
 | 3051 | Warning | `Infrastructure/Links/LinksLog` | App-Adresse `NoMorePaper:PublicUrl` fehlt (`missing`) oder ist keine gültige https-Adresse (`invalid`); Termine und `/api/v1` ohne Link. Einmal je Prozessstart, nie die Adresse selbst |
+| 3052 | Information | `Infrastructure/Calendar/CalDavLog` | Eigener Kalender „NoMorePaper“ unter den Kalendern gefunden: Anzahl Kalender (nie Namen oder Adressen) |
+| 3053 | Information | `Infrastructure/Calendar/CalDavLog` | Eigenen Kalender angelegt (`MKCALENDAR`) |
+| 3054 | Warning | `Infrastructure/Calendar/CalDavLog` | Anlegen des Kalenders abgelehnt: HTTP-Status; er muss auf einem Gerät angelegt werden |
+| 3055 | Warning | `Infrastructure/Calendar/CalDavLog` | iCloud hat die Zugangsdaten abgelehnt (401/403): Vorgang |
+| 3056 | Warning | `Infrastructure/Calendar/CalDavLog` | iCloud bittet um Pause (429/503): Status, Vorgang, `Retry-After` in s (wird gelesen und geloggt, die Pause im Abgleich ist fest 30 min) |
+| 3057 | Warning | `Infrastructure/Calendar/CalDavLog` | Unerwartete Antwort: Vorgang, Grund, HTTP-Status |
+| 3058 | Warning | `Infrastructure/Calendar/CalDavLog` | iCloud nicht erreichbar: Vorgang, Ausnahmetyp |
+| 3059 | Warning | `Infrastructure/Calendar/CalDavLog` | Zeitlimit überschritten: Vorgang, Limit in s (30) |
+| 3060 | Warning | `Infrastructure/Calendar/CalDavLog` | Fehler auf der Seite von iCloud (5xx): Status, Vorgang |
+| 3061 | Warning | `Infrastructure/Calendar/CalDavLog` | Eine Adresse außerhalb des Kalenderdienstes (nicht https oder fremde Domain) wurde nicht benutzt: Vorgang, Grund (`scheme`, `host`); die Zugangsdaten gingen nicht dorthin |
+| 3062 | Debug | `Infrastructure/Calendar/CalDavLog` | Termin geschrieben: Bedingung (`New`, `Matching`, `Always`), HTTP-Status |
+| 3063 | Information | `Infrastructure/Calendar/CalDavLog` | Schreiben verweigert (412): der Termin wurde im Kalender geändert oder war schon da; der Abgleich schreibt ohne Bedingung über |
+| 3064 | Debug | `Infrastructure/Calendar/CalDavLog` | Termin gelöscht: HTTP-Status |
+| 3065 | Debug | `Infrastructure/Calendar/CalDavLog` | Versionen der Termine gelistet (`REPORT`): Anzahl |
 | 3100 | Information | `Infrastructure/Documents/DocumentStorageLog` | Datei gespeichert: Art, Dokument-Id, Bereich (`inbox`/`archive`), Größe in Bytes |
 | 3101 | Warning | `Infrastructure/Documents/DocumentStorageLog` | Speichern fehlgeschlagen (nur Ausnahmetyp, keine Meldung mit Pfad); die halbe Datei wurde verworfen |
 | 3102 | Information | `Infrastructure/Documents/DocumentStorageLog` | Original vom Eingang ins Archiv verschoben |
@@ -508,6 +525,13 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 5919 | Information/Warning | `Application/Calendar/CalendarConnectLog` | Kalender getrennt, Verbindung und gemerkte Termine entfernt: Konto-Id, Anzahl gelöschter Termine, Anzahl im Kalender gebliebener (Warning, wenn > 0; auch Termine, die ein laufender Abgleich nach drei Durchgängen noch schrieb). Vorgemerkte, nie geschriebene Termine zählen nicht. Die Verbindung geht erst, wenn kein neu gemerkter Termin mehr da ist (Zeilensperre gegen den Abgleich); wurde inzwischen neu verbunden (anderer Tab), bleibt die neue Verbindung und es gibt kein 5919 |
 | 5920 | Warning | `Application/Calendar/CalendarConnectLog` | Trennen verschoben, iCloud nicht erreichbar (`Network`/`Throttled`): Konto-Id, Problem; die Verbindung bleibt, damit die Termine später noch gelöscht werden können; auch die in diesem Durchgang schon gelöschten bleiben gemerkt (der nächste Versuch findet sie mit 404; der tägliche Vergleich 5911 kann sie bis dahin wieder anlegen) |
 | 5921 | Warning | `Application/Calendar/CalendarConnectLog` | Termine beim Trennen nicht löschbar: Konto-Id, erstes Problemwort (`auth`/`refused`/`protocol`/…/`secret` = Zugangsdaten nicht lesbar); sie bleiben im Kalender, die Verbindung wird trotzdem entfernt |
+| 5950 | Information | `Application/Integration/IntegrationLog` | Zugriffsschlüssel angelegt: Konto-Id, Schlüssel-Id, ob private Fristen eingeschlossen sind; nie Name oder Token |
+| 5951 | Warning | `Application/Integration/IntegrationLog` | Zugriffsschlüssel nicht angelegt: Konto-Id, Grund (`invalid-name`, `limit`) |
+| 5952 | Information | `Application/Integration/IntegrationLog` | Zugriffsschlüssel widerrufen: Konto-Id, Schlüssel-Id |
+| 5953 | Warning | `Application/Integration/IntegrationLog` | Widerruf eines Schlüssels, den das Konto nicht hat: Konto-Id, Schlüssel-Id |
+| 5954 | Debug | `Application/Integration/IntegrationLog` | Schlüssel benutzt, Zeit der letzten Benutzung (auf die Stunde) geschrieben: Schlüssel-Id, Konto-Id, Stunde |
+| 5955 | Debug | `Application/Integration/IntegrationLog` | `/api/v1/summary` beantwortet: Konto-Id, Zu prüfen, Neue (7 Tage), Offene, Überfällige |
+| 5956 | Debug | `Application/Integration/IntegrationLog` | `/api/v1/deadlines` beantwortet: Konto-Id, Anzahl gelieferte von Anzahl offener Fristen |
 
 Web.Client: Die Ereignisse erscheinen nur in der Browser-Konsole und enthalten nur Sprachkürzel,
 Größen, Anzahlen, Statuscodes, Dauern und technische Fehlernamen – nie Dateinamen, Titel,
@@ -563,6 +587,7 @@ In WASM gibt es keine `ActivitySource` und kein `Meter` (kein Exporter).
 | `nomorepaper.deadlines.rejected_values` | Counter | `NoMorePaper.Application` | von den Prüfungen verworfene Fristen oder Werte, Tag `nomorepaper.deadlines.field` (`kind`/`date`/`past`/`time`/`amount`) |
 | `nomorepaper.calendar.writes` | Counter | `NoMorePaper.Application` | in Kalender geschriebene oder dort gelöschte Termine, Tag `nomorepaper.calendar.operation` (`put`/`delete`) |
 | `nomorepaper.calendar.failed` | Counter | `NoMorePaper.Application` | fehlgeschlagene Abgleiche eines Kontos, Tag `nomorepaper.calendar.problem` (`auth`/`throttled`/`network`/`protocol`; `internal` = Abgleich mit unerwartetem Fehler abgebrochen, siehe 5910) |
+| `nomorepaper.api_tokens.rejected` | Counter | `NoMorePaper.Server` | abgelehnte Anfragen an `/api/v1`, Tag `nomorepaper.api_tokens.reason` (`missing`/`other-scheme`/`malformed`/`unknown`) |
 
 ## Health
 - **Server** `/health`: 200, wenn die Datenbank erreichbar ist, sonst 503.

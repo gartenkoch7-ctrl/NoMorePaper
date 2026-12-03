@@ -60,38 +60,38 @@ Daraus abgeleitet (Planer, aus Code und ADRs):
 - [x] Bestand nachholen (nur bei F7 = ja), niedrige Priorität
 - [x] Anwendungsfälle + Endpunkte: auflisten, nächste Fristen, je Dokument, bestätigen, verwerfen, erledigt/wieder offen,
       bearbeiten, von Hand anlegen (F8), Fristart-Einstellungen lesen/ändern
-- [ ] Seite `/fristen` (Gruppen, Aktionen, Bearbeiten in der Zeile), Abschnitt „Fristarten“ in `/fristen/einstellungen`
-- [ ] Startseite „Nächste Fristen“; Viewer-Abschnitt „Fristen“ (F8)
+- [x] Seite `/fristen` (Gruppen, Aktionen, Bearbeiten in der Zeile), Abschnitt „Fristarten“ in `/fristen/einstellungen`
+- [x] Startseite „Nächste Fristen“; Viewer-Abschnitt „Fristen“ (F8)
 - [ ] Testsatz (20 erfundene Dokumente) + Messung mit echtem Ollama
 
 ### B. iCloud-Kalender (nach A)
 - [x] CalDAV-Client (eigene Umsetzung, F10): Anmeldung, Kalender finden/anlegen (F11), Termin schreiben/löschen, ETags
       (P2a, gegen Fake-Server; Live-Test mit iCloud offen)
 - [x] Termin als ICS: Titel (F9), Link, Ganztag bzw. Uhrzeit (Termin), Alarm nach Vorlauf
-- [ ] Abgleich im Worker (alle 5 min + täglicher Voll-Abgleich, der Änderungen im Kalender überschreibt)
-- [ ] Verbinden (Apple-ID + app-spezifisches Passwort, verschlüsselt), testen, trennen; Abschnitt „iCloud-Kalender“
+- [x] Abgleich im Worker (alle 5 min + täglicher Voll-Abgleich, der Änderungen im Kalender überschreibt)
+- [x] Verbinden (Apple-ID + app-spezifisches Passwort, verschlüsselt), testen, trennen; Abschnitt „iCloud-Kalender“
 
 ### C. API-Token + Home Assistant (nach A, parallel zu B)
-- [ ] Token anlegen (einmal angezeigt, nur SHA-256 gespeichert), auflisten, widerrufen; Karte im Konto
+- [x] Token anlegen (einmal angezeigt, nur SHA-256 gespeichert), auflisten, widerrufen; Karte im Konto
 - [x] Schema `ApiToken` + Richtlinie; `/api/v1/summary`, `/api/v1/deadlines` (F12–F14)
-- [ ] HA-Integration (HACS, F15): Einrichtung (Adresse + Token), Sensoren, Kalender, Blueprint „Fristen-Erinnerung“;
-      pytest, hassfest, HACS-Prüfung in CI
+- [x] HA-Integration (HACS, F15): Einrichtung (Adresse + Token), Sensoren, Kalender, Blueprint „Fristen-Erinnerung“;
+      pytest, hassfest, HACS-Prüfung in CI (⚠️ Python-Tests lokal nicht gelaufen: nur Python 3.9; erster CI-Lauf entscheidet)
 - [ ] Abnahme mit dem echten Home Assistant des Nutzers (F16)
 
 ### D. Tests und Doku
-- [ ] Unit (Datumsauflösung, Prüfungen, Vorfilter, Kalender-Regel, ICS, Gruppierung), Postgres (Sichtbarkeit, Papierkorb,
+- [x] Unit (Datumsauflösung, Prüfungen, Vorfilter, Kalender-Regel, ICS, Gruppierung), Postgres (Sichtbarkeit, Papierkorb,
       Stufenfolge), Server (Token nur für v1), Worker (Abgleich mit gestellter Uhr), UI axe DE/EN + Tastatur
-- [ ] KB `fristen.md` (neu), `telemetrie.md`, `verarbeitung.md`, `erkennung.md` (Messwerte), `oberflaeche.md`,
+- [x] KB `fristen.md` (neu), `telemetrie.md`, `verarbeitung.md`, `erkennung.md` (Messwerte), `oberflaeche.md`,
       `architektur.md`, `glossar.md`; Stitch-README
 
 ## Akzeptanzkriterien
 - [ ] Testsatz: ≥ 80 % der Fristen mit richtiger Art und richtigem Datum, höchstens 2 falsche Fristen auf 20 Dokumente;
       Dokumente ohne Signalwort lösen keinen LLM-Aufruf aus; Dauer der Stufe (Median) in KB `erkennung.md` (⚠️ messen)
-- [ ] Fristen bestätigen, verwerfen, bearbeiten, erledigen per Tastatur; Startseite zeigt die nächsten Fristen
+- [x] Fristen bestätigen, verwerfen, bearbeiten, erledigen per Tastatur; Startseite zeigt die nächsten Fristen
 - [ ] Im Papierkorb oder privat (fremd) liegende Dokumente zeigen ihre Fristen niemandem sonst
 - [ ] Echtes iCloud-Konto: Termin mit Titel, Link und Alarm erscheint auf dem iPhone; Ändern/Erledigen/Löschen wirkt
       binnen 5 min; Änderung im Kalender wird beim täglichen Abgleich überschrieben; private Frist nur beim Besitzer
-- [ ] Token liest nur `/api/v1/*`; jede andere API mit Token → 401; widerrufen → sofort 401
+- [x] Token liest nur `/api/v1/*`; jede andere API mit Token → 401; widerrufen → sofort 401
 - [ ] HA: Integration per HACS installiert, Sensoren und Kalender zeigen Werte, Erinnerung kommt auf dem iPhone an
 - [ ] axe 0 Verstöße DE/EN; NVDA-Prüfung „Fristen“, „Fristen-Einstellungen“, Startseite durch den Nutzer
 - [ ] CI grün (inkl. Python-Job)

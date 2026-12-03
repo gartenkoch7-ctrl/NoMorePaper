@@ -44,7 +44,7 @@ schreibt die Verarbeitung Fehler 5000 (`StageRunnerMissing`), und der Versuch z�
 - Die Weiche zwischen den Stufen liegt in der Warteschlange (`JobQueue.CompleteAsync`, `SeparationHeuristics.IsScannedStack`): Nach der OCR
   folgt `Separation`, wenn der Scan mehrseitig ist und keine eigene Textebene hat und kein Teil eines Splits ist
   (`Document.SplitFrom`); sonst direkt `Recognition`.
-- `Deadlines` (`DeadlineStageRunner`, M5, ADR-0028): Fristen per lokalem LLM. Folgt jeder Erkennung und jeder
+- `Deadlines` (`DeadlineStageRunner`, M5, ADR-0028; Vorfilter, Prüfungen, Ersetzen und Bestand: [fristen.md](fristen.md)): Fristen per lokalem LLM. Folgt jeder Erkennung und jeder
   geplanten Bearbeitung; direkt nach OCR bzw. Trennung bei bestätigten Feldern. Nach einer aufgegebenen Erkennung,
   oder Bearbeitung, wenn der Text noch nicht nach Fristen durchsucht ist (`deadline_scan_at` leer, Text und
   Besitzer), gleich wie alt;

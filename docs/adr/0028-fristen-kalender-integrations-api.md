@@ -82,3 +82,20 @@ wo die HA-Integration liegt.
 - Ein zweites Authentifizierungsschema (`ApiToken`) gilt nur für die Gruppe `/api/v1`; die Standardrichtlinie bleibt das
   Cookie. Serverseitige Tests belegen, dass ein Token nichts außer v1 öffnet.
 - CI bekommt einen Python-Job (ruff, pytest, hassfest, HACS-Prüfung).
+
+## Nachtrag (2026-12-03): Abweichungen in der Umsetzung
+Geprüft beim Code-Abgleich am Ende von M5; Einzelheiten und offene Punkte in [fristen.md](../kb/fristen.md). Die Entscheidung
+selbst bleibt.
+- **Zeitzone:** `NoMorePaper:TimeZone` bestimmt nur die **Uhrzeit** von Terminen und den **Alarm 9:00** der geschriebenen
+  Termine. „Diese Woche“ rechnet der Browser mit seinem Tag. „Heute“ im Server ist nicht überall derselbe Tag: Stufe und
+  Startkarte zählen mit dem UTC-Tag, Abgleich und `/api/v1` mit dem lokalen Tag der Container-Zeitzone.
+- **Token:** `nmp_` + 52 Base32-Zeichen (260 Bit) statt 32 Byte, mit eigenem Port `IApiTokenGenerator`; Hash und Form in
+  `ApiTokenSecret`.
+- **„60 Tage“ in `/api/v1/deadlines`:** gelistet wird, wessen **Erinnerungstag** höchstens 60 Tage voraus liegt; überfällige
+  bleiben. `/api/v1/summary` zählt offene und überfällige Fristen wie die Liste, also **ohne** Übernahme-Regel (F2).
+- **LLM-Antwort:** `num_predict` 800 statt 500 (fünf volle Fristen); Prüfungen und Ersetzen wie entschieden, ersetzt werden aber
+  nur offene automatische Fristen mit Datum ab heute − 60 Tage.
+- **Abgleich:** `ICalendarClient.PutAsync` bekommt ein `CalendarEvent` statt fertigem ICS (ICS schreibt nur Infrastructure);
+  der Inhalts-Hash steht über dessen Werten und dem `EventFormat` des Clients. `Retry-After` wird gelesen, die Pause bei
+  429/503 ist aber fest 30 min.
+- **Alpine:** `Dockerfile.server` hat keine Zeitzonendaten; der Server schreibt keine Termine ([betrieb.md](../kb/betrieb.md)).

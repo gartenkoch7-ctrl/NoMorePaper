@@ -22,3 +22,7 @@
 ## Nicht mitnehmen (§2.5)
 - `outline-none` ohne Ersatz (17×), kein „Zum Inhalt springen“, Tailwind-CDN und Google Fonts, Material-Symbols teils ohne `aria-hidden` (ADR-0026: kein eigener Fokusrahmen). Zoom nicht gesperrt.
 - `code.html` von Hand übertragen (kein Byte-Abgleich); Bild und Stitch bleiben maßgeblich.
+
+## Nachtrag 2026-12-03: Zustand „Anmeldung abgelehnt“
+- Stitch-Screen `af8847e2c6ec4211b61ac6dac1039e87` (Projekt „NoMorePaper“): Etikett mit Warn-Icon und Wort „Anmeldung abgelehnt“, Erklärtext, Passwortfeld, „Neu verbinden“, „Trennen“.
+- Umsetzung weicht bewusst ab: zusätzlich das Feld Apple-ID, weil die API die Apple-ID nie zurückgibt und PUT beide Werte braucht. Von der Abnahme (Schritt 8) durch den Nutzer noch zu bestätigen.
