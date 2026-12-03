@@ -2790,8 +2790,14 @@
   <data name="CalEventCountOne" xml:space="preserve">
     <value>1 event in the calendar</value>
   </data>
-  <data name="CalProblemAuth" xml:space="preserve">
-    <value>Last sync failed: sign-in refused</value>
+  <data name="CalStatusRejected" xml:space="preserve">
+    <value>Sign-in rejected</value>
+  </data>
+  <data name="CalRejectedExplain" xml:space="preserve">
+    <value>Apple rejected the app-specific password. Enter a new one to renew the connection.</value>
+  </data>
+  <data name="CalReconnect" xml:space="preserve">
+    <value>Reconnect</value>
   </data>
   <data name="CalProblemThrottled" xml:space="preserve">
     <value>iCloud asks for a pause. The sync continues later.</value>
