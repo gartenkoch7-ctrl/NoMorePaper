@@ -1,0 +1,28 @@
+Erdgas Beispielland AG
+Postfach 10 20 30, 54321 Beispielheim                    Rechnungsdatum 05.12.2026
+
+Max Mustermann
+Am Weiher 3
+54321 Beispielheim
+
+Erdgasrechnung Nr. 2026-0081544
+Kundennummer 5500 1187 · Vertragskonto 7001 4432 9
+
+Lieferzeitraum 01.11.2025 – 31.10.2026
+Gaszähler Nr. 8GZ004471
+Zählerstand alt (01.11.2025)  10.511 m³
+Zählerstand neu (31.10.2026)  11.893 m³
+Verbrauch                     1.382 m³
+Zustandszahl 0,9563 · Brennwert 11,215 kWh/m³
+Verbrauch in kWh              14.822 kWh
+
+Preise (netto)
+Arbeitspreis    9,12 ct/kWh
+Grundpreis      156,00 EUR/Jahr
+Alle Preise zuzüglich Umsatzsteuer 19 %.
+
+Nettobetrag                   1.507,77 EUR
+Umsatzsteuer 19 %               286,48 EUR
+Bruttobetrag                  1.794,25 EUR
+Geleistete Abschläge          1.800,00 EUR
+Guthaben                          5,75 EUR

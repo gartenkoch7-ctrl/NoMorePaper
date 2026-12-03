@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using NoMorePaper.Application.Classification;
+using NoMorePaper.Application.Contracts;
 using NoMorePaper.Application.Deadlines;
 using NoMorePaper.Application.Documents;
 using NoMorePaper.Application.Editing;
@@ -57,12 +58,16 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IClassificationStore, ClassificationStore>();
         services.AddScoped<IDocumentFieldsStore, EfDocumentFieldsStore>();
         services.AddScoped<IDeadlineStore, EfDeadlineStore>();
+        services.AddScoped<IContractStore, Contracts.EfContractStore>();
+        services.AddScoped<Application.Cancellation.IAccountAddressStore, Cancellation.EfAccountAddressStore>();
+        services.AddScoped<Application.Supply.Alerts.IAlertSettingsStore, Supply.Alerts.EfAlertSettingsStore>();
         services.AddSingleton<IAppLinks>(provider => new ConfiguredAppLinks(
             configuration[InfrastructureSettings.PublicUrlKey], provider.GetRequiredService<ILogger<ConfiguredAppLinks>>()));
         services.AddInputs();
         services.AddEditing(configuration);
         services.AddIntegrationStores();
         Calendar.CalendarRegistration.AddCalendar(services, configuration);
+        Supply.Readings.ReadingRegistration.AddReadingStores(services);
 
         services.AddNoMorePaperDataProtection(configuration);
 

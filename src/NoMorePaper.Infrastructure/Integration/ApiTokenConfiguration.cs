@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using NoMorePaper.Application.Integration;
 using NoMorePaper.Infrastructure.Accounts;
 
 namespace NoMorePaper.Infrastructure.Integration;
@@ -20,6 +21,12 @@ internal sealed class ApiTokenConfiguration : IEntityTypeConfiguration<ApiTokenR
         builder.Property(row => row.Name).HasColumnName("name").HasMaxLength(ApiTokenRow.MaxNameLength);
         builder.Property(row => row.Hash).HasColumnName("hash");
         builder.Property(row => row.IncludePrivate).HasColumnName("include_private");
+
+        // M6: tokens from before (and plain SQL that leaves it out) are read-only.
+        builder.Property(row => row.Scope)
+            .HasColumnName("scope")
+            .HasMaxLength(ApiTokenRow.ScopeLength)
+            .HasDefaultValue(nameof(ApiTokenScope.Read));
         builder.Property(row => row.CreatedAt).HasColumnName("created_at");
         builder.Property(row => row.LastUsedAt).HasColumnName("last_used_at");
         builder.HasOne<AccountUser>().WithMany().HasForeignKey(row => row.AccountId).OnDelete(DeleteBehavior.Cascade);

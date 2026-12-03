@@ -36,7 +36,7 @@ Ziffern und `_`, mindestens drei Teile, z. B. `nomorepaper.worker.heartbeat`.
 | `NoMorePaper.Worker` | 2000–2999 |
 | `NoMorePaper.Infrastructure` | 3000–3999 |
 | `NoMorePaper.Web.Client` | 4000–4999 |
-| `NoMorePaper.Application` | 5000–5999 |
+| `NoMorePaper.Application` | 5000–5999, 6000–6999 (seit M6) |
 
 Innerhalb eines Bereichs bekommt jedes Feature einen eigenen Hunderterblock (z. B. Server-Start
 1000–1099). EventIds sind solutionweit eindeutig. Ausnahme seit M2 (Schritt 0): Verarbeitung (2101–2111)
@@ -75,6 +75,22 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 - Application 5800–5829 (Stufe `Deadlines`, `DeadlineStageLog`), 5830–5869 (Fristen, `DeadlineLog`), 5900–5949 (Kalender),
   5950–5979 (Token).
 
+Blöcke M6 ([Detailplan](../plan/features/m6-vertraege-kosten-detail.md)), reserviert in Schritt 0. Application hatte
+keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architekturtest `TelemetryConventionTests`):
+- Server 1750–1799 (Verträge, Kündigung, CHECK24-Übergabe, `ContractsLog`), 1950–1999 (Messungen und
+  `POST /api/v1/readings`, `ReadingsLog`).
+- Worker 2800–2849 (HA-Abholer, `HaReadingPollerLog`), 2850–2869 (Verträge-Bestand).
+- Infrastructure 3470–3489 (LLM-Prüfung der Verträge, `ContractAssessorLog`), 3490–3499 (Abruf bei Home Assistant, `ReadingHaLog`; der Vorschlag aus dem Zählerfoto loggt in Application 6210).
+- Web.Client 4850–4899 (Verträge, Kündigung, CHECK24-Dialog), 4450–4499 (Messungen, Zählerfoto), 4550–4599
+  (Verlauf, Diagramm).
+- Application 6000–6099 (Stufe `Contracts`, `ContractsStageLog`), 6100–6199 (Verträge), 6200–6299 (Messungen,
+  `ReadingIngest*`), 6300–6399 (Verlauf, Hinweise), 6400–6499 (Kündigung).
+- Belegt durch Spur F (CHECK24): Server 1790–1799 (`Check24Log`), Web.Client 4890–4899 (`Check24Log`, darin
+  `Check24Handoff*`). Die CHECK24-Logik in Application ist rein (`Check24LinkBuilder`) und loggt nicht; darum liegen die
+  ursprünglich in 6400–6499 geplanten `Check24Handoff*` im Web.Client, 6400–6499 bleibt der Kündigung.
+- Belegt durch Spur G (Hinweise): Server 1760–1763 (`AlertsLog`, aus dem Vertragsblock 1750–1799), Web.Client 4880–4884 (`AlertsClientLog`, aus dem Vertragsblock 4850–4899), Application 6310–6313 (`AlertsLog`).
+- Belegt durch Spur D (Verlauf): Server 1780–1789 (`HistoryLog`, aus dem Vertragsblock 1750–1799), Web.Client 4550–4559 (`HistoryClientLog`), Application 6300–6309 (`HistoryLog`).
+
 ## Katalog
 
 ### Log-Ereignisse
@@ -110,6 +126,20 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 1700 | Debug | `Server/Trash/TrashLog` | Papierkorb aufgelistet: Anzahl Einträge |
 | 1701 | Information | `Server/Trash/TrashLog` | Papierkorb-Anfrage beantwortet: Aktion, Eintrag-Id, Ergebnis |
 | 1702 | Information | `Server/Trash/TrashLog` | Papierkorb geleert: Anzahl Einträge endgültig entfernt |
+| 1750 | Debug | `Server/Contracts/ContractsLog` | Verträge aufgelistet: Anzahl Verträge, Anzahl Kostenzeilen |
+| 1751 | Information | `Server/Contracts/ContractsLog` | Vertragsanfrage beantwortet: Aktion (`create`, `edit`, `confirm`, `end`, `discard`, `link`, `unlink`, `cancellation-deadline`, `confirm-tariff`, `confirm-reading`, `dismiss-price-alert`), Vertrags-Id, Ergebnis |
+| 1752 | Debug | `Server/Contracts/ContractsLog` | Vertrag gelesen: Vertrags-Id, gefunden ja/nein |
+| 1760 | Debug | `Server/Supply/Alerts/AlertsLog` | Hinweise eines Vertrags beantwortet (`GET /api/contracts/{id}/alerts`): Vertrags-Id, gefunden ja/nein, Anzahl Hinweise |
+| 1761 | Debug | `Server/Supply/Alerts/AlertsLog` | Hinweis-Einstellungen beantwortet (`GET`/`PUT /api/alert-settings`): Aktion, Ergebnis |
+| 1762 | Debug | `Server/Supply/Alerts/AlertsLog` | Hinweis-Einstellungen abgelehnt (400): Body ist keine vollständige Einstellung |
+| 1763 | Debug | `Server/Supply/Alerts/AlertsLog` | Verträge der Integrations-API beantwortet (`GET /api/v1/contracts`): Schlüssel-Id, Anzahl Verträge – nie Anbieter oder Beträge |
+| 1770 | Information | `Server/Cancellation/CancellationLog` | Kündigungsanfrage beantwortet (`preview`, `create`): Vertrags-Id, Ergebnis, Anzahl fehlender Pflichtangaben – nie Absender, Anschrift oder Text |
+| 1771 | Debug | `Server/Cancellation/CancellationLog` | Kündigungsanfrage abgelehnt (400): Body ist keine vollständige Anfrage |
+| 1772 | Debug | `Server/Cancellation/CancellationLog` | Anschriften-Anfrage (`get`, `put`) beantwortet: Ergebnis – nie Inhalte oder PLZ |
+| 1780 | Debug | `Server/Supply/History/HistoryLog` | Verlauf beantwortet (`GET /api/history/contracts/{id}`): Vertrags-Id, gefunden ja/nein |
+| 1781 | Debug | `Server/Supply/History/HistoryLog` | Verlaufsanfrage abgelehnt (400): Feld (`range`, `view`) ist keine bekannte Wahl |
+| 1790 | Debug | `Server/Check24/Check24Log` | CHECK24-Adresse gebaut (`POST /api/check24/link`): Sparte, Ergebnis (`Prefilled`, `Fallback`, `NoComparison`, `Invalid`) – nie Verbrauch, PLZ oder Adresse |
+| 1791 | Debug | `Server/Check24/Check24Log` | CHECK24-Anfrage abgelehnt (400): Body ist keine vollständige Anfrage |
 | 1800 | Debug | `Server/Deadlines/DeadlinesLog` | Fristen aufgelistet: Umfang (`open`, `with-done`, `upcoming`, `document`), Anzahl Einträge |
 | 1801 | Information | `Server/Deadlines/DeadlinesLog` | Fristenanfrage beantwortet: Aktion (`add`, `change`, `confirm`, `dismiss`, `done`, `reopen`), Frist- bzw. Dokument-Id, Ergebnis |
 | 1802 | Information | `Server/Deadlines/DeadlinesLog` | Anfrage zu den Fristarten beantwortet: Aktion, Ergebnis |
@@ -119,6 +149,14 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 1900 | Warning | `Server/Integration/IntegrationLog` | Anfrage an `/api/v1` abgelehnt: Grund (`other-scheme`, `malformed`, `unknown`); nie das Token. Zähler `nomorepaper.api_tokens.rejected` |
 | 1901 | Debug | `Server/Integration/IntegrationLog` | Anfrage an `/api/v1` angenommen: Konto-Id und Schlüssel-Id |
 | 1902 | Information | `Server/Integration/IntegrationLog` | Anfrage an `/api/v1` ohne `Authorization`-Header abgelehnt (Browser oder vergessene Einstellung, Grund `missing` im Zähler) |
+| 1950 | Debug | `Server/Supply/Readings/ReadingsLog` | Messungen eines Vertrags aufgelistet: Vertrags-Id, gefunden ja/nein |
+| 1951 | Information | `Server/Supply/Readings/ReadingsLog` | Messung per Cookie-Anmeldung beantwortet: Vertrags-Id, Ausgang (`Added`, `Replaced`, `Kept`, `NeedsConfirmation`, Ablehnungsgrund) |
+| 1952 | Information | `Server/Supply/Readings/ReadingsLog` | `POST /api/v1/readings` beantwortet: Schlüssel-Id, Ausgang |
+| 1953 | Debug | `Server/Supply/Readings/ReadingsLog` | Anfrage an die HA-Quelle beantwortet: Aktion (`get`, `disconnect`) |
+| 1954 | Information | `Server/Supply/Readings/ReadingsLog` | HA-Quelle speichern beantwortet: Ausgang |
+| 1955 | Information | `Server/Supply/Readings/ReadingsLog` | Sensorzuordnung beantwortet: Ausgang |
+| 1956 | Information | `Server/Supply/Readings/ReadingsLog` | HA-Verbindungstest beantwortet: Status |
+| 1957 | Debug | `Server/Supply/Readings/ReadingsLog` | Vorschlag aus dem Zählerfoto beantwortet: Vertrags-Id, Status |
 | 2000 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat gestartet, Intervall in s |
 | 2001 | Warning | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nicht geschrieben (nur der erste Fehler eines Ausfalls) |
 | 2002 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nach einem Ausfall wieder geschrieben |
@@ -154,6 +192,8 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 2702 | Error | `Worker/Calendar/CalendarSyncLog` | Lauf des Kalender-Abgleichs fehlgeschlagen (nur Ausnahmetyp, z. B. Datenbank nicht erreichbar); nächster Lauf im Takt, der Worker läuft weiter |
 | 2750 | Information | `Worker/Deadlines/DeadlineBacklogLog` | Fristen-Bestand eingereiht (einmal je Worker-Start): Anzahl Dokumente der letzten 12 Monate |
 | 2751 | Warning | `Worker/Deadlines/DeadlineBacklogLog` | Fristen-Bestand nicht einreihbar (nur Ausnahmetyp); nächster Versuch in s |
+| 2800 | Information | `Worker/Supply/Readings/HaReadingPollerLog` | HA-Abholer gestartet: Prüfintervall in Minuten, Stunde, ab der abgeholt wird |
+| 2801 | Warning | `Worker/Supply/Readings/HaReadingPollerLog` | HA-Abholung fehlgeschlagen (nur Ausnahmetyp); nächster Versuch bei der nächsten Prüfung |
 | 3000 | Information | `Infrastructure/Persistence/PersistenceLog` | Migration beginnt, Anzahl bekannter Migrationen |
 | 3001 | Information | `Infrastructure/Persistence/PersistenceLog` | Schema aktuell, Dauer in ms |
 | 3002 | Error | `Infrastructure/Persistence/PersistenceLog` | Migration fehlgeschlagen |
@@ -191,7 +231,11 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 3401 | Warning | `Infrastructure/Composition/KeyRingCertificateGuard` | Kein Zertifikat konfiguriert, Schlüsselring unverschlüsselt (nur Development) |
 | 3410 | Warning | `Infrastructure/Composition/UnencryptedKeyRevocation` | Unverschlüsselte Schlüssel von vor dem Zertifikat (vor M2) widerrufen: Anzahl; alle Sitzungen enden einmal |
 | 3450 | Information | `Infrastructure/Recognition/DeadlineAssessorLog` | Modell hat die Ausschnitte nach Fristen gelesen: Länge der Ausschnitte (Zeichen), Prompt-Tokens, Dauer in ms, Zahl der Fristen |
-| 3451 | Information | `Infrastructure/Processing/DeadlineQueueLog` | Eine Bearbeitung hat die Fristenstufe des Dokuments übernommen (Id); ein laufender Versuch verliert seinen Anspruch |
+| 3490 | Warning | `Infrastructure/HomeAssistant/ReadingHaLog` | Home Assistant antwortet nicht: Grund (Wort, nie die Adresse) |
+| 3491 | Warning | `Infrastructure/HomeAssistant/ReadingHaLog` | Home Assistant antwortet mit unerwartetem Statuscode: Statuscode |
+| 3492 | Warning | `Infrastructure/HomeAssistant/ReadingHaLog` | Home Assistant liefert eine Antwort, die keine Zustandsliste ist |
+| 3451 | Information | `Infrastructure/Processing/DeadlineQueueLog` | Eine Bearbeitung hat die Fristenstufe des Dokuments übernommen (Id); ein laufender Versuch verliert seinen Anspruch. Seit M6 auch für die Vertragsstufe, die auf die Fristen folgt |
+| 3470 | Information | `Infrastructure/Contracts/Recognition/ContractAssessorLog` | Modell hat die Ausschnitte nach Versorger-Angaben gelesen: Länge der Ausschnitte (Zeichen), Prompt-Tokens, Dauer in ms, Dokumentart (`Other`/`Bill`/`PriceChange`/`Contract`), Zahl der Zählerstände, ob Preise da sind; nie Namen, Nummern, Preise oder Werte. Fehler der Anfrage selbst melden die Ereignisse von `OllamaLog` (3520 ff.) |
 | 3520 | Information | `Infrastructure/Recognition/OllamaLog` | Modell hat geantwortet: Dauer in ms, Tokens der Anfrage und der Antwort, Ladezeit des Modells in ms |
 | 3521 | Warning | `Infrastructure/Recognition/OllamaLog` | Antwort des Modells unbrauchbar: Grund (`done-reason-length`, `done-reason-other`, `no-content`, `invalid-response`) |
 | 3522 | Warning | `Infrastructure/Recognition/OllamaLog` | LLM-Dienst antwortete mit HTTP-Status (nur der Statuscode, nie der Text) |
@@ -367,7 +411,7 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 4720 | Information | `Web.Client/Pages/MailSettingsLog` | Seite „Mail-Eingang“ geladen: ob ein Passwort gespeichert ist |
 | 4721 | Information | `Web.Client/Pages/MailSettingsLog` | Postfach gespeichert: ob ein neues Passwort dabei war |
 | 4722 | Information | `Web.Client/Pages/MailSettingsLog` | Verbindung getestet: ob die Anmeldung klappte |
-| 4790 | Warning | `Web.Client/Inputs/InputsLog` | Aufruf der Eingangs-/Einstellungs-API fehlgeschlagen: Vorgang (`preferences`, `save-preferences`, `inputs`, `owner-check`, `hand-over`, `mail-settings`, `save-mail-settings`, `test-mail-settings`; Fristen (`DeadlinesApi`): `deadlines`, `deadlines-upcoming`, `deadlines-document`, `deadline-add`, `deadline-confirm`, `deadline-dismiss`, `deadline-done`, `deadline-reopen`, `deadline-change`, `deadline-kinds`, `deadline-kinds-save`; Zugriffsschlüssel (`ApiTokensApi`): `api-tokens`, `api-token-create`, `api-token-revoke`), HTTP-Status |
+| 4790 | Warning | `Web.Client/Inputs/InputsLog` | Aufruf der Eingangs-/Einstellungs-API fehlgeschlagen: Vorgang (`preferences`, `save-preferences`, `inputs`, `owner-check`, `hand-over`, `mail-settings`, `save-mail-settings`, `test-mail-settings`; Fristen (`DeadlinesApi`): `deadlines`, `deadlines-upcoming`, `deadlines-document`, `deadline-add`, `deadline-confirm`, `deadline-dismiss`, `deadline-done`, `deadline-reopen`, `deadline-change`, `deadline-kinds`, `deadline-kinds-save`; Zugriffsschlüssel (`ApiTokensApi`): `api-tokens`, `api-token-create`, `api-token-revoke`; CHECK24 (`Check24Api`): `check24-link`), HTTP-Status |
 | 4791 | Warning | `Web.Client/Inputs/InputsLog` | Eingangs-/Einstellungs-API nicht erreichbar: Vorgang, Ausnahmetyp |
 | 4800 | Debug | `Web.Client/Trash/TrashLog` | Papierkorb geladen: Anzahl Einträge |
 | 4801 | Information | `Web.Client/Trash/TrashLog` | Papierkorb-Eintrag wiederhergestellt |
@@ -375,12 +419,63 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 4803 | Information | `Web.Client/Trash/TrashLog` | Papierkorb geleert: Anzahl Einträge |
 | 4804 | Information | `Web.Client/Trash/TrashLog` | Dokument im Viewer in den Papierkorb gelegt |
 | 4805 | Warning | `Web.Client/Trash/TrashLog` | Papierkorb-Aktion fehlgeschlagen: HTTP-Status |
+| 4850 | Debug | `Web.Client/Contracts/ContractsLog` | Seite „Verträge“ geladen: Anzahl Verträge, Anzahl Vorschläge |
+| 4851 | Debug | `Web.Client/Contracts/ContractsLog` | Vertrag geladen: Anzahl Dokumente, Anzahl Kostenjahre |
+| 4852 | Information | `Web.Client/Contracts/ContractsLog` | Vertrag angelegt: Sparte |
+| 4853 | Information | `Web.Client/Contracts/ContractsLog` | Vertrag geändert |
+| 4854 | Information | `Web.Client/Contracts/ContractsLog` | Vertrag bestätigt |
+| 4855 | Information | `Web.Client/Contracts/ContractsLog` | Vertrag beendet |
+| 4856 | Information | `Web.Client/Contracts/ContractsLog` | Vertragsvorschlag verworfen |
+| 4857 | Information | `Web.Client/Contracts/ContractsLog` | Dokument auf einen Vertrag gelegt |
+| 4858 | Information | `Web.Client/Contracts/ContractsLog` | Dokument vom Vertrag gelöst |
+| 4859 | Information | `Web.Client/Contracts/ContractsLog` | Kündigungsdatum als Frist eingetragen |
+| 4860 | Warning | `Web.Client/Contracts/ContractsLog` | Vertragsaktion fehlgeschlagen: Aktion als festes Wort |
+| 4861 | Debug | `Web.Client/Contracts/ContractsLog` | Vertragsformular nicht abgeschickt: Feld als festes Wort |
+| 4862 | Debug | `Web.Client/Contracts/ContractsLog` | Verträge nach Sparte gefiltert: Anzahl angezeigte |
+| 4870 | Debug | `Web.Client/Cancellation/CancellationLog` | Seite „Kündigung vorbereiten“ geladen: Absender vorhanden ja/nein |
+| 4871 | Debug | `Web.Client/Cancellation/CancellationLog` | Schreiben in der Vorschau: Art, Anzahl fehlender Pflichtangaben |
+| 4872 | Information | `Web.Client/Cancellation/CancellationLog` | Schreiben als PDF am Vertrag abgelegt: Art |
+| 4873 | Debug | `Web.Client/Cancellation/CancellationLog` | PDF auf der Seite abgelehnt, Pflichtangabe fehlt: Anzahl |
+| 4874 | Warning | `Web.Client/Cancellation/CancellationLog` | Aufruf der Kündigungsseite fehlgeschlagen: Aktion als festes Wort (`preview`, `create`) |
+| 4875 | Information | `Web.Client/Cancellation/CancellationLog` | Absender für Kündigungen gespeichert: gesetzt ja/nein |
+| 4876 | Warning | `Web.Client/Cancellation/CancellationLog` | Aufruf der Absender-Einstellungen fehlgeschlagen: Aktion (`load`, `save`) |
+| 4877 | Debug | `Web.Client/Cancellation/CancellationLog` | Absender-Einstellungen geladen: Absender vorhanden ja/nein |
+| 4880 | Debug | `Web.Client/Supply/Alerts/AlertsClientLog` | Hinweise eines Vertrags geladen (`ContractAlertsLoaded`): Anzahl |
+| 4881 | Warning | `Web.Client/Supply/Alerts/AlertsClientLog` | Hinweis-Aufruf fehlgeschlagen (`AlertsFailed`): Aktion (`load`, `settings-load`, `settings-save`); Status im Ereignis des API-Clients (4790) |
+| 4882 | Debug | `Web.Client/Supply/Alerts/AlertsClientLog` | Hinweis-Einstellungen geladen (`AlertSettingsLoaded`) |
+| 4883 | Information | `Web.Client/Supply/Alerts/AlertsClientLog` | Hinweis-Einstellungen gespeichert (`AlertSettingsSaved`): drei Schalter, nie die Schwellen |
+| 4884 | Debug | `Web.Client/Supply/Alerts/AlertsClientLog` | Hinweis-Einstellungen nicht gesendet (`AlertSettingsNotSent`): Feld als festes Wort |
+| 4890 | Debug | `Web.Client/Check24/Check24Log` | CHECK24-Dialog geöffnet (`Check24HandoffShown`): Sparte |
+| 4891 | Information | `Web.Client/Check24/Check24Log` | CHECK24-Vergleich im Browser geöffnet (`Check24HandoffOpened`): Sparte, Ergebnis (`Prefilled`, `Fallback`) – nie Verbrauch, PLZ oder Adresse |
+| 4892 | Information | `Web.Client/Check24/Check24Log` | Kein Vergleich für die Sparte (`Check24HandoffRejected`, Wasser/Fernwärme): Sparte, einmal je Dialog und Sparte |
+| 4893 | Debug | `Web.Client/Check24/Check24Log` | CHECK24-Dialog ohne Öffnen geschlossen (`Check24HandoffCancelled`): Sparte |
+| 4894 | Warning | `Web.Client/Check24/Check24Log` | CHECK24-Adresse nicht erhalten (`Check24LinkFailed`): Sparte; Status im Ereignis des API-Clients (4790) |
+| 4895 | Warning | `Web.Client/Check24/Check24Log` | CHECK24-Dialog ließ sich nicht öffnen/schließen (JS): Ausnahmetyp |
 | 4900 | Debug | `Web.Client/Classification/SplitSuggestionLog` | Trennvorschlag angezeigt: Teile, leere Seiten |
 | 4901 | Information | `Web.Client/Classification/SplitSuggestionLog` | Trennvorschlag in „Zu prüfen“ angenommen |
 | 4902 | Information | `Web.Client/Classification/SplitSuggestionLog` | Trennvorschlag in „Zu prüfen“ verworfen |
 | 4903 | Warning | `Web.Client/Classification/SplitSuggestionLog` | Antwort auf den Trennvorschlag fehlgeschlagen: Code |
 | 4950 | Debug | `Web.Client/Start/StartLog` | Teil der Startseite geladen: Teil (`recent`, `inputs`), Anzahl der Einträge |
 | 4951 | Warning | `Web.Client/Start/StartLog` | Teil der Startseite nicht ladbar: Teil (`recent`, `inputs`) |
+| 4450 | Debug | `Web.Client/Readings/ReadingsClientLog` | Letzte Messungen geladen: Anzahl |
+| 4451 | Information | `Web.Client/Readings/ReadingsClientLog` | Messung gespeichert: Quelle (`manual`, `photo`), Ausgang |
+| 4452 | Information | `Web.Client/Readings/ReadingsClientLog` | Wert sieht ungewöhnlich aus, Bestätigung erfragt: Art der Auffälligkeit |
+| 4453 | Debug | `Web.Client/Readings/ReadingsClientLog` | Messformular nicht gesendet: Grund (`value`, `day`) |
+| 4454 | Warning | `Web.Client/Readings/ReadingsClientLog` | Messungs-Aufruf fehlgeschlagen: Vorgang (`load`, `save`, `photo-upload`, `photo-proposal`, `photo-save`); Status steht in 4790 |
+| 4460 | Information | `Web.Client/Readings/ReadingsClientLog` | Zählerfoto hochgeladen |
+| 4461 | Information | `Web.Client/Readings/ReadingsClientLog` | Vorschlag aus dem Zählerfoto da: Status (`Found`, `NotFound`), Anzahl Abfragen |
+| 4462 | Warning | `Web.Client/Readings/ReadingsClientLog` | Vorschlag aus dem Zählerfoto nach der letzten Abfrage nicht fertig: Anzahl Abfragen |
+| 4463 | Debug | `Web.Client/Readings/ReadingsClientLog` | Vorschlag aus dem Zählerfoto zur Korrektur ins Handformular übernommen |
+| 4470 | Debug | `Web.Client/Readings/ReadingsClientLog` | HA-Quelle geladen: Token gespeichert ja/nein, Anzahl Verträge |
+| 4471 | Information | `Web.Client/Readings/ReadingsClientLog` | HA-Quelle gespeichert: Token geändert ja/nein |
+| 4472 | Information | `Web.Client/Readings/ReadingsClientLog` | HA-Quelle entfernt |
+| 4473 | Information | `Web.Client/Readings/ReadingsClientLog` | Sensorzuordnung geändert: zugeordnet ja/nein |
+| 4474 | Information | `Web.Client/Readings/ReadingsClientLog` | HA getestet: Verbindungsstatus, Anzahl angebotener Sensoren |
+| 4475 | Warning | `Web.Client/Readings/ReadingsClientLog` | HA-Aufruf fehlgeschlagen: Vorgang (`load`, `save`, `test`, `mapping`, `disconnect`); Status steht in 4790 |
+| 4550 | Debug | `Web.Client/Supply/History/HistoryClientLog` | Verlauf geladen: Zeitraum, Ansicht, Anzahl Zeilen, Anzahl Diagrammpunkte |
+| 4551 | Warning | `Web.Client/Supply/History/HistoryClientLog` | Verlauf nicht geladen; Status steht in 4790 |
+| 4552 | Debug | `Web.Client/Supply/History/HistoryClientLog` | Diagramm per Tastatur bedient: Taste, neuer Punkt (Index), Anzahl Punkte – nie der Wert |
+| 4553 | Debug | `Web.Client/Supply/History/HistoryClientLog` | Verlauf ohne Diagramm (zu wenige Werte): Ansicht, Anzahl Werte |
 | 5000 | Error | `Application/Processing/ProcessingLog` | Für die Stufe des geholten Jobs ist kein `IStageRunner` registriert: Stufe, Dokument-Id, Ergebnis (`RetryScheduled`, `GivenUp`, `ClaimLost`); der Versuch zählt als Fehlschlag mit Wartezeit, die Warteschlange läuft weiter (Fehler beim Speichern: 2107) |
 | 5001 | Information | `Application/Processing/ProcessingLog` | Dokument wurde während seines Versuchs endgültig entfernt (Papierkorb); die Dateien, die der Versuch danach noch schrieb, sind gelöscht: Dokument-Id |
 | 5002 | Warning | `Application/Processing/ProcessingLog` | Nach einem Versuch nicht prüfbar, ob das Dokument noch existiert, oder dessen übrige Dateien nicht löschbar: Dokument-Id, Ausnahmetyp; übrige Dateien kosten nur Platz |
@@ -536,6 +631,57 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 5954 | Debug | `Application/Integration/IntegrationLog` | Schlüssel benutzt, Zeit der letzten Benutzung (auf die Stunde) geschrieben: Schlüssel-Id, Konto-Id, Stunde |
 | 5955 | Debug | `Application/Integration/IntegrationLog` | `/api/v1/summary` beantwortet: Konto-Id, Zu prüfen, Neue (7 Tage), Offene, Überfällige |
 | 5956 | Debug | `Application/Integration/IntegrationLog` | `/api/v1/deadlines` beantwortet: Konto-Id, Anzahl gelieferte von Anzahl offener Fristen |
+| 6000 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Vertragsstufe beginnt: Dokument-Id, Versuch |
+| 6001 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Dokument einem Vertrag zugeordnet: Dokument-, Vertrags-Id, wodurch (`linked`/`contract-number`/`meter-number`/`provider`/`new`), ob neuer Vorschlag, Zahl der Tarife (0/1) und Zählerstände, ob Preiserhöhung, Dauer in ms, Zahl verworfener Werte |
+| 6002 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Vertragsstufe hat nichts übernommen: Dokument-Id, Grund (`no-hints`, `no-owner`, `no-text`, `no-utility-document`, `none` = ohne Anbieter oder verknüpfter Vertrag nicht sichtbar, `ambiguous` = mehrere gleich gute Verträge, `linked` = verknüpfter Vertrag anderer Sparte, `new` = Vorschlag nicht anlegbar, `blocked` = Dokument wurde vom Vertrag gelöst oder der Vorschlag verworfen: kein neuer Vorschlag) |
+| 6003 | Debug | `Application/Contracts/Recognition/ContractsStageLog` | Ein gelesener Wert steht so nicht im Text und wurde verworfen: Feld als festes Wort (`provider`, `contract-number`, `meter-number`, `period`, `consumption`, `meter-value`, `working-price`, `base-price`, `prices-from`, `old-price`, `cancel-by`, `vat`), Dokument-Id; nie der Wert |
+| 6004 | Warning | `Application/Contracts/Recognition/ContractsStageLog` | LLM blieb belegt: Dokument-Id, ob der Auftrag zurückgegeben wurde; der Versuch zählt nicht |
+| 6005 | Warning | `Application/Contracts/Recognition/ContractsStageLog` | Versuch fehlgeschlagen: Versuch, Dokument-Id, Grund (Ausnahmetyp oder fester Grund), nächster Versuch |
+| 6006 | Warning | `Application/Contracts/Recognition/ContractsStageLog` | Vertragsstufe nach dem letzten Versuch aufgegeben: Dokument-Id, Versuch, Grund; das Dokument bleibt fertig, frühere Werte bleiben |
+| 6007 | Warning | `Application/Contracts/Recognition/ContractsStageLog` | Versuch hat seinen Anspruch verloren (Bearbeitung, Erkennung neu, Papierkorb): Versuch, Dokument-Id; das Ergebnis wird verworfen |
+| 6008 | Error | `Application/Contracts/Recognition/ContractsStageLog` | Ergebnis nicht speicherbar: Dokument-Id, Ausnahmetyp; der Auftrag läuft nach Ablauf der Sperre wieder |
+| 6009 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Besitzer, Privat-Schalter oder Vertrag des Dokuments änderte sich während der Stufe: Dokument-Id; nichts übernommen, der Auftrag ist sofort wieder fällig |
+| 6010 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Preiserhöhung angekündigt: Dokument-, Vertrags-Id, ob eine Sonderkündigungs-Frist geplant ist |
+| 6100 | Information | `Application/Contracts/ContractLog` | Vertrag angelegt: Konto-Id, Vertrags-Id, Sparte |
+| 6101 | Information | `Application/Contracts/ContractLog` | Vertrag bestätigt: Konto-Id, Vertrags-Id |
+| 6102 | Information | `Application/Contracts/ContractLog` | Vertrag geändert: Konto-Id, Vertrags-Id |
+| 6103 | Information | `Application/Contracts/ContractLog` | Vertrag beendet: Konto-Id, Vertrags-Id |
+| 6104 | Information | `Application/Contracts/ContractLog` | Vertragsvorschlag verworfen: Konto-Id, Vertrags-Id |
+| 6105 | Information | `Application/Contracts/ContractLog` | Dokument auf einen Vertrag gelegt: Konto-, Vertrags-, Dokument-Id |
+| 6106 | Information | `Application/Contracts/ContractLog` | Dokument vom Vertrag gelöst: Konto-, Vertrags-, Dokument-Id |
+| 6107 | Warning | `Application/Contracts/ContractLog` | Änderung am Vertrag abgelehnt: Konto-Id, Ergebnis (`NotFound`, `Forbidden`, `Invalid`, `Conflict`), Aktion als festes Wort, Vertrags-Id |
+| 6108 | Information | `Application/Contracts/ContractLog` | Frist „Kündigung“ für das nächste Kündigungsdatum angelegt: Frist-, Vertrags-, Dokument-, Konto-Id |
+| 6109 | Information | `Application/Contracts/ContractLog` | Frist „Kündigung“ angefragt, gibt es schon: Frist-, Vertrags-, Konto-Id |
+| 6110 | Information | `Application/Contracts/ContractLog` | Tarif geprüft (bestätigt): Konto-, Tarif-, Vertrags-Id |
+| 6111 | Information | `Application/Contracts/ContractLog` | Zählerwert geprüft (bestätigt): Konto-, Wert-, Vertrags-Id |
+| 6112 | Information | `Application/Contracts/ContractLog` | Preishinweis ausgeblendet: Konto-, Hinweis-, Vertrags-Id |
+| 6200 | Information | `Application/Supply/Readings/ReadingIngestLog` | Messung gespeichert: Zähler-Id, Quelle, Ausgang, Konflikt ja/nein |
+| 6201 | Information | `Application/Supply/Readings/ReadingIngestLog` | Messung abgelehnt: Quelle, Grund |
+| 6202 | Information | `Application/Supply/Readings/ReadingIngestLog` | Messung sieht ungewöhnlich aus, Rückfrage: Zähler-Id, Quelle, Art |
+| 6203 | Warning | `Application/Supply/Readings/ReadingIngestLog` | Zweiter Schreiber war schneller (gleicher Tag und Zähler): Zähler-Id, erneuter Versuch |
+| 6210 | Debug | `Application/Supply/Readings/ReadingIngestLog` | Vorschlag aus dem Zählerfoto: Vertrags-Id, Status |
+| 6220 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | HA-Quelle gespeichert: Konto-Id, Zugang ersetzt ja/nein |
+| 6221 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | HA-Quelle nicht gespeichert: Konto-Id, Grund |
+| 6222 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | HA-Quelle entfernt: Konto-Id |
+| 6223 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | Sensorzuordnung gespeichert: Vertrags-Id, zugeordnet ja/nein |
+| 6224 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | Sensorzuordnung abgelehnt: Vertrags-Id, Grund |
+| 6225 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | HA getestet: Konto-Id, Status, Anzahl geprüfter Sensoren |
+| 6226 | Warning | `Application/Supply/Readings/HomeAssistant/HaLog` | Zugangstoken nicht lesbar (Schlüsselring verloren?): Konto-Id; muss neu eingegeben werden |
+| 6227 | Warning | `Application/Supply/Readings/HomeAssistant/HaLog` | Sensor lieferte keinen Wert: Vertrags-Id, Status |
+| 6228 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | HA-Abholung beendet: Anzahl gespeicherter Werte, Anzahl fehlgeschlagener Sensoren |
+| 6229 | Warning | `Application/Supply/Readings/HomeAssistant/HaLog` | HA-Abholung für ein Konto oder einen Sensor fehlgeschlagen (nur Ausnahmetyp; Konto-Id oder leer bei Sensor); die anderen laufen weiter |
+| 6400 | Debug | `Application/Cancellation/CancellationLog` | Schreiben in der Vorschau: Konto-, Vertrags-Id, Art, Anzahl fehlender Pflichtangaben |
+| 6401 | Information | `Application/Cancellation/CancellationLog` | Kündigungsschreiben als PDF erzeugt und am Vertrag abgelegt: Konto-, Vertrags-, Dokument-Id, Art |
+| 6402 | Information | `Application/Cancellation/CancellationLog` | PDF abgelehnt, Pflichtangaben fehlen: Konto-, Vertrags-Id, Art, Anzahl |
+| 6403 | Warning | `Application/Cancellation/CancellationLog` | Schreiben nicht abgelegt: Konto-, Vertrags-Id, Grund als festes Wort (Intake-/Verknüpfungsergebnis) |
+| 6404 | Information | `Application/Cancellation/CancellationLog` | Anschriften des Kontos gespeichert: Konto-Id, Absender gesetzt, Lieferstelle gesetzt – nie Inhalte |
+| 6405 | Debug | `Application/Cancellation/CancellationLog` | Anschriften des Kontos gelesen: Konto-Id |
+| 6406 | Warning | `Application/Cancellation/CancellationLog` | Speichern der Anschriften abgelehnt, ein Wert zu lang: Konto-Id |
+| 6300 | Debug | `Application/Supply/History/HistoryLog` | Verlauf gebaut: Vertrags-Id, Zeitraum, Ansicht, Schritt (Monat/Jahr), Anzahl Punkte, Zusammenfassung ja/nein – nie Preis, Verbrauch, Datum oder Anbieter |
+| 6310 | Debug | `Application/Supply/Alerts/AlertsLog` | Hinweise eines Vertrags berechnet: Vertrags-Id, Anzahl Hinweise – nie Beträge oder Anbieter |
+| 6311 | Information | `Application/Supply/Alerts/AlertsLog` | Hinweis-Einstellungen gespeichert: Konto-Id, drei Schalter (nie die Schwellen) |
+| 6312 | Information | `Application/Supply/Alerts/AlertsLog` | Hinweis-Einstellungen abgelehnt, Schwelle außerhalb des Bereichs: Konto-Id |
+| 6313 | Debug | `Application/Supply/Alerts/AlertsLog` | Verträge für die Integrations-API gelistet: Konto-Id, Anzahl |
 
 Web.Client: Die Ereignisse erscheinen nur in der Browser-Konsole und enthalten nur Sprachkürzel,
 Größen, Anzahlen, Statuscodes, Dauern und technische Fehlernamen – nie Dateinamen, Titel,
@@ -558,6 +704,7 @@ In WASM gibt es keine `ActivitySource` und kein `Meter` (kein Exporter).
 | `nomorepaper.recognition.document` | `NoMorePaper.Application` | ein Erkennungsversuch (Listen, Beispiele, LLM, Prüfungen, Zuordnung); Tag `nomorepaper.recognition.attempt` |
 | `nomorepaper.separation.document` | `NoMorePaper.Application` | ein Versuch der Stapel-Trennung (Seitenzeichen, LLM, Vorschlag speichern); Tag `nomorepaper.separation.attempt` |
 | `nomorepaper.deadlines.document` | `NoMorePaper.Application` | ein Versuch der Fristenstufe (Vorfilter, LLM, Prüfungen, Ersetzen); Tag `nomorepaper.deadlines.attempt` |
+| `nomorepaper.contracts.document` | `NoMorePaper.Application` | ein Versuch der Vertragsstufe (Vorfilter, LLM, Prüfungen, Zuordnung, Schreiben); Tag `nomorepaper.contracts.attempt` |
 | `nomorepaper.calendar.sync` | `NoMorePaper.Application` | Abgleich des Kalenders eines Kontos (`SyncCalendar`); Tag `nomorepaper.calendar.full` (Versionsvergleich ja/nein); Status `Error`, wenn der Abgleich fehlschlug oder abbrach |
 
 ### Messwerte
@@ -568,6 +715,7 @@ In WASM gibt es keine `ActivitySource` und kein `Meter` (kein Exporter).
 | `nomorepaper.upload.rejected` | Counter | `NoMorePaper.Server` | abgelehnte Uploads, Tag `nomorepaper.upload.reason` (siehe Ereignis 1101) |
 | `nomorepaper.request_guard.rejected` | Counter | `NoMorePaper.Server` | abgelehnte ändernde API-Anfragen, Tag `nomorepaper.request_guard.fetch_site` (siehe Ereignis 1200) |
 | `nomorepaper.auth.sign_ins` | Counter | `NoMorePaper.Server` | Anmeldeversuche, Tag `nomorepaper.auth.outcome` (`succeeded`/`failed`/`locked`) |
+| `nomorepaper.cancellation.letters` | Counter | `NoMorePaper.Application` | als PDF erzeugte Kündigungsschreiben, Tag `nomorepaper.cancellation.kind` (`Ordinary`, `PriceIncrease`, `Relocation`, seit M6) |
 | `nomorepaper.documents.received` | Counter | `NoMorePaper.Application` | angenommene Dokumente, Tag `nomorepaper.inputs.source` (Quelle, seit M4) |
 | `nomorepaper.inputs.skipped` | Counter | `NoMorePaper.Application` | nicht angenommene Dateien, Tags `nomorepaper.inputs.source`, `nomorepaper.inputs.reason` (`duplicate`, `owner-gone`, `no-administrator`) |
 | `nomorepaper.inputs.received` | Counter | `NoMorePaper.Worker` | von Hintergrund-Eingängen angenommene Dokumente, Tag `nomorepaper.inputs.source` (`ScannerFolder`, `Mail`, `ICloud`) |
@@ -589,6 +737,10 @@ In WASM gibt es keine `ActivitySource` und kein `Meter` (kein Exporter).
 | `nomorepaper.deadlines.completed` | Counter | `NoMorePaper.Application` | beendete Fristenstufen, Tag `nomorepaper.deadlines.outcome` (`found`/`none`/`no-hints`/`skipped` = ohne Besitzer oder Text/`given_up` = nach dem letzten Fehlversuch) |
 | `nomorepaper.deadlines.duration` | Histogram (s) | `NoMorePaper.Application` | Dauer eines Fristenversuchs, Tag `nomorepaper.deadlines.outcome` (wie oben, dazu `retry` = Fehlversuch mit weiteren Versuchen) |
 | `nomorepaper.deadlines.rejected_values` | Counter | `NoMorePaper.Application` | von den Prüfungen verworfene Fristen oder Werte, Tag `nomorepaper.deadlines.field` (`kind`/`date`/`past`/`time`/`amount`) |
+| `nomorepaper.contracts.completed` | Counter | `NoMorePaper.Application` | beendete Vertragsstufen, Tag `nomorepaper.contracts.outcome` (`matched`/`suggested`/`none`/`no-hints`/`skipped`/`given_up`) |
+| `nomorepaper.contracts.duration` | Histogram (s) | `NoMorePaper.Application` | Dauer eines Versuchs der Vertragsstufe, Tag `nomorepaper.contracts.outcome` (wie oben, dazu `retry`) |
+| `nomorepaper.contracts.rejected_values` | Counter | `NoMorePaper.Application` | von den Prüfungen verworfene Werte, Tag `nomorepaper.contracts.field` (Feldnamen wie bei 6003) |
+| `nomorepaper.contracts.price_increases` | Counter | `NoMorePaper.Application` | gefundene Preiserhöhungen (je gespeichertem Ergebnis, ein Wiederholungslauf zählt erneut) |
 | `nomorepaper.calendar.writes` | Counter | `NoMorePaper.Application` | in Kalender geschriebene oder dort gelöschte Termine, Tag `nomorepaper.calendar.operation` (`put`/`delete`) |
 | `nomorepaper.calendar.failed` | Counter | `NoMorePaper.Application` | fehlgeschlagene Abgleiche eines Kontos, Tag `nomorepaper.calendar.problem` (`auth`/`throttled`/`network`/`protocol`; `internal` = Abgleich mit unerwartetem Fehler abgebrochen, siehe 5910) |
 | `nomorepaper.api_tokens.rejected` | Counter | `NoMorePaper.Server` | abgelehnte Anfragen an `/api/v1`, Tag `nomorepaper.api_tokens.reason` (`missing`/`other-scheme`/`malformed`/`unknown`) |

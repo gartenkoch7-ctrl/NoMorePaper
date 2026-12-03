@@ -2859,11 +2859,13 @@
   <data name="CalDisconnectedNote" xml:space="preserve">
     <value>Kalender getrennt.</value>
   </data>
+  <data name="TokMeterHeading" xml:space="preserve"><value>Zugangstoken für Messungen</value></data>
+  <data name="SettingsContractsGroup" xml:space="preserve"><value>Verträge und Verbrauch</value></data>
   <data name="TokHeading" xml:space="preserve">
     <value>Home Assistant</value>
   </data>
   <data name="TokIntro" xml:space="preserve">
-    <value>Mit einem Zugriffsschlüssel kann Home Assistant deine Fristen lesen. Der Schlüssel darf nur lesen und sieht keine privaten Dokumente, außer du erlaubst es.</value>
+    <value>Mit einem Zugriffsschlüssel greifen Home Assistant oder ein Skript auf NoMorePaper zu. Jeder Schlüssel hat genau eine Berechtigung: Lesen (Fristen und Übersicht, ohne private Dokumente, außer du erlaubst es) oder Schreiben (nur Zählerstände senden).</value>
   </data>
   <data name="TokCaption" xml:space="preserve">
     <value>Zugriffsschlüssel für Home Assistant</value>
@@ -2955,4 +2957,724 @@
   <data name="TokRevokedNote" xml:space="preserve">
     <value>Zugriffsschlüssel widerrufen.</value>
   </data>
+  <data name="NavContracts" xml:space="preserve"><value>Verträge</value></data>
+  <data name="CtTitle" xml:space="preserve"><value>Verträge</value></data>
+  <data name="CtNewTitle" xml:space="preserve"><value>Neuer Vertrag</value></data>
+  <data name="CtBreadcrumb" xml:space="preserve"><value>Pfad</value></data>
+  <data name="CtLoading" xml:space="preserve"><value>Verträge werden geladen.</value></data>
+  <data name="CtLoadError" xml:space="preserve"><value>Die Verträge konnten nicht geladen werden: {0}</value></data>
+  <data name="CtSuggestions" xml:space="preserve"><value>Vorschläge zu prüfen</value></data>
+  <data name="CtNumberLine" xml:space="preserve"><value>Vertragsnummer {0}</value></data>
+  <data name="CtSuggestedHint" xml:space="preserve"><value>Aus einem Dokument erkannt. Bitte prüfen, dann bestätigen oder verwerfen.</value></data>
+  <data name="CtSuggestedBanner" xml:space="preserve"><value>Dieser Vertrag ist ein Vorschlag aus der Erkennung. Prüfe die Angaben, dann bestätige oder verwirf ihn.</value></data>
+  <data name="CtActionsFor" xml:space="preserve"><value>Aktionen für {0}</value></data>
+  <data name="CtConfirm" xml:space="preserve"><value>Bestätigen</value></data>
+  <data name="CtCheck" xml:space="preserve"><value>Prüfen</value></data>
+  <data name="CtDiscard" xml:space="preserve"><value>Verwerfen</value></data>
+  <data name="CtDiscardQuestion" xml:space="preserve"><value>Vorschlag verwerfen?</value></data>
+  <data name="CtDiscardExplain" xml:space="preserve"><value>Der Vorschlag wird gelöscht. Das Dokument bleibt erhalten.</value></data>
+  <data name="CtConfirmedNote" xml:space="preserve"><value>Vertrag bestätigt.</value></data>
+  <data name="CtDiscardedNote" xml:space="preserve"><value>Vorschlag verworfen.</value></data>
+  <data name="CtMine" xml:space="preserve"><value>Meine Verträge</value></data>
+  <data name="CtFilter" xml:space="preserve"><value>Sparte</value></data>
+  <data name="CtFilterAll" xml:space="preserve"><value>Alle Sparten</value></data>
+  <data name="CtNew" xml:space="preserve"><value>Neuer Vertrag</value></data>
+  <data name="CtEmpty" xml:space="preserve"><value>Noch keine Verträge. Lege einen an.</value></data>
+  <data name="CtEmptyFiltered" xml:space="preserve"><value>Keine Verträge in dieser Sparte.</value></data>
+  <data name="CtListCaption" xml:space="preserve"><value>Verträge mit Anbieter, Sparte, Nummer, Preis, Kündigung bis und Status</value></data>
+  <data name="CtColProvider" xml:space="preserve"><value>Anbieter</value></data>
+  <data name="CtColCommodity" xml:space="preserve"><value>Sparte</value></data>
+  <data name="CtColNumber" xml:space="preserve"><value>Nummer</value></data>
+  <data name="CtColPrice" xml:space="preserve"><value>Preis</value></data>
+  <data name="CtColCancelUntil" xml:space="preserve"><value>Kündigung bis</value></data>
+  <data name="CtColState" xml:space="preserve"><value>Status</value></data>
+  <data name="CtColYear" xml:space="preserve"><value>Jahr</value></data>
+  <data name="CtColConsumption" xml:space="preserve"><value>Verbrauch</value></data>
+  <data name="CtColCost" xml:space="preserve"><value>Kosten</value></data>
+  <data name="CtCosts" xml:space="preserve"><value>Kosten</value></data>
+  <data name="CtCostsCaption" xml:space="preserve"><value>Kosten je Sparte und Jahr</value></data>
+  <data name="CtCostsTotal" xml:space="preserve"><value>Gesamt</value></data>
+  <data name="CtCostNone" xml:space="preserve"><value>keine Kosten</value></data>
+  <data name="CtCostsNote" xml:space="preserve"><value>Beträge brutto je Kalenderjahr. „geschätzt“ heißt: aus dem Abschlag hochgerechnet.</value></data>
+  <data name="CtEstimated" xml:space="preserve"><value>geschätzt</value></data>
+  <data name="CtCommodityElectricity" xml:space="preserve"><value>Strom</value></data>
+  <data name="CtCommodityGas" xml:space="preserve"><value>Gas</value></data>
+  <data name="CtCommodityWater" xml:space="preserve"><value>Wasser</value></data>
+  <data name="CtCommodityDistrictHeating" xml:space="preserve"><value>Fernwärme</value></data>
+  <data name="CtStateSuggested" xml:space="preserve"><value>Vorschlag</value></data>
+  <data name="CtStateActive" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="CtStateEnded" xml:space="preserve"><value>Beendet</value></data>
+  <data name="CtMonthsOne" xml:space="preserve"><value>1 Monat</value></data>
+  <data name="CtMonths" xml:space="preserve"><value>{0} Monate</value></data>
+  <data name="CtNoticeDaysOne" xml:space="preserve"><value>1 Tag</value></data>
+  <data name="CtNoticeDays" xml:space="preserve"><value>{0} Tage</value></data>
+  <data name="CtNoticeWeeksOne" xml:space="preserve"><value>1 Woche</value></data>
+  <data name="CtNoticeWeeks" xml:space="preserve"><value>{0} Wochen</value></data>
+  <data name="CtNoticeMonthsOne" xml:space="preserve"><value>1 Monat</value></data>
+  <data name="CtNoticeMonths" xml:space="preserve"><value>{0} Monate</value></data>
+  <data name="CtNoticeUnitDays" xml:space="preserve"><value>Tage</value></data>
+  <data name="CtNoticeUnitWeeks" xml:space="preserve"><value>Wochen</value></data>
+  <data name="CtNoticeUnitMonths" xml:space="preserve"><value>Monate</value></data>
+  <data name="CtBasisPerUnit" xml:space="preserve"><value>Einheit</value></data>
+  <data name="CtBasisPerDay" xml:space="preserve"><value>Tag</value></data>
+  <data name="CtBasisPerMonth" xml:space="preserve"><value>Monat</value></data>
+  <data name="CtBasisPerYear" xml:space="preserve"><value>Jahr</value></data>
+  <data name="CtCountContractsOne" xml:space="preserve"><value>1 Vertrag</value></data>
+  <data name="CtCountContracts" xml:space="preserve"><value>{0} Verträge</value></data>
+  <data name="CtCountSuggestionsOne" xml:space="preserve"><value>1 Vorschlag zu prüfen</value></data>
+  <data name="CtCountSuggestions" xml:space="preserve"><value>{0} Vorschläge zu prüfen</value></data>
+  <data name="CtSummaryCost" xml:space="preserve"><value>Kosten {0}: {1}</value></data>
+  <data name="CtPriceNone" xml:space="preserve"><value>Kein Preis bekannt</value></data>
+  <data name="CtToReview" xml:space="preserve"><value>zu prüfen</value></data>
+  <data name="CtFieldProvider" xml:space="preserve"><value>Anbieter</value></data>
+  <data name="CtFieldProviderHint" xml:space="preserve"><value>1 bis 100 Zeichen, zum Beispiel der Name des Versorgers.</value></data>
+  <data name="CtFieldCommodity" xml:space="preserve"><value>Sparte</value></data>
+  <data name="CtFieldCommodityHint" xml:space="preserve"><value>Strom, Gas, Wasser oder Fernwärme. Danach nicht mehr änderbar.</value></data>
+  <data name="CtFieldCommodityFixed" xml:space="preserve"><value>Die Sparte lässt sich nach dem Anlegen nicht ändern.</value></data>
+  <data name="CtFieldNumber" xml:space="preserve"><value>Vertragsnummer</value></data>
+  <data name="CtFieldNumberHint" xml:space="preserve"><value>Steht auf der Rechnung. Darf leer bleiben.</value></data>
+  <data name="CtFieldStart" xml:space="preserve"><value>Vertragsbeginn</value></data>
+  <data name="CtFieldStartHint" xml:space="preserve"><value>Wird gebraucht, wenn eine Laufzeit angegeben ist.</value></data>
+  <data name="CtFieldInitial" xml:space="preserve"><value>Erste Laufzeit in Monaten</value></data>
+  <data name="CtFieldInitialHint" xml:space="preserve"><value>0 bis 120. Darf leer bleiben.</value></data>
+  <data name="CtFieldRenewal" xml:space="preserve"><value>Verlängerung in Monaten</value></data>
+  <data name="CtFieldRenewalHint" xml:space="preserve"><value>Um wie viele Monate sich der Vertrag verlängert, 0 bis 120.</value></data>
+  <data name="CtFieldNotice" xml:space="preserve"><value>Kündigungsfrist</value></data>
+  <data name="CtFieldNoticeValue" xml:space="preserve"><value>Anzahl</value></data>
+  <data name="CtFieldNoticeUnit" xml:space="preserve"><value>Einheit</value></data>
+  <data name="CtFieldNoticeHint" xml:space="preserve"><value>Zum Beispiel 6 Wochen. Darf leer bleiben.</value></data>
+  <data name="CtFieldPrepayment" xml:space="preserve"><value>Monatlicher Abschlag in Euro</value></data>
+  <data name="CtFieldPrepaymentHint" xml:space="preserve"><value>Zum Beispiel 85,50. Darf leer bleiben.</value></data>
+  <data name="CtFieldTarget" xml:space="preserve"><value>Zielpreis in Euro je Einheit</value></data>
+  <data name="CtFieldTargetHint" xml:space="preserve"><value>Der Preis, den du erreichen willst. Darf leer bleiben.</value></data>
+  <data name="CtFieldPrivate" xml:space="preserve"><value>Nur für mich sichtbar</value></data>
+  <data name="CtFieldPrivateHint" xml:space="preserve"><value>Andere im Haushalt sehen diesen Vertrag dann nicht.</value></data>
+  <data name="CtFormErrorProvider" xml:space="preserve"><value>Bitte einen Anbieter mit 1 bis 100 Zeichen eintragen.</value></data>
+  <data name="CtFormErrorNumber" xml:space="preserve"><value>Die Vertragsnummer darf höchstens 64 Zeichen haben.</value></data>
+  <data name="CtFormErrorStart" xml:space="preserve"><value>Bitte den Beginn des Vertrags eintragen, wenn eine Laufzeit angegeben ist.</value></data>
+  <data name="CtFormErrorInitial" xml:space="preserve"><value>Die erste Laufzeit muss eine ganze Zahl von 0 bis 120 Monaten sein.</value></data>
+  <data name="CtFormErrorRenewal" xml:space="preserve"><value>Die Verlängerung muss eine ganze Zahl von 0 bis 120 Monaten sein.</value></data>
+  <data name="CtFormErrorNotice" xml:space="preserve"><value>Die Kündigungsfrist muss eine ganze Zahl sein: höchstens 366 Tage, 52 Wochen oder 24 Monate.</value></data>
+  <data name="CtFormErrorPrepayment" xml:space="preserve"><value>Der Abschlag muss ein Betrag in Euro sein, zum Beispiel 85,50.</value></data>
+  <data name="CtFormErrorTarget" xml:space="preserve"><value>Der Zielpreis muss eine Zahl mit höchstens 6 Nachkommastellen sein.</value></data>
+  <data name="CtErrorNotOwner" xml:space="preserve"><value>Nur die Besitzerin oder der Besitzer des Vertrags darf das.</value></data>
+  <data name="CtErrorState" xml:space="preserve"><value>Der Vertrag hat sich inzwischen geändert und wurde neu geladen.</value></data>
+  <data name="CtErrorDocumentGone" xml:space="preserve"><value>Das Dokument gibt es nicht mehr, oder du darfst es nicht sehen.</value></data>
+  <data name="CtErrorDocumentTaken" xml:space="preserve"><value>Dieses Dokument gehört schon zu einem anderen Vertrag.</value></data>
+  <data name="CtErrorNoDeadline" xml:space="preserve"><value>Für die Frist braucht der Vertrag ein Dokument und eine bekannte Kündigungsmöglichkeit.</value></data>
+  <data name="CtFacts" xml:space="preserve"><value>Eckdaten</value></data>
+  <data name="CtEditLabel" xml:space="preserve"><value>Vertrag bearbeiten</value></data>
+  <data name="CtSave" xml:space="preserve"><value>Speichern</value></data>
+  <data name="CtCreate" xml:space="preserve"><value>Vertrag anlegen</value></data>
+  <data name="CtSavedNote" xml:space="preserve"><value>Änderungen gespeichert.</value></data>
+  <data name="CtUnknown" xml:space="preserve"><value>nicht bekannt</value></data>
+  <data name="CtTerm" xml:space="preserve"><value>Laufzeit</value></data>
+  <data name="CtTermText" xml:space="preserve"><value>Seit {0}, erste Laufzeit {1}, danach verlängert um {2}</value></data>
+  <data name="CtVisibility" xml:space="preserve"><value>Sichtbarkeit</value></data>
+  <data name="CtPrivateOnly" xml:space="preserve"><value>Nur für mich</value></data>
+  <data name="CtShared" xml:space="preserve"><value>Für alle im Haushalt</value></data>
+  <data name="CtNextCancellation" xml:space="preserve"><value>Nächste Kündigung</value></data>
+  <data name="CtCancellationWindow" xml:space="preserve"><value>Spätestens {0}, der Vertrag endet dann am {1}</value></data>
+  <data name="CtDeadlineAdd" xml:space="preserve"><value>Als Frist eintragen</value></data>
+  <data name="CtDeadlineExists" xml:space="preserve"><value>Die Frist „Kündigung“ ist eingetragen.</value></data>
+  <data name="CtDeadlineNote" xml:space="preserve"><value>Frist „Kündigung“ eingetragen.</value></data>
+  <data name="CtPerMonth" xml:space="preserve"><value>{0} pro Monat</value></data>
+  <data name="CtPriceNow" xml:space="preserve"><value>Preis aktuell</value></data>
+  <data name="CtWorkingPrice" xml:space="preserve"><value>Arbeitspreis</value></data>
+  <data name="CtBasePrice" xml:space="preserve"><value>Grundpreis</value></data>
+  <data name="CtValidFrom" xml:space="preserve"><value>Gültig seit {0}</value></data>
+  <data name="CtPriceAlert" xml:space="preserve"><value>Preiserhöhung angekündigt, gültig ab {0}.</value></data>
+  <data name="CtYears" xml:space="preserve"><value>Verbrauch und Kosten</value></data>
+  <data name="CtYearsNone" xml:space="preserve"><value>Noch keine Kosten bekannt.</value></data>
+  <data name="CtYearsCaption" xml:space="preserve"><value>Verbrauch und Kosten je Jahr</value></data>
+  <data name="CtHistory" xml:space="preserve"><value>Verlauf ansehen</value></data>
+  <data name="CtDocuments" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="CtDocumentsNone" xml:space="preserve"><value>Noch kein Dokument verknüpft.</value></data>
+  <data name="CtUnlink" xml:space="preserve"><value>Lösen</value></data>
+  <data name="CtUnlinkFor" xml:space="preserve"><value>Dokument „{0}“ vom Vertrag lösen</value></data>
+  <data name="CtUnlinkedNote" xml:space="preserve"><value>Dokument gelöst.</value></data>
+  <data name="CtLink" xml:space="preserve"><value>Dokument verknüpfen</value></data>
+  <data name="CtLinkLabel" xml:space="preserve"><value>Dokument verknüpfen</value></data>
+  <data name="CtLinkPick" xml:space="preserve"><value>Dokument</value></data>
+  <data name="CtLinkNone" xml:space="preserve"><value>Bitte wählen</value></data>
+  <data name="CtLinkSubmit" xml:space="preserve"><value>Verknüpfen</value></data>
+  <data name="CtLinkedNote" xml:space="preserve"><value>Dokument verknüpft.</value></data>
+  <data name="CtActions" xml:space="preserve"><value>Aktionen</value></data>
+  <data name="CtReading" xml:space="preserve"><value>Messung erfassen</value></data>
+  <data name="CtCancellation" xml:space="preserve"><value>Kündigung vorbereiten</value></data>
+  <data name="CtCompare" xml:space="preserve"><value>Tarife vergleichen</value></data>
+  <data name="CtEdit" xml:space="preserve"><value>Bearbeiten</value></data>
+  <data name="CtEnd" xml:space="preserve"><value>Vertrag beenden</value></data>
+  <data name="CtEndQuestion" xml:space="preserve"><value>Vertrag beenden?</value></data>
+  <data name="CtEndExplain" xml:space="preserve"><value>Der Vertrag gilt danach als beendet. Dokumente und Kosten bleiben erhalten.</value></data>
+  <data name="CtEndDay" xml:space="preserve"><value>Letzter Tag</value></data>
+  <data name="CtEndedNote" xml:space="preserve"><value>Vertrag beendet.</value></data>
+  <data name="CtBusy" xml:space="preserve"><value>Bitte warten …</value></data>
+  <data name="CtEndDayMissing" xml:space="preserve"><value>Bitte den letzten Tag eintragen.</value></data>
+  <data name="CtLinkNoneChosen" xml:space="preserve"><value>Bitte ein Dokument wählen.</value></data>
+  <data name="C24Title" xml:space="preserve">
+    <value>Tarife bei CHECK24 vergleichen</value>
+  </data>
+  <data name="C24Intro" xml:space="preserve">
+    <value>Es wird nur ein Link geöffnet. NoMorePaper übermittelt nur Sparte, Jahresverbrauch und Postleitzahl, keinen Namen, keinen Anbieter, keinen Tarif.</value>
+  </data>
+  <data name="C24Commodity" xml:space="preserve">
+    <value>Sparte</value>
+  </data>
+  <data name="C24CommodityElectricity" xml:space="preserve">
+    <value>Strom</value>
+  </data>
+  <data name="C24CommodityGas" xml:space="preserve">
+    <value>Gas</value>
+  </data>
+  <data name="C24CommodityWater" xml:space="preserve">
+    <value>Wasser</value>
+  </data>
+  <data name="C24CommodityDistrictHeating" xml:space="preserve">
+    <value>Fernwärme</value>
+  </data>
+  <data name="C24Consumption" xml:space="preserve">
+    <value>Jahresverbrauch</value>
+  </data>
+  <data name="C24Kwh" xml:space="preserve">
+    <value>kWh</value>
+  </data>
+  <data name="C24PostalCode" xml:space="preserve">
+    <value>Postleitzahl</value>
+  </data>
+  <data name="C24ConsumptionInvalid" xml:space="preserve">
+    <value>Fehler: Bitte den Jahresverbrauch als Zahl in kWh eingeben, mindestens 1 kWh.</value>
+  </data>
+  <data name="C24PostalCodeInvalid" xml:space="preserve">
+    <value>Fehler: Die Postleitzahl hat genau 5 Ziffern.</value>
+  </data>
+  <data name="C24ValuesInvalid" xml:space="preserve">
+    <value>Fehler: Die Angaben passen nicht zusammen. Bitte den Jahresverbrauch in kWh eintragen.</value>
+  </data>
+  <data name="C24AddressLabel" xml:space="preserve">
+    <value>Diese Adresse wird geöffnet</value>
+  </data>
+  <data name="C24Check" xml:space="preserve">
+    <value>Bitte prüfen</value>
+  </data>
+  <data name="C24Converted" xml:space="preserve">
+    <value>Umgerechnet aus m³ mit {0} kWh je m³, bitte prüfen.</value>
+  </data>
+  <data name="C24ConvertedFromBill" xml:space="preserve">
+    <value>Umgerechnet aus m³ mit {0} kWh je m³ von der Gasrechnung.</value>
+  </data>
+  <data name="C24FallbackTitle" xml:space="preserve">
+    <value>Ohne Vorbelegung</value>
+  </data>
+  <data name="C24Fallback" xml:space="preserve">
+    <value>Ohne Jahresverbrauch und Postleitzahl öffnet sich der Vergleich leer. Bitte die Werte dort von Hand eintragen.</value>
+  </data>
+  <data name="C24FallbackAnnounced" xml:space="preserve">
+    <value>Ohne Vorbelegung: Der Vergleich öffnet sich leer.</value>
+  </data>
+  <data name="C24PrefilledAnnounced" xml:space="preserve">
+    <value>Die Adresse enthält jetzt Jahresverbrauch und Postleitzahl.</value>
+  </data>
+  <data name="C24NoComparisonTitle" xml:space="preserve">
+    <value>Wasser und Fernwärme</value>
+  </data>
+  <data name="C24NoComparison" xml:space="preserve">
+    <value>Dafür gibt es keinen Vergleich.</value>
+  </data>
+  <data name="C24NoComparisonFor" xml:space="preserve">
+    <value>Für {0} gibt es keinen Vergleich.</value>
+  </data>
+  <data name="C24Open" xml:space="preserve">
+    <value>Vergleich öffnen</value>
+  </data>
+  <data name="C24NewTab" xml:space="preserve">
+    <value>öffnet in neuem Tab</value>
+  </data>
+  <data name="NavMeterSource" xml:space="preserve">
+    <value>Zählerquelle</value>
+  </data>
+  <data name="SettingsMeterSourceText" xml:space="preserve">
+    <value>Home Assistant als Quelle für Zählerstände und Zugriffsschlüssel zum Senden von Messungen.</value>
+  </data>
+  <data name="TokColScope" xml:space="preserve">
+    <value>Berechtigung</value>
+  </data>
+  <data name="TokScopeLegend" xml:space="preserve">
+    <value>Berechtigung des Schlüssels</value>
+  </data>
+  <data name="TokScopeRead" xml:space="preserve">
+    <value>Lesen: Fristen und Übersicht lesen</value>
+  </data>
+  <data name="TokScopeWrite" xml:space="preserve">
+    <value>Schreiben: nur Zählerstände senden</value>
+  </data>
+  <data name="TokScopeReadShort" xml:space="preserve">
+    <value>Lesen</value>
+  </data>
+  <data name="TokScopeWriteShort" xml:space="preserve">
+    <value>Schreiben</value>
+  </data>
+  <data name="ReadTitle" xml:space="preserve">
+    <value>Messung erfassen</value>
+  </data>
+  <data name="ReadLoading" xml:space="preserve">
+    <value>Zähler wird geladen …</value>
+  </data>
+  <data name="ReadLoadError" xml:space="preserve">
+    <value>Der Zähler konnte nicht geladen werden: {0}</value>
+  </data>
+  <data name="ReadFor" xml:space="preserve">
+    <value>Zähler von {0} ({1})</value>
+  </data>
+  <data name="ReadMeterNumber" xml:space="preserve">
+    <value>Zählernummer {0}</value>
+  </data>
+  <data name="ReadFormHeading" xml:space="preserve">
+    <value>Manuelle Eingabe</value>
+  </data>
+  <data name="ReadValueLabel" xml:space="preserve">
+    <value>Zählerstand in {0}</value>
+  </data>
+  <data name="ReadValueHint" xml:space="preserve">
+    <value>Nur Ziffern und ein Dezimaltrennzeichen, höchstens drei Nachkommastellen.</value>
+  </data>
+  <data name="ReadDayLabel" xml:space="preserve">
+    <value>Datum der Ablesung</value>
+  </data>
+  <data name="ReadSourceFixed" xml:space="preserve">
+    <value>Quelle: {0}</value>
+  </data>
+  <data name="ReadSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="ReadSourceManual" xml:space="preserve">
+    <value>Von Hand</value>
+  </data>
+  <data name="ReadSourceInvoice" xml:space="preserve">
+    <value>Rechnung</value>
+  </data>
+  <data name="ReadSourcePhoto" xml:space="preserve">
+    <value>Zählerfoto</value>
+  </data>
+  <data name="ReadSourceHomeAssistant" xml:space="preserve">
+    <value>Home Assistant</value>
+  </data>
+  <data name="ReadStatusChecked" xml:space="preserve">
+    <value>Geprüft</value>
+  </data>
+  <data name="ReadStatusToCheck" xml:space="preserve">
+    <value>Bitte prüfen</value>
+  </data>
+  <data name="ReadStatusContradiction" xml:space="preserve">
+    <value>Widerspruch</value>
+  </data>
+  <data name="ReadCommodityElectricity" xml:space="preserve">
+    <value>Strom</value>
+  </data>
+  <data name="ReadCommodityGas" xml:space="preserve">
+    <value>Gas</value>
+  </data>
+  <data name="ReadCommodityWater" xml:space="preserve">
+    <value>Wasser</value>
+  </data>
+  <data name="ReadCommodityDistrictHeating" xml:space="preserve">
+    <value>Fernwärme</value>
+  </data>
+  <data name="ReadWarnNone" xml:space="preserve">
+    <value>Der Wert sieht ungewöhnlich aus.</value>
+  </data>
+  <data name="ReadWarnLower" xml:space="preserve">
+    <value>Der Wert ist niedriger als der Wert vom {0} ({1} {2}). Ein Zähler zählt nur aufwärts.</value>
+  </data>
+  <data name="ReadWarnHigher" xml:space="preserve">
+    <value>Der Wert ist höher als ein späterer Wert vom {0} ({1} {2}). Ein Zähler zählt nur aufwärts.</value>
+  </data>
+  <data name="ReadWarnLarge" xml:space="preserve">
+    <value>Seit dem Wert vom {0} ({1} {2}) wäre viel mehr verbraucht worden, als die Zeit davor erwarten lässt.</value>
+  </data>
+  <data name="ReadErrorValue" xml:space="preserve">
+    <value>Bitte einen Zählerstand von 0 an angeben, mit höchstens drei Nachkommastellen.</value>
+  </data>
+  <data name="ReadErrorDay" xml:space="preserve">
+    <value>Bitte ein Datum seit dem Jahr 2000 angeben, nicht in der Zukunft.</value>
+  </data>
+  <data name="ReadOddTitle" xml:space="preserve">
+    <value>Dieser Wert sieht ungewöhnlich aus</value>
+  </data>
+  <data name="ReadSaveAnyway" xml:space="preserve">
+    <value>Trotzdem speichern</value>
+  </data>
+  <data name="ReadChangeValue" xml:space="preserve">
+    <value>Wert ändern</value>
+  </data>
+  <data name="ReadSavedAdded" xml:space="preserve">
+    <value>Zählerstand gespeichert: {0} {1} am {2}.</value>
+  </data>
+  <data name="ReadSavedReplaced" xml:space="preserve">
+    <value>Der Wert vom {2} wurde ersetzt: {0} {1}.</value>
+  </data>
+  <data name="ReadSavedKept" xml:space="preserve">
+    <value>Nichts geändert: Für den {0} steht schon ein Wert aus einer stärkeren Quelle.</value>
+  </data>
+  <data name="ReadSavedConflict" xml:space="preserve">
+    <value>Achtung: Zwei Quellen weichen für diesen Tag stark voneinander ab, der Wert steht auf „Bitte prüfen“.</value>
+  </data>
+  <data name="ReadRecentHeading" xml:space="preserve">
+    <value>Letzte Messungen</value>
+  </data>
+  <data name="ReadRecentEmpty" xml:space="preserve">
+    <value>Noch keine Messungen.</value>
+  </data>
+  <data name="ReadRecentCaption" xml:space="preserve">
+    <value>Die zehn neuesten Zählerstände dieses Zählers</value>
+  </data>
+  <data name="ReadColDay" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="ReadColValue" xml:space="preserve">
+    <value>Zählerstand</value>
+  </data>
+  <data name="ReadColSource" xml:space="preserve">
+    <value>Quelle</value>
+  </data>
+  <data name="ReadColStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ReadConflictWith" xml:space="preserve">
+    <value>Widerspruch zum Wert vom {0}</value>
+  </data>
+  <data name="ReadPhotoHeading" xml:space="preserve">
+    <value>Zählerfoto</value>
+  </data>
+  <data name="ReadPhotoHint" xml:space="preserve">
+    <value>Das Foto wird nur auf diesem Server gelesen. Du prüfst den Vorschlag, bevor etwas gespeichert wird.</value>
+  </data>
+  <data name="ReadPhotoLabel" xml:space="preserve">
+    <value>Foto des Zählers aufnehmen oder auswählen</value>
+  </data>
+  <data name="ReadPhotoReading" xml:space="preserve">
+    <value>Das Foto wird gelesen …</value>
+  </data>
+  <data name="ReadPhotoNotImage" xml:space="preserve">
+    <value>Bitte ein Foto (Bilddatei) wählen.</value>
+  </data>
+  <data name="ReadPhotoNotFound" xml:space="preserve">
+    <value>Auf dem Foto wurde kein Zählerstand erkannt. Bitte den Wert von Hand eingeben.</value>
+  </data>
+  <data name="ReadPhotoTimeout" xml:space="preserve">
+    <value>Das Foto wird noch gelesen. Bitte später unter Dokumente nachsehen oder den Wert von Hand eingeben.</value>
+  </data>
+  <data name="ReadProposalHeading" xml:space="preserve">
+    <value>Vorschlag</value>
+  </data>
+  <data name="ReadProposalText" xml:space="preserve">
+    <value>Gelesen: {0} {1}. Bitte prüfen.</value>
+  </data>
+  <data name="ReadProposalConfirm" xml:space="preserve">
+    <value>Stimmt, speichern</value>
+  </data>
+  <data name="ReadProposalCorrect" xml:space="preserve">
+    <value>Korrigieren</value>
+  </data>
+  <data name="HaTitle" xml:space="preserve">
+    <value>Zählerquelle Home Assistant</value>
+  </data>
+  <data name="HaPageIntro" xml:space="preserve">
+    <value>Zählerstände aus Home Assistant holen und Zugriffsschlüssel für Skripte verwalten.</value>
+  </data>
+  <data name="HaHeading" xml:space="preserve">
+    <value>Home Assistant als Zählerquelle</value>
+  </data>
+  <data name="HaIntro" xml:space="preserve">
+    <value>Die Adresse und der Zugangstoken bleiben auf diesem Server. Der Token wird verschlüsselt gespeichert und nie angezeigt.</value>
+  </data>
+  <data name="HaLoading" xml:space="preserve">
+    <value>Home Assistant wird geladen …</value>
+  </data>
+  <data name="HaLoadError" xml:space="preserve">
+    <value>Home Assistant konnte nicht geladen werden: {0}</value>
+  </data>
+  <data name="HaAddressLabel" xml:space="preserve">
+    <value>Adresse von Home Assistant</value>
+  </data>
+  <data name="HaAddressHint" xml:space="preserve">
+    <value>Mit http oder https, zum Beispiel http://homeassistant.local:8123</value>
+  </data>
+  <data name="HaTokenLabel" xml:space="preserve">
+    <value>Zugangstoken</value>
+  </data>
+  <data name="HaTokenHint" xml:space="preserve">
+    <value>Ein langlebiger Zugangstoken aus deinem Profil in Home Assistant.</value>
+  </data>
+  <data name="HaTokenStoredHint" xml:space="preserve">
+    <value>Ein Token ist gespeichert und wird nie angezeigt. Leer lassen, um ihn zu behalten. Bei einer anderen Adresse bitte den Token neu eingeben.</value>
+  </data>
+  <data name="HaSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="HaTest" xml:space="preserve">
+    <value>Verbindung testen</value>
+  </data>
+  <data name="HaDisconnect" xml:space="preserve">
+    <value>Verbindung entfernen</value>
+  </data>
+  <data name="HaDisconnectQuestion" xml:space="preserve">
+    <value>Verbindung zu Home Assistant entfernen?</value>
+  </data>
+  <data name="HaDisconnectExplain" xml:space="preserve">
+    <value>Adresse, Token und die Zuordnung der Sensoren werden gelöscht. Gespeicherte Zählerstände bleiben.</value>
+  </data>
+  <data name="HaConnectionLabel" xml:space="preserve">
+    <value>Verbindung: {0}</value>
+  </data>
+  <data name="HaMappingHeading" xml:space="preserve">
+    <value>Zuordnung der Zähler</value>
+  </data>
+  <data name="HaMappingEmpty" xml:space="preserve">
+    <value>Es gibt noch keinen Vertrag mit einem Zähler.</value>
+  </data>
+  <data name="HaMappingCaption" xml:space="preserve">
+    <value>Welcher Sensor liefert den Zählerstand welches Vertrags</value>
+  </data>
+  <data name="HaColCommodity" xml:space="preserve">
+    <value>Vertrag</value>
+  </data>
+  <data name="HaColSensor" xml:space="preserve">
+    <value>Sensor</value>
+  </data>
+  <data name="HaColStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="HaMappingName" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="HaSensorFor" xml:space="preserve">
+    <value>Sensor für {0}</value>
+  </data>
+  <data name="HaNoSensor" xml:space="preserve">
+    <value>Kein Sensor</value>
+  </data>
+  <data name="HaSensorUnchanged" xml:space="preserve"><value>Sensor unverändert.</value></data>
+  <data name="KdChangedMeanwhile" xml:space="preserve"><value>Die Angaben haben sich geändert. Bitte noch einmal „PDF erzeugen“ wählen.</value></data>
+  <data name="HaAssign" xml:space="preserve"><value>Zuordnen</value></data>
+  <data name="HaAssignFor" xml:space="preserve"><value>Zuordnen: {0}</value></data>
+  <data name="HaSensorsHint" xml:space="preserve">
+    <value>Mit „Verbindung testen“ holst du die Sensoren aus Home Assistant.</value>
+  </data>
+  <data name="HaDaily" xml:space="preserve">
+    <value>Einmal täglich wird der Zählerstand abgeholt.</value>
+  </data>
+  <data name="HaSaved" xml:space="preserve">
+    <value>Home Assistant gespeichert.</value>
+  </data>
+  <data name="HaTestedConnected" xml:space="preserve">
+    <value>Verbindung: {0}. {1} Sensoren mit Zahlenwert gefunden.</value>
+  </data>
+  <data name="HaTestedFailed" xml:space="preserve">
+    <value>Verbindung: {0}.</value>
+  </data>
+  <data name="HaSensorRemoved" xml:space="preserve">
+    <value>Sensor entfernt.</value>
+  </data>
+  <data name="HaSensorAssigned" xml:space="preserve">
+    <value>Sensor {0} zugeordnet.</value>
+  </data>
+  <data name="HaDisconnected" xml:space="preserve">
+    <value>Verbindung zu Home Assistant entfernt.</value>
+  </data>
+  <data name="HaErrorNotSetUp" xml:space="preserve">
+    <value>Bitte zuerst Adresse und Token speichern.</value>
+  </data>
+  <data name="HaErrorAddress" xml:space="preserve">
+    <value>Bitte eine Adresse mit http oder https angeben.</value>
+  </data>
+  <data name="HaErrorToken" xml:space="preserve">
+    <value>Bitte den Zugangstoken eingeben.</value>
+  </data>
+  <data name="HaErrorSensor" xml:space="preserve">
+    <value>Dieser Sensor ist nicht erlaubt. Bitte einen Sensor aus der Liste wählen.</value>
+  </data>
+  <data name="HaStatusNotChecked" xml:space="preserve">
+    <value>Noch nicht geprüft</value>
+  </data>
+  <data name="HaStatusConnected" xml:space="preserve">
+    <value>Verbunden</value>
+  </data>
+  <data name="HaStatusUnreachable" xml:space="preserve">
+    <value>Nicht erreichbar</value>
+  </data>
+  <data name="HaStatusRejected" xml:space="preserve">
+    <value>Token abgelehnt</value>
+  </data>
+  <data name="HaStatusSensorMissing" xml:space="preserve">
+    <value>Sensor nicht gefunden</value>
+  </data>
+  <data name="HaStatusNotANumber" xml:space="preserve">
+    <value>Kein Zahlenwert</value>
+  </data>
+  <data name="HaStatusTokenUnreadable" xml:space="preserve">
+    <value>Token nicht lesbar, bitte neu eingeben</value>
+  </data>
+  <data name="ReadMeterId" xml:space="preserve">
+    <value>Zähler-Id für Skripte: {0}</value>
+  </data>
+  <data name="ReadPhotoBusy" xml:space="preserve">
+    <value>Ein Foto wird gerade gelesen. Bitte kurz warten und dann das nächste wählen.</value>
+  </data>
+  <data name="KdTitle" xml:space="preserve"><value>Kündigung vorbereiten</value></data>
+  <data name="KdLoading" xml:space="preserve"><value>Die Seite wird geladen.</value></data>
+  <data name="KdLoadError" xml:space="preserve"><value>Die Seite konnte nicht geladen werden: {0}</value></data>
+  <data name="KdSubtitle" xml:space="preserve"><value>{0} · Vertragsnummer {1}</value></data>
+  <data name="KdKindLegend" xml:space="preserve"><value>Art der Kündigung</value></data>
+  <data name="KdKindOrdinary" xml:space="preserve"><value>Ordentliche Kündigung</value></data>
+  <data name="KdKindPrice" xml:space="preserve"><value>Sonderkündigung nach Preiserhöhung</value></data>
+  <data name="KdKindMove" xml:space="preserve"><value>Kündigung wegen Umzug</value></data>
+  <data name="KdOrdinaryHint" xml:space="preserve"><value>zum {0}, spätestens bis {1}</value></data>
+  <data name="KdOrdinaryUnknown" xml:space="preserve"><value>Der nächste Kündigungstermin ist nicht bekannt. Das Schreiben kündigt zum nächstmöglichen Zeitpunkt.</value></data>
+  <data name="KdPriceHint" xml:space="preserve"><value>Zum nächstmöglichen Zeitpunkt, wegen der Preiserhöhung ab {0}</value></data>
+  <data name="KdPriceUnknown" xml:space="preserve"><value>Zum nächstmöglichen Zeitpunkt, wegen einer Preiserhöhung</value></data>
+  <data name="KdMoveHint" xml:space="preserve"><value>Zum nächstmöglichen Zeitpunkt, wegen Ihres Umzugs</value></data>
+  <data name="KdSender" xml:space="preserve"><value>Absender</value></data>
+  <data name="KdSenderHint" xml:space="preserve"><value>Fehlende Angaben sind markiert. Änderungen gelten nur für dieses Schreiben.</value></data>
+  <data name="KdSenderSettingsLink" xml:space="preserve"><value>Absender dauerhaft in den Einstellungen ändern</value></data>
+  <data name="KdName" xml:space="preserve"><value>Name</value></data>
+  <data name="KdNamePlaceholder" xml:space="preserve"><value>Vor- und Nachname</value></data>
+  <data name="KdStreet" xml:space="preserve"><value>Straße und Hausnummer</value></data>
+  <data name="KdPostalCode" xml:space="preserve"><value>PLZ</value></data>
+  <data name="KdCity" xml:space="preserve"><value>Ort</value></data>
+  <data name="KdCustomerNumber" xml:space="preserve"><value>Kundennummer</value></data>
+  <data name="KdCustomerNumberHint" xml:space="preserve"><value>Freiwillig; steht im Schreiben, wenn Sie sie eintragen.</value></data>
+  <data name="KdMissing" xml:space="preserve"><value>Pflichtangabe fehlt</value></data>
+  <data name="KdPreview" xml:space="preserve"><value>Vorschau</value></data>
+  <data name="KdDraft" xml:space="preserve"><value>Entwurf</value></data>
+  <data name="KdPreviewError" xml:space="preserve"><value>Die Vorschau konnte nicht geladen werden: {0}</value></data>
+  <data name="KdCreate" xml:space="preserve"><value>PDF erzeugen</value></data>
+  <data name="KdBack" xml:space="preserve"><value>Zurück</value></data>
+  <data name="KdBlocked" xml:space="preserve"><value>Das PDF kann noch nicht erzeugt werden. Bitte ergänzen Sie: {0}.</value></data>
+  <data name="KdDone" xml:space="preserve"><value>Fertig</value></data>
+  <data name="KdCreated" xml:space="preserve"><value>Das Schreiben wurde als PDF am Vertrag abgelegt.</value></data>
+  <data name="KdCreatedAnnounce" xml:space="preserve"><value>Fertig. Das Schreiben wurde als PDF am Vertrag abgelegt. Sie finden es unter „Schreiben öffnen“.</value></data>
+  <data name="KdOpenLetter" xml:space="preserve"><value>Schreiben öffnen</value></data>
+  <data name="KdToContract" xml:space="preserve"><value>Zum Vertrag</value></data>
+  <data name="KdNoSend" xml:space="preserve"><value>NoMorePaper versendet nichts. Bitte schicken Sie das Schreiben selbst ab.</value></data>
+  <data name="KdNoLegal" xml:space="preserve"><value>Das Schreiben ist eine Vorlage und keine Rechtsberatung. Bitte prüfen Sie Inhalt und Fristen, bevor Sie es absenden.</value></data>
+  <data name="KdErrorNotOwner" xml:space="preserve"><value>Nur die Besitzerin oder der Besitzer des Vertrags kann eine Kündigung vorbereiten.</value></data>
+  <data name="KdErrorConflict" xml:space="preserve"><value>Das Schreiben konnte nicht am Vertrag abgelegt werden.</value></data>
+  <data name="KdSetTitle" xml:space="preserve"><value>Absender für Kündigungen</value></data>
+  <data name="KdSetLoading" xml:space="preserve"><value>Der Absender wird geladen.</value></data>
+  <data name="KdSetLoadError" xml:space="preserve"><value>Der Absender konnte nicht geladen werden: {0}</value></data>
+  <data name="KdSetEncrypted" xml:space="preserve"><value>Die Anschrift wird verschlüsselt gespeichert.</value></data>
+  <data name="KdSetSave" xml:space="preserve"><value>Absender speichern</value></data>
+  <data name="KdSetSaved" xml:space="preserve"><value>Absender gespeichert.</value></data>
+  <!-- Verlauf (M6 Spur D, Stitch 22d) -->
+  <data name="HistCrumb" xml:space="preserve"><value>Verlauf</value></data>
+  <data name="HistTitle" xml:space="preserve"><value>Verlauf: {0}</value></data>
+  <data name="HistPageTitle" xml:space="preserve"><value>Verlauf: {0} – {1}</value></data>
+  <data name="HistLoading" xml:space="preserve"><value>Verlauf wird geladen.</value></data>
+  <data name="HistLoadError" xml:space="preserve"><value>Der Verlauf konnte nicht geladen werden: {0}</value></data>
+  <data name="HistAddReading" xml:space="preserve"><value>Messung erfassen</value></data>
+  <data name="HistRange" xml:space="preserve"><value>Zeitraum</value></data>
+  <data name="HistRangeTwelveMonths" xml:space="preserve"><value>12 Monate</value></data>
+  <data name="HistRangeThreeYears" xml:space="preserve"><value>3 Jahre</value></data>
+  <data name="HistRangeAll" xml:space="preserve"><value>Alles</value></data>
+  <data name="HistView" xml:space="preserve"><value>Ansicht</value></data>
+  <data name="HistViewWorkingPrice" xml:space="preserve"><value>Arbeitspreis</value></data>
+  <data name="HistViewEffectivePrice" xml:space="preserve"><value>Effektiver Preis</value></data>
+  <data name="HistViewConsumption" xml:space="preserve"><value>Verbrauch</value></data>
+  <data name="HistSubjectWorkingPrice" xml:space="preserve"><value>Der Arbeitspreis</value></data>
+  <data name="HistSubjectEffectivePrice" xml:space="preserve"><value>Der effektive Preis</value></data>
+  <data name="HistSubjectConsumption" xml:space="preserve"><value>Der Verbrauch</value></data>
+  <data name="HistUpdated" xml:space="preserve"><value>Verlauf aktualisiert: {0}, {1}.</value></data>
+  <data name="HistSummaryHeading" xml:space="preserve"><value>Zusammenfassung</value></data>
+  <data name="HistSummaryRose" xml:space="preserve"><value>{0} stieg von {1} {2} auf {3} {4}, das sind {5}.</value></data>
+  <data name="HistSummaryFell" xml:space="preserve"><value>{0} sank von {1} {2} auf {3} {4}, das sind {5}.</value></data>
+  <data name="HistSummarySame" xml:space="preserve"><value>{0} blieb von {1} bis {2} gleich bei {3}.</value></data>
+  <data name="HistSummaryRoseNoPercent" xml:space="preserve"><value>{0} stieg von {1} {2} auf {3} {4}.</value></data>
+  <data name="HistInMonth" xml:space="preserve"><value>im {0}</value></data>
+  <data name="HistInYear" xml:space="preserve"><value>im Jahr {0}</value></data>
+  <data name="HistTotalMonths" xml:space="preserve"><value>Zusammen {0} in {1} Monaten.</value></data>
+  <data name="HistTotalYears" xml:space="preserve"><value>Zusammen {0} in {1} Jahren.</value></data>
+  <data name="HistBadgePriceRose" xml:space="preserve"><value>Preiserhöhung</value></data>
+  <data name="HistBadgePriceFell" xml:space="preserve"><value>Preissenkung</value></data>
+  <data name="HistBadgePriceSame" xml:space="preserve"><value>Preis unverändert</value></data>
+  <data name="HistBadgeConsumptionRose" xml:space="preserve"><value>Verbrauch gestiegen</value></data>
+  <data name="HistBadgeConsumptionFell" xml:space="preserve"><value>Verbrauch gesunken</value></data>
+  <data name="HistBadgeConsumptionSame" xml:space="preserve"><value>Verbrauch unverändert</value></data>
+  <data name="HistCompareHeading" xml:space="preserve"><value>Vergleich</value></data>
+  <data name="HistNoTarget" xml:space="preserve"><value>Kein Wunschpreis eingetragen. Du kannst ihn am Vertrag unter „Bearbeiten“ als Zielpreis eintragen.</value></data>
+  <data name="HistTargetNoPrice" xml:space="preserve"><value>Dein Wunschpreis: {0}. Für den Vergleich fehlt noch ein aktueller Preis.</value></data>
+  <data name="HistTargetAbove" xml:space="preserve"><value>Der aktuelle {0} von {1} liegt {2} über deinem Wunschpreis von {3}.</value></data>
+  <data name="HistTargetBelow" xml:space="preserve"><value>Der aktuelle {0} von {1} liegt {2} unter deinem Wunschpreis von {3}.</value></data>
+  <data name="HistTargetSame" xml:space="preserve"><value>Der aktuelle {0} von {1} entspricht deinem Wunschpreis.</value></data>
+  <data name="HistTargetAboveNoPercent" xml:space="preserve"><value>Der aktuelle {0} von {1} liegt über deinem Wunschpreis von {3}.</value></data>
+  <data name="HistComparedWorking" xml:space="preserve"><value>Arbeitspreis</value></data>
+  <data name="HistComparedEffective" xml:space="preserve"><value>effektive Preis</value></data>
+  <data name="HistNoTariff" xml:space="preserve"><value>Noch kein Tarif bekannt, darum kein Vergleich mit früheren Preisen.</value></data>
+  <data name="HistOneTariff" xml:space="preserve"><value>Aktueller Tarif: Arbeitspreis {1} seit {0}; ein früherer Tarif ist nicht bekannt.</value></data>
+  <data name="HistTariffPrevious" xml:space="preserve"><value>dem vorigen Tarif</value></data>
+  <data name="HistTariffFirst" xml:space="preserve"><value>dem ersten bekannten Tarif</value></data>
+  <data name="HistAgainstRose" xml:space="preserve"><value>Gegenüber {0} ab {1} ({2}) stieg der Arbeitspreis auf {3}, das sind {4}.</value></data>
+  <data name="HistAgainstFell" xml:space="preserve"><value>Gegenüber {0} ab {1} ({2}) sank der Arbeitspreis auf {3}, das sind {4}.</value></data>
+  <data name="HistAgainstSame" xml:space="preserve"><value>Gegenüber {0} ab {1} blieb der Arbeitspreis gleich bei {3}.</value></data>
+  <data name="HistAgainstRoseNoPercent" xml:space="preserve"><value>Gegenüber {0} ab {1} ({2}) stieg der Arbeitspreis auf {3}.</value></data>
+  <data name="HistChartHeading" xml:space="preserve"><value>Diagramm</value></data>
+  <data name="HistChartLabel" xml:space="preserve"><value>Diagramm {0} in {1}: {2} Punkte von {3} bis {4}</value></data>
+  <data name="HistChartHint" xml:space="preserve"><value>Mit den Pfeiltasten durch die Punkte gehen; jeder Punkt wird vorgelesen. Pos1 und Ende springen zum ersten und letzten Punkt.</value></data>
+  <data name="HistPointRole" xml:space="preserve"><value>Datenpunkt</value></data>
+  <data name="HistPointName" xml:space="preserve"><value>{0}, {1} {2}, {3}</value></data>
+  <data name="HistToReview" xml:space="preserve"><value>zu prüfen</value></data>
+  <data name="HistAxisMonth" xml:space="preserve"><value>Monat</value></data>
+  <data name="HistAxisYear" xml:space="preserve"><value>Jahr</value></data>
+  <data name="HistEmptyNone" xml:space="preserve"><value>Noch keine Werte für den Verlauf. Er entsteht aus Zählerständen und den Preisen aus Rechnungen.</value></data>
+  <data name="HistEmptyFew" xml:space="preserve"><value>Für Diagramm und Zusammenfassung braucht es mindestens zwei Werte für „{0}“; im Zeitraum gibt es {1}.</value></data>
+  <data name="HistTableHeading" xml:space="preserve"><value>Tabelle</value></data>
+  <data name="HistCaptionMonth" xml:space="preserve"><value>Verlauf je Monat: Preise, Verbrauch, Kosten und Änderung ({0})</value></data>
+  <data name="HistCaptionYear" xml:space="preserve"><value>Verlauf je Jahr: Preise, Verbrauch, Kosten und Änderung ({0})</value></data>
+  <data name="HistColWorking" xml:space="preserve"><value>Arbeitspreis ({0})</value></data>
+  <data name="HistColBase" xml:space="preserve"><value>Grundpreis ({0})</value></data>
+  <data name="HistColEffective" xml:space="preserve"><value>Effektiv ({0})</value></data>
+  <data name="HistColConsumption" xml:space="preserve"><value>Verbrauch ({0})</value></data>
+  <data name="HistColCost" xml:space="preserve"><value>Kosten ({0})</value></data>
+  <data name="HistColChange" xml:space="preserve"><value>Änderung ({0})</value></data>
+  <data name="HistPerMonthUnit" xml:space="preserve"><value>{0}/Monat</value></data>
+  <data name="HistNone" xml:space="preserve"><value>keine Angabe</value></data>
+  <data name="HistRose" xml:space="preserve"><value>Gestiegen ({0})</value></data>
+  <data name="HistFell" xml:space="preserve"><value>Gesunken ({0})</value></data>
+  <data name="HistSame" xml:space="preserve"><value>Gleich ({0})</value></data>
+  <data name="HistRoseWord" xml:space="preserve"><value>Gestiegen</value></data>
+  <data name="HistFellWord" xml:space="preserve"><value>Gesunken</value></data>
+  <data name="HistSameWord" xml:space="preserve"><value>Gleich</value></data>
+  <data name="HistFirst" xml:space="preserve"><value>Erster Wert</value></data>
+  <data name="HistUntil" xml:space="preserve"><value>{0} (bis {1})</value></data>
+  <data name="HistTargetNoFactor" xml:space="preserve"><value>Dein Wunschpreis gilt je Kubikmeter. Ohne Umrechnungsfaktor (kWh je m³) am Zähler lässt er sich nicht mit dem Preis je kWh vergleichen.</value></data>
+  <data name="HnTitle" xml:space="preserve"><value>Hinweise</value></data>
+  <data name="HnLoading" xml:space="preserve"><value>Die Hinweise werden geladen.</value></data>
+  <data name="HnLoadError" xml:space="preserve"><value>Die Hinweise konnten nicht geladen werden: {0}</value></data>
+  <data name="HnNone" xml:space="preserve"><value>Keine Hinweise.</value></data>
+  <data name="HnKindPriceIncrease" xml:space="preserve"><value>Preiserhöhung</value></data>
+  <data name="HnKindHighUsage" xml:space="preserve"><value>Hoher Verbrauch</value></data>
+  <data name="HnKindPrepaymentTooHigh" xml:space="preserve"><value>Abschlag zu hoch</value></data>
+  <data name="HnKindPrepaymentTooLow" xml:space="preserve"><value>Abschlag zu niedrig</value></data>
+  <data name="HnKindReadingDue" xml:space="preserve"><value>Ablesung fällig</value></data>
+  <data name="HnPriceIncrease" xml:space="preserve"><value>Preiserhöhung ab {0} angekündigt.</value></data>
+  <data name="HnPriceIncreasePrices" xml:space="preserve"><value>Preiserhöhung ab {0}: Arbeitspreis von {1} auf {2} je Einheit, das sind {3} mehr.</value></data>
+  <data name="HnHighUsage" xml:space="preserve"><value>Am {0} lag der Verbrauch bei {1}, das {2}-Fache des Medians der 30 Tage davor ({3}).</value></data>
+  <data name="HnPrepaymentHigh" xml:space="preserve"><value>Der Abschlag ergibt {0} im Jahr, die letzte Abrechnung lag bei {1}: {2} darüber.</value></data>
+  <data name="HnPrepaymentLow" xml:space="preserve"><value>Der Abschlag ergibt {0} im Jahr, die letzte Abrechnung lag bei {1}: {2} darunter.</value></data>
+  <data name="HnReadingDue" xml:space="preserve"><value>Der Zähler sollte bis zum {0} abgelesen werden.</value></data>
+  <data name="HnSetTitle" xml:space="preserve"><value>Hinweise</value></data>
+  <data name="HnSetLoading" xml:space="preserve"><value>Die Einstellungen für Hinweise werden geladen.</value></data>
+  <data name="HnSetLoadError" xml:space="preserve"><value>Die Einstellungen für Hinweise konnten nicht geladen werden: {0}</value></data>
+  <data name="HnSetPrice" xml:space="preserve"><value>Hinweis bei Preiserhöhung</value></data>
+  <data name="HnSetHigh" xml:space="preserve"><value>Hinweis bei hohem Verbrauch</value></data>
+  <data name="HnSetPrepayment" xml:space="preserve"><value>Hinweis bei unpassendem Abschlag</value></data>
+  <data name="HnSetReadingNote" xml:space="preserve"><value>Die Erinnerung an den Ablesetermin gibt es immer.</value></data>
+  <data name="HnSetFactor" xml:space="preserve"><value>Schwelle hoher Verbrauch (Vielfaches des Medians)</value></data>
+  <data name="HnSetFactorHint" xml:space="preserve"><value>Eine Zahl über 1 bis 100, zum Beispiel 3.</value></data>
+  <data name="HnSetPercent" xml:space="preserve"><value>Abweichung Abschlag in Prozent</value></data>
+  <data name="HnSetPercentHint" xml:space="preserve"><value>Eine ganze Zahl von 1 bis 500, zum Beispiel 25.</value></data>
+  <data name="HnSetInvalidFactor" xml:space="preserve"><value>Schwelle hoher Verbrauch: bitte eine Zahl über 1 bis 100 eingeben.</value></data>
+  <data name="HnSetInvalidPercent" xml:space="preserve"><value>Abweichung Abschlag: bitte eine ganze Zahl von 1 bis 500 eingeben.</value></data>
+  <data name="HnSetSave" xml:space="preserve"><value>Hinweise speichern</value></data>
+  <data name="HnSetSaved" xml:space="preserve"><value>Einstellungen für Hinweise gespeichert.</value></data>
 </root>

@@ -1,0 +1,147 @@
+@page "/vertraege"
+@using System.Globalization
+@using NoMorePaper.Contracts.Contracts
+@using NoMorePaper.Contracts.Supply
+
+@* The contracts (Stitch 22a): the summary, the suggestions of the recognition, the confirmed and ended contracts in a
+   table with a filter by commodity, and the cost overview. Every action is said in the live region; focus lands at a
+   named place afterwards (ContractFocus). Suggestions are cards in a list, each with its own heading. *@
+<PageTitle>@L["CtTitle"]</PageTitle>
+
+<MudText Typo="Typo.h2" HtmlTag="h1" id="@ContractFocus.Heading" tabindex="-1">@L["CtTitle"]</MudText>
+
+<LiveRegion @ref="_status" />
+<LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+
+@if (_loading)
+{
+    <p role="status">@L["CtLoading"]</p>
+}
+else if (_loadError is not null)
+{
+    <div data-ready><NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["CtLoadError", _loadError]" /></div>
+    <button type="button" id="@ContractFocus.Retry" class="nmp-button" @onclick="ReloadAsync">@L["Retry"]</button>
+}
+else
+{
+    <p class="ct-summary" data-ready>@Summary()</p>
+
+    @if (_suggestions.Count > 0)
+    {
+        <section class="ct-section" aria-labelledby="@ContractFocus.Suggestions">
+            <MudText Typo="Typo.h3" HtmlTag="h2" id="@ContractFocus.Suggestions" tabindex="-1">@L["CtSuggestions"]</MudText>
+            <ul class="ct-cards">
+                @foreach (var suggestion in _suggestions)
+                {
+                    <li @key="suggestion.Contract.Id">
+                        <article class="ct-card" aria-labelledby="@ContractFocus.Card(suggestion.Contract.Id)">
+                            <div class="ct-card-head">
+                                <MudText Typo="Typo.h4" HtmlTag="h3" id="@ContractFocus.Card(suggestion.Contract.Id)" tabindex="-1">@suggestion.Contract.Provider</MudText>
+                                <Badge Icon="@ContractLabels.CommoditySymbol(suggestion.Contract.Commodity)" Text="@L[ContractLabels.CommodityKey(suggestion.Contract.Commodity)]" />
+                            </div>
+                            @if (suggestion.Contract.ContractNumber is { } number)
+                            {
+                                <p class="ct-card-number">@L["CtNumberLine", number]</p>
+                            }
+                            <p class="ct-card-hint">@L["CtSuggestedHint"]</p>
+                            <div class="ct-actions" role="group" aria-label="@L["CtActionsFor", suggestion.Contract.Provider]">
+                                @if (suggestion.Contract.CanEdit)
+                                {
+                                    <button type="button" class="nmp-button nmp-button-primary" aria-disabled="@BusyAttribute"
+                                            @onclick="() => ConfirmAsync(suggestion)">@L["CtConfirm"]</button>
+                                }
+                                <a class="nmp-button" href="@ContractLinks.Of(suggestion.Contract.Id)">@L["CtCheck"]</a>
+                                @if (suggestion.Contract.CanEdit)
+                                {
+                                    <button type="button" class="nmp-button" aria-disabled="@BusyAttribute"
+                                            @onclick="() => AskDiscard(suggestion)">@L["CtDiscard"]</button>
+                                }
+                            </div>
+                            @if (_asking == suggestion.Contract.Id)
+                            {
+                                <ConfirmBox Id="@("ct-discard-" + suggestion.Contract.Id.ToString("N"))" HeadingLevel="4" Title="@L["CtDiscardQuestion"]"
+                                            Text="@L["CtDiscardExplain"]" ConfirmLabel="@L["CtDiscard"]"
+                                            OnConfirm="() => DiscardAsync(suggestion)" OnCancel="CancelDiscard" />
+                            }
+                        </article>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    <section class="ct-section" aria-labelledby="@ContractFocus.Mine">
+        <div class="ct-section-head">
+            <MudText Typo="Typo.h3" HtmlTag="h2" id="@ContractFocus.Mine" tabindex="-1">@L["CtMine"]</MudText>
+            <div class="ct-tools">
+                <div class="ct-filter">
+                    <label for="ct-filter">@L["CtFilter"]</label>
+                    <select id="ct-filter" class="form-input" @onchange="FilterChanged">
+                        <option value="">@L["CtFilterAll"]</option>
+                        @foreach (var commodity in Enum.GetValues<CommodityDto>())
+                        {
+                            <option value="@commodity" selected="@(_filter == commodity)">@L[ContractLabels.CommodityKey(commodity)]</option>
+                        }
+                    </select>
+                </div>
+                <a class="nmp-button nmp-button-primary" href="@ContractLinks.New">
+                    <MudIcon Icon="@Icons.Material.Filled.Add" aria-hidden="true" />
+                    <span>@L["CtNew"]</span>
+                </a>
+            </div>
+        </div>
+        @if (_shown.Count == 0)
+        {
+            <p class="ct-empty">
+                <MudIcon Icon="@Icons.Material.Outlined.ReceiptLong" aria-hidden="true" />
+                <span>@L[_confirmed.Count == 0 ? "CtEmpty" : "CtEmptyFiltered"]</span>
+            </p>
+        }
+        else
+        {
+            <div class="ct-table-scroll" role="region" aria-labelledby="ct-list-caption" tabindex="0">
+                <table class="ct-table">
+                    <caption id="ct-list-caption" class="nmp-visually-hidden">@L["CtListCaption"]</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["CtColProvider"]</th>
+                            <th scope="col">@L["CtColCommodity"]</th>
+                            <th scope="col">@L["CtColNumber"]</th>
+                            <th scope="col">@L["CtColPrice"]</th>
+                            <th scope="col">@L["CtColCancelUntil"]</th>
+                            <th scope="col">@L["CtColState"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in _shown)
+                        {
+                            <tr @key="row.Contract.Id">
+                                <th scope="row"><a href="@ContractLinks.Of(row.Contract.Id)">@row.Contract.Provider</a></th>
+                                <td>@L[ContractLabels.CommodityKey(row.Contract.Commodity)]</td>
+                                <td class="ct-mono">@(row.Contract.ContractNumber ?? "–")</td>
+                                <td>@Price(row.CurrentTariff)</td>
+                                <td class="ct-mono">@CancelUntil(row.Contract)</td>
+                                <td>
+                                    <Badge Icon="@ContractLabels.StateSymbol(row.Contract.State)" Text="@L[ContractLabels.StateKey(row.Contract.State)]" />
+                                    @if (row.Contract is { State: ContractStateDto.Ended, EndedOn: { } ended })
+                                    {
+                                        <span class="ct-state-date">@ended.ToString("d", CultureInfo.CurrentCulture)</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    @if (_list!.Costs.Count > 0)
+    {
+        <section class="ct-section" aria-labelledby="ct-costs-heading">
+            <MudText Typo="Typo.h3" HtmlTag="h2" id="ct-costs-heading" tabindex="-1">@L["CtCosts"]</MudText>
+            <ContractCostsTable Costs="_list.Costs" />
+            <p class="form-hint">@L["CtCostsNote"]</p>
+        </section>
+    }
+}

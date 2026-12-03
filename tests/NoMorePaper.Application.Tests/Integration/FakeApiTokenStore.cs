@@ -42,7 +42,7 @@ internal sealed class FakeApiTokenStore : IApiTokenStore
         var found = _rows.Where(row => row.Hash.AsSpan().SequenceEqual(hash) && !RemovedAccounts.Contains(row.AccountId)).ToList();
         return Task.FromResult(found.Count == 0
             ? null
-            : new ApiTokenMatch(new ApiTokenIdentity(found[0].Token.Id, found[0].AccountId, found[0].Token.IncludePrivate), found[0].Token.LastUsedAt));
+            : new ApiTokenMatch(new ApiTokenIdentity(found[0].Token.Id, found[0].AccountId, found[0].Token.IncludePrivate, found[0].Token.Scope), found[0].Token.LastUsedAt));
     }
 
     public Task<bool> RecordUseAsync(Guid tokenId, DateTimeOffset hour, CancellationToken cancellationToken)

@@ -77,6 +77,7 @@ async def test_no_deadlines(
         json={"toReview": 0, "newDocuments7Days": 0, "openDeadlines": 0, "overdueDeadlines": 0},
     )
     aioclient_mock.get("https://nomorepaper.example.ts.net/api/v1/deadlines", json=[])
+    aioclient_mock.get("https://nomorepaper.example.ts.net/api/v1/contracts", json=[])
 
     await set_up(hass, entry)
 

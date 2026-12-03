@@ -4,6 +4,7 @@ using NoMorePaper.Application.Deadlines;
 using NoMorePaper.Application.Processing;
 using NoMorePaper.Domain.Deadlines;
 using NoMorePaper.Domain.Documents;
+using NoMorePaper.Infrastructure.Contracts;
 using NoMorePaper.Infrastructure.Persistence;
 
 namespace NoMorePaper.Infrastructure.Processing;
@@ -45,7 +46,7 @@ public sealed partial class JobQueue : IDeadlineQueue
             await ReplaceAutomaticDeadlinesAsync(claim.DocumentId, found, now, cancellationToken).ConfigureAwait(false);
             var document = await FindDocumentAsync(claim.DocumentId, cancellationToken).ConfigureAwait(false);
             document.MarkDeadlinesScanned(now);
-            db.ProcessingJobs.Remove(job);
+            await EndOrLookForContractsAsync(job, document, cancellationToken).ConfigureAwait(false);
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             return true;
@@ -94,8 +95,10 @@ public sealed partial class JobQueue : IDeadlineQueue
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         var oldest = DateOnly.FromDateTime(now.UtcDateTime).AddDays(-DeadlineChecks.MaxDaysPast);
         var own = found.Where(deadline => deadline.DocumentId == documentId).ToList();
+        var ofAlerts = await KeepAlertCancellationsAsync(documentId, existing, own, cancellationToken).ConfigureAwait(false);
         var replaced = existing
             .Where(deadline => deadline.IsAutomatic && deadline.State == DeadlineState.Open && deadline.DueDate >= oldest
+                && !ofAlerts.Contains(deadline.Id)
                 && !own.Exists(other => IsSame(other, deadline)))
             .ToList();
         db.Deadlines.RemoveRange(replaced);
@@ -110,6 +113,33 @@ public sealed partial class JobQueue : IDeadlineQueue
         }
     }
 
+    // The special cancellation of a price alert belongs to the contract stage (M6): it keeps or removes it with the
+    // alert, so a given-up contract run never leaves the alert without its deadline. A dismissed alert's deadline is
+    // left alone as well, else every run would replace it and its calendar entry (new UID each time). One this answer found again
+    // (same kind and day) is taken over: unhooked from the alert, it stays a deadline of this stage whatever the
+    // contract stage plans; a contract run that still needs it hooks it on again (KeepCancellationAsync). Returns
+    // the deadlines left to the contract stage.
+    private async Task<List<Guid>> KeepAlertCancellationsAsync(
+        Guid documentId, List<Deadline> existing, List<Deadline> own, CancellationToken cancellationToken)
+    {
+        var ofAlerts = await db.Set<ContractPriceAlertRow>()
+            .Where(alert => alert.DocumentId == documentId && alert.DeadlineId != null)
+            .Select(alert => alert.DeadlineId!.Value).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var takenOver = existing
+            .Where(deadline => ofAlerts.Contains(deadline.Id) && own.Exists(other => deadline.Matches(other.Kind, other.DueDate)))
+            .Select(deadline => deadline.Id)
+            .ToList();
+        if (takenOver.Count > 0)
+        {
+            await db.Set<ContractPriceAlertRow>()
+                .Where(alert => alert.DeadlineId != null && takenOver.Contains(alert.DeadlineId.Value))
+                .ExecuteUpdateAsync(setters => setters.SetProperty(alert => alert.DeadlineId, (Guid?)null), cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return [.. ofAlerts.Except(takenOver)];
+    }
+
     private static bool IsSame(Deadline one, Deadline other) =>
         one.Kind == other.Kind && one.DueDate == other.DueDate && one.DueTime == other.DueTime && one.What == other.What && one.Amount == other.Amount;
 
@@ -118,7 +148,8 @@ public sealed partial class JobQueue : IDeadlineQueue
     // in the caller's transaction: the text is not looked at yet, so a stage given up or dropped with the
     // document's move to the trash leaves the document to the backlog of the next start (ADR-0028). A document
     // without text (e.g. after an edit left only a photo) has nothing to look at: the automatic deadlines of the
-    // text that is gone go at once, as the stage would remove them, without a job waiting for the model.
+    // text that is gone go at once, as the stage would remove them, without a job waiting for the model; so do the
+    // unchecked contract values read from it (M6).
     private async Task MoveOnToDeadlinesAsync(ProcessingJob job, Document document, CancellationToken cancellationToken)
     {
         if (document.IsInTrash)
@@ -135,6 +166,7 @@ public sealed partial class JobQueue : IDeadlineQueue
             {
                 var now = time.GetUtcNow();
                 await ReplaceAutomaticDeadlinesAsync(document.Id, [], now, cancellationToken).ConfigureAwait(false);
+                await Findings.ForgetAsync(document.Id, cancellationToken).ConfigureAwait(false);
                 await db.Database.ExecuteSqlAsync(
                     $"UPDATE documents SET deadline_scan_at = {now} WHERE id = {document.Id}", cancellationToken).ConfigureAwait(false);
             }

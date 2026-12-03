@@ -7,7 +7,7 @@
    shown; it never reaches a log, a URL or an error text. The table roles are written out: the narrow layout
    changes the display of the cells, which drops the native roles. *@
 <section class="account-card account-tokens" aria-labelledby="@ApiTokenFocus.Heading">
-    <MudText Typo="Typo.h3" HtmlTag="h2" id="@ApiTokenFocus.Heading" tabindex="-1">@L["TokHeading"]</MudText>
+    <MudText Typo="Typo.h3" HtmlTag="h2" id="@ApiTokenFocus.Heading" tabindex="-1">@L[HeadingKey]</MudText>
     <p class="tok-intro">@L["TokIntro"]</p>
     <LiveRegion @ref="_status" />
     <LiveRegion @ref="_error" Assertive="true" Class="form-error" />
@@ -38,6 +38,7 @@
                             <th scope="col" role="columnheader">@L["TokColName"]</th>
                             <th scope="col" role="columnheader">@L["TokColCreated"]</th>
                             <th scope="col" role="columnheader">@L["TokColLastUsed"]</th>
+                            <th scope="col" role="columnheader">@L["TokColScope"]</th>
                             <th scope="col" role="columnheader">@L["TokColPrivate"]</th>
                             <th scope="col" role="columnheader">@L["TokColAction"]</th>
                         </tr>
@@ -49,6 +50,7 @@
                                 <th scope="row" role="rowheader">@token.Name</th>
                                 <td role="cell" data-label="@L["TokColCreated"]">@Day(token.CreatedAt)</td>
                                 <td role="cell" data-label="@L["TokColLastUsed"]">@(token.LastUsedAt is { } used ? Day(used) : L["TokNever"].Value)</td>
+                                <td role="cell" data-label="@L["TokColScope"]">@L[ScopeKey(token.Scope)]</td>
                                 <td role="cell" data-label="@L["TokColPrivate"]">
                                     @if (token.IncludePrivate)
                                     {
@@ -67,7 +69,7 @@
                             @if (_revoking?.Id == token.Id)
                             {
                                 <tr @key="@("ask-" + token.Id)" role="row" class="tok-confirm-row">
-                                    <td role="cell" colspan="5">
+                                    <td role="cell" colspan="6">
                                         <ConfirmBox Id="tok-revoke-confirm" HeadingLevel="3" Title="@L["TokRevokeQuestion", token.Name]"
                                                     Text="@L["TokRevokeExplain"]" ConfirmLabel="@L["TokRevoke"]"
                                                     OnConfirm="RevokeAsync" OnCancel="CancelRevoke" />
@@ -83,10 +85,26 @@
         <form class="tok-form" novalidate @onsubmit="CreateAsync">
             <FormField Id="@ApiTokenFocus.NameField" Label="@L["TokNameLabel"]" Hint="@L["TokNameHint"]"
                        Value="@_name" ValueChanged="NameChanged" Invalid="_nameInvalid" />
-            <div class="form-check">
-                <input id="tok-private" type="checkbox" @bind="_includePrivate" />
-                <label for="tok-private">@L["TokIncludePrivate"]</label>
-            </div>
+            <fieldset class="tok-scope">
+                <legend>@L["TokScopeLegend"]</legend>
+                <div class="form-check">
+                    <input id="tok-scope-read" type="radio" name="tok-scope" checked="@(_scope == ApiTokenScopeDto.Read)"
+                           @onchange="() => _scope = ApiTokenScopeDto.Read" />
+                    <label for="tok-scope-read">@L["TokScopeRead"]</label>
+                </div>
+                <div class="form-check">
+                    <input id="tok-scope-write" type="radio" name="tok-scope" checked="@(_scope == ApiTokenScopeDto.WriteReadings)"
+                           @onchange="() => _scope = ApiTokenScopeDto.WriteReadings" />
+                    <label for="tok-scope-write">@L["TokScopeWrite"]</label>
+                </div>
+            </fieldset>
+            @if (_scope == ApiTokenScopeDto.Read)
+            {
+                <div class="form-check">
+                    <input id="tok-private" type="checkbox" @bind="_includePrivate" />
+                    <label for="tok-private">@L["TokIncludePrivate"]</label>
+                </div>
+            }
             <div class="tok-submit">
                 <button type="submit" class="nmp-button nmp-button-primary" aria-disabled="@Disabled">@L["TokCreate"]</button>
             </div>

@@ -4,4 +4,6 @@ namespace NoMorePaper.Contracts.Accounts;
 /// <param name="Name">What it is for, e.g. "Home Assistant".</param>
 /// <param name="IncludePrivate">It also sees the deadlines of the account's private documents.</param>
 /// <param name="LastUsedAt">Last use, to the hour; <c>null</c> when it was never used.</param>
-public sealed record ApiTokenDto(Guid Id, string Name, bool IncludePrivate, DateTimeOffset CreatedAt, DateTimeOffset? LastUsedAt);
+/// <param name="Scope">What it may do.</param>
+public sealed record ApiTokenDto(
+    Guid Id, string Name, bool IncludePrivate, DateTimeOffset CreatedAt, DateTimeOffset? LastUsedAt, ApiTokenScopeDto Scope = ApiTokenScopeDto.Read);

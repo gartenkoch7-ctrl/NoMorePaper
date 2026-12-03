@@ -1,0 +1,62 @@
+@using System.Globalization
+
+@* "Letzte Messungen" (Stitch 22e): the newest values of the meter. Source and status are each a symbol plus a word;
+   a contradiction also says which value it contradicts, in words. *@
+<section class="read-card" aria-labelledby="read-recent-heading">
+    <MudText Typo="Typo.h2" HtmlTag="h2" id="read-recent-heading">@L["ReadRecentHeading"]</MudText>
+    @if (Rows.Length == 0)
+    {
+        <p class="read-empty">@L["ReadRecentEmpty"]</p>
+    }
+    else
+    {
+        <table class="read-table">
+            <caption>@L["ReadRecentCaption"]</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@L["ReadColDay"]</th>
+                    <th scope="col">@L["ReadColValue"]</th>
+                    <th scope="col">@L["ReadColSource"]</th>
+                    <th scope="col">@L["ReadColStatus"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Rows)
+                {
+                    <tr @key="row.Reading.Id">
+                        <th scope="row">@Day(row.Reading.Day)</th>
+                        <td>@ReadingInput.Format(row.Reading.Value, CultureInfo.CurrentCulture) @Unit</td>
+                        <td>
+                            <span class="read-source">
+                                <MudIcon Icon="@ReadingLabels.SourceIcon(row.Reading.Source)" aria-hidden="true" />
+                                <span>@L[ReadingLabels.SourceKey(row.Reading.Source)]</span>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="read-status @ReadingLabels.StatusClass(row.Status)">
+                                <MudIcon Icon="@ReadingLabels.StatusIcon(row.Status)" aria-hidden="true" />
+                                <span>@L[ReadingLabels.StatusKey(row.Status)]</span>
+                            </span>
+                            @if (row.Status == ReadingStatusDto.Contradiction && row.ConflictDay is { } other)
+                            {
+                                <span class="read-conflict-text">@L["ReadConflictWith", Day(other)]</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@code {
+    [Inject] private IStringLocalizer<Strings> L { get; set; } = default!;
+
+    [Parameter, EditorRequired] public ReadingRowDto[] Rows { get; set; } = [];
+
+    [Parameter, EditorRequired] public UnitDto MeterUnit { get; set; }
+
+    private string Unit => ReadingLabels.Unit(MeterUnit);
+
+    private static string Day(DateOnly day) => day.ToString("d", CultureInfo.CurrentCulture);
+}

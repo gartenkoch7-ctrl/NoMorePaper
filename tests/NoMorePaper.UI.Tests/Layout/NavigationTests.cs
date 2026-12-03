@@ -6,7 +6,7 @@ using Xunit;
 
 namespace NoMorePaper.UI.Tests.Layout;
 
-/// <summary>Side navigation with six main items (M4u step 0, "Deadlines" added in M5) and the menu on narrow screens.</summary>
+/// <summary>Side navigation with seven main items (M4u step 0, "Deadlines" added in M5) and the menu on narrow screens.</summary>
 public sealed class NavigationTests(ServerFixture server)
 {
     [Theory]
@@ -16,6 +16,9 @@ public sealed class NavigationTests(ServerFixture server)
     [InlineData("/dokumente", "Dokumente")]
     [InlineData("/suche", "Dokumente")]
     [InlineData("/fristen/einstellungen", "Fristen")]
+    [InlineData("/vertraege", "Verträge")]
+    [InlineData("/vertraege/neu", "Verträge")]
+    [InlineData("/vertraege/3f2b8c1e-0000-4000-8000-000000000000", "Verträge")]
     [InlineData("/konto", "Einstellungen")]
     [InlineData("/listen", "Einstellungen")]
     [InlineData("/papierkorb", "Einstellungen")]
@@ -30,6 +33,28 @@ public sealed class NavigationTests(ServerFixture server)
     }
 
     [Fact]
+    public async Task Contracts_StandsBeforeDeadlines_AsInTheApprovedDesign()
+    {
+        await using var session = await server.OpenAsync("/", SupportedCultures.German);
+        var nav = session.Page.GetByRole(AriaRole.Navigation, new() { Name = "Hauptnavigation" });
+
+        await Assertions.Expect(nav.Locator("li > a")).ToHaveTextAsync(
+            ["Startseite", "Hinzufügen", "Dokumente", "Zu prüfen", "Verträge", "Fristen", "Einstellungen"]);
+    }
+
+    [Fact]
+    public async Task SettingsPage_GroupsTheContractSectionsUnderOneH2()
+    {
+        var fake = new FakeAccounts { IsAdmin = false };
+        await using var session = await server.OpenAsync("/einstellungen", SupportedCultures.German, signedIn: true,
+            page => fake.InstallAsync(page, signedIn: true));
+        var main = session.Page.Locator("main");
+
+        await Assertions.Expect(main.GetByRole(AriaRole.Heading, new() { Name = "Verträge und Verbrauch", Level = 2 })).ToHaveCountAsync(1);
+        await Assertions.Expect(main.GetByRole(AriaRole.Heading, new() { Level = 3 })).ToHaveCountAsync(2);
+    }
+
+    [Fact]
     public async Task AddPage_LinksToUploadAndCamera()
     {
         await using var session = await server.OpenAsync("/hinzufuegen", SupportedCultures.German);
@@ -40,8 +65,8 @@ public sealed class NavigationTests(ServerFixture server)
     }
 
     [Theory]
-    [InlineData(true, 5)]
-    [InlineData(false, 4)]
+    [InlineData(true, 6)]
+    [InlineData(false, 5)]
     public async Task SettingsPage_ShowsMembersOnlyToTheAdministrator(bool admin, int links)
     {
         var fake = new FakeAccounts { IsAdmin = admin };

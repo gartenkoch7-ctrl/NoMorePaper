@@ -1,0 +1,245 @@
+@page "/vertraege/{Id:guid}"
+@using System.Globalization
+@using NoMorePaper.Contracts.Contracts
+
+@* One contract (Stitch 22b): facts, current price, consumption and cost, documents and actions. Sections are headings,
+   the facts a description list. Actions of other tracks (reading, cancellation, history) are links to their fixed
+   routes. Every action is said in the live region; focus lands at a named place afterwards (ContractFocus). *@
+<PageTitle>@(Contract is null ? L["CtTitle"] : $"{Contract.Provider} – {L[ContractLabels.CommodityKey(Contract.Commodity)]}")</PageTitle>
+
+<nav aria-label="@L["CtBreadcrumb"]" class="ct-breadcrumb">
+    <a href="@ContractLinks.List">@L["CtTitle"]</a>
+</nav>
+
+<LiveRegion @ref="_status" />
+<LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+
+@if (_loading)
+{
+    <MudText Typo="Typo.h2" HtmlTag="h1" id="@ContractFocus.Heading" tabindex="-1">@L["CtTitle"]</MudText>
+    <p role="status">@L["CtLoading"]</p>
+}
+else if (_loadError is not null || Contract is null)
+{
+    <MudText Typo="Typo.h2" HtmlTag="h1" id="@ContractFocus.Heading" tabindex="-1">@L["CtTitle"]</MudText>
+    <div data-ready><NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["CtLoadError", _loadError ?? string.Empty]" /></div>
+    <button type="button" id="@ContractFocus.Retry" class="nmp-button" @onclick="ReloadAsync">@L["Retry"]</button>
+}
+else
+{
+    var contract = Contract;
+    <div class="ct-title" data-ready>
+        <MudText Typo="Typo.h2" HtmlTag="h1" id="@ContractFocus.Heading" tabindex="-1">@contract.Provider – @L[ContractLabels.CommodityKey(contract.Commodity)]</MudText>
+        <Badge Icon="@ContractLabels.StateSymbol(contract.State)" Text="@L[ContractLabels.StateKey(contract.State)]" />
+        @if (contract is { State: ContractStateDto.Ended, EndedOn: { } ended })
+        {
+            <span class="ct-state-date">@Date(ended)</span>
+        }
+    </div>
+
+    @if (contract.State == ContractStateDto.Suggested)
+    {
+        <NoticeBox Kind="NoticeKind.Success" Icon="@Icons.Material.Outlined.HelpOutline" Message="@L["CtSuggestedBanner"]">
+            @if (contract.CanEdit)
+            {
+                <div class="ct-actions">
+                    <button type="button" class="nmp-button nmp-button-primary" aria-disabled="@BusyAttribute" @onclick="ConfirmAsync">@L["CtConfirm"]</button>
+                    <button type="button" class="nmp-button" aria-disabled="@BusyAttribute" @onclick="AskDiscard">@L["CtDiscard"]</button>
+                </div>
+            }
+        </NoticeBox>
+        @if (_asking)
+        {
+            <ConfirmBox Id="ct-discard-box" HeadingLevel="2" Title="@L["CtDiscardQuestion"]" Text="@L["CtDiscardExplain"]" ConfirmLabel="@L["CtDiscard"]"
+                        Busy="_busy" BusyText="@L["CtBusy"]" OnConfirm="DiscardAsync" OnCancel="CancelDiscard" />
+        }
+    }
+
+    <section class="ct-section" aria-labelledby="@ContractFocus.Facts">
+        <MudText Typo="Typo.h3" HtmlTag="h2" id="@ContractFocus.Facts" tabindex="-1">@L["CtFacts"]</MudText>
+        @if (_editing)
+        {
+            <ContractForm Prefix="ct-edit-form" Label="@L["CtEditLabel"]" SaveLabel="@L["CtSave"]" Contract="contract" AutoFocus="true"
+                          Busy="_busy" OnSave="SaveAsync" OnCancel="StopEdit" />
+        }
+        else
+        {
+            <dl class="ct-facts">
+                <div><dt>@L["CtFieldProvider"]</dt><dd>@contract.Provider</dd></div>
+                <div><dt>@L["CtFieldCommodity"]</dt><dd>@L[ContractLabels.CommodityKey(contract.Commodity)]</dd></div>
+                <div><dt>@L["CtFieldNumber"]</dt><dd class="ct-mono">@(contract.ContractNumber ?? L["CtUnknown"])</dd></div>
+                <div><dt>@L["CtTerm"]</dt><dd>@TermText(contract)</dd></div>
+                <div><dt>@L["CtFieldNotice"]</dt><dd>@NoticeText(contract)</dd></div>
+                <div><dt>@L["CtFieldPrepayment"]</dt><dd>@PrepaymentText(contract)</dd></div>
+                <div><dt>@L["CtFieldTarget"]</dt><dd>@TargetText(contract)</dd></div>
+                <div><dt>@L["CtVisibility"]</dt><dd>@L[contract.IsPrivate ? "CtPrivateOnly" : "CtShared"]</dd></div>
+                <div><dt>@L["CtNextCancellation"]</dt><dd>@CancellationText(contract)</dd></div>
+            </dl>
+            @if (contract is { State: ContractStateDto.Active, NextCancellation: not null, CanEdit: true })
+            {
+                @if (_detail!.CancellationDeadlineId is not null)
+                {
+                    <p id="ct-deadline-note" tabindex="-1" class="ct-note"><MudIcon Icon="@Icons.Material.Outlined.EventAvailable" aria-hidden="true" /><span>@L["CtDeadlineExists"]</span></p>
+                }
+                else
+                {
+                    <button type="button" id="@ContractFocus.DeadlineAction" class="nmp-button" aria-disabled="@BusyAttribute" @onclick="SetDeadlineAsync">@L["CtDeadlineAdd"]</button>
+                }
+            }
+        }
+    </section>
+
+    <section class="ct-section" aria-labelledby="ct-price-heading">
+        <MudText Typo="Typo.h3" HtmlTag="h2" id="ct-price-heading" tabindex="-1">@L["CtPriceNow"]</MudText>
+        @if (_detail!.CurrentTariff is { } tariff)
+        {
+            <p>@L["CtWorkingPrice"]: <strong>@ContractLabels.WorkingPrice(tariff, CultureInfo.CurrentCulture)</strong></p>
+            <p>@L["CtBasePrice"]: <strong>@ContractLabels.BasePrice(tariff, L[ContractLabels.BasisKey(tariff.BasePrice.Basis)], CultureInfo.CurrentCulture)</strong></p>
+            <p class="form-hint">@L["CtValidFrom", Date(tariff.ValidFrom)]@(tariff.NeedsReview ? $" – {L["CtToReview"]}" : string.Empty)</p>
+        }
+        else
+        {
+            <p>@L["CtPriceNone"]</p>
+        }
+        @if (_detail.PriceAlert is { } alert)
+        {
+            @* Said here (Stitch 22b) and not again in the notes below; the comparison is offered right where the rise is said. *@
+            <NoticeBox Kind="NoticeKind.Success" Icon="@Icons.Material.Outlined.TrendingUp" Message="@L["CtPriceAlert", Date(alert.EffectiveFrom)]">
+                @if (contract.State != ContractStateDto.Suggested)
+                {
+                    <div class="ct-actions">
+                        <button type="button" class="nmp-button" aria-disabled="@BusyAttribute" @onclick="CompareAsync">@L["CtCompare"]</button>
+                    </div>
+                }
+            </NoticeBox>
+        }
+    </section>
+
+    @* Notes of track G (price increase, high usage, prepayment, reading due) in a component of their own. *@
+    <NoMorePaper.Web.Client.Supply.Alerts.ContractAlertsSection ContractId="@contract.Id" SkipPriceIncrease="@(_detail.PriceAlert is not null)" />
+
+    <section class="ct-section" aria-labelledby="ct-years-heading">
+        <MudText Typo="Typo.h3" HtmlTag="h2" id="ct-years-heading" tabindex="-1">@L["CtYears"]</MudText>
+        @if (_detail.Years.Count == 0)
+        {
+            <p>@L["CtYearsNone"]</p>
+        }
+        else
+        {
+            <div class="ct-table-scroll" role="region" aria-labelledby="ct-years-caption" tabindex="0">
+                <table class="ct-table">
+                    <caption id="ct-years-caption" class="nmp-visually-hidden">@L["CtYearsCaption"]</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["CtColYear"]</th>
+                            <th scope="col" class="ct-num">@L["CtColConsumption"]</th>
+                            <th scope="col" class="ct-num">@L["CtColCost"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var year in _detail.Years)
+                        {
+                            <tr @key="year.Year">
+                                <th scope="row">@year.Year.ToString(CultureInfo.InvariantCulture)</th>
+                                <td class="ct-num">@(year.Consumption is { } use && contract.Meter is { } meter ? ContractLabels.Consumption(use, meter.Unit, CultureInfo.CurrentCulture) : "–")</td>
+                                <td class="ct-num">
+                                    @ContractLabels.Amount(year.Cost.Value, year.Cost.Currency, CultureInfo.CurrentCulture)
+                                    @if (year.Estimated)
+                                    {
+                                        <span class="ct-estimated"> (@L["CtEstimated"])</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <p><a href="@ContractLinks.History(Id)">@L["CtHistory"]</a></p>
+    </section>
+
+    <section class="ct-section" aria-labelledby="@ContractFocus.Documents">
+        <MudText Typo="Typo.h3" HtmlTag="h2" id="@ContractFocus.Documents" tabindex="-1">@L["CtDocuments"]</MudText>
+        @if (_detail.Documents.Count == 0)
+        {
+            <p>@L["CtDocumentsNone"]</p>
+        }
+        else
+        {
+            <ul class="ct-documents">
+                @foreach (var document in _detail.Documents)
+                {
+                    <li @key="document.DocumentId">
+                        <a href="@($"dokumente/{document.DocumentId}")">@document.Title</a>
+                        <span class="ct-state-date">@document.ReceivedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)</span>
+                        @if (document.Suggested)
+                        {
+                            <Badge Icon="@Icons.Material.Outlined.HelpOutline" Text="@L["CtStateSuggested"]" />
+                        }
+                        @if (contract.CanEdit)
+                        {
+                            <button type="button" id="@ContractFocus.Document(document.DocumentId)" class="nmp-button" aria-disabled="@BusyAttribute"
+                                    aria-label="@L["CtUnlinkFor", document.Title]" @onclick="() => UnlinkAsync(document.DocumentId)">@L["CtUnlink"]</button>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+        @if (contract.CanEdit)
+        {
+            @if (_linking)
+            {
+                <form class="ct-link-form" aria-label="@L["CtLinkLabel"]" @onsubmit="LinkAsync">
+                    <label for="@ContractFocus.LinkPicker">@L["CtLinkPick"]</label>
+                    <select id="@ContractFocus.LinkPicker" class="form-input" @bind="_picked">
+                        <option value="">@L["CtLinkNone"]</option>
+                        @foreach (var candidate in _candidates)
+                        {
+                            <option value="@candidate.Id">@candidate.Title</option>
+                        }
+                    </select>
+                    <div class="ct-actions">
+                        <button type="button" class="nmp-button" aria-disabled="@BusyAttribute" @onclick="StopLink">@L["Cancel"]</button>
+                        <button type="submit" class="nmp-button nmp-button-primary" aria-disabled="@BusyAttribute">@L["CtLinkSubmit"]</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <button type="button" id="@ContractFocus.LinkAction" class="nmp-button" aria-disabled="@BusyAttribute" @onclick="StartLinkAsync">@L["CtLink"]</button>
+            }
+        }
+    </section>
+
+    <section class="ct-section" aria-labelledby="ct-actions-heading">
+        <MudText Typo="Typo.h3" HtmlTag="h2" id="ct-actions-heading" tabindex="-1">@L["CtActions"]</MudText>
+        <div class="ct-actions">
+            @if (contract.State != ContractStateDto.Suggested)
+            {
+                <a class="nmp-button" href="@ContractLinks.Reading(Id)">@L["CtReading"]</a>
+                <a class="nmp-button" href="@ContractLinks.Cancellation(Id)">@L["CtCancellation"]</a>
+                <button type="button" class="nmp-button" aria-disabled="@BusyAttribute" @onclick="CompareAsync">@L["CtCompare"]</button>
+            }
+            @if (contract.CanEdit && !_editing)
+            {
+                <button type="button" id="@ContractFocus.EditAction" class="nmp-button" aria-disabled="@BusyAttribute" @onclick="StartEdit">@L["CtEdit"]</button>
+            }
+            @if (contract is { CanEdit: true, State: ContractStateDto.Active } && !_ending)
+            {
+                <button type="button" id="@ContractFocus.EndAction" class="nmp-button" aria-disabled="@BusyAttribute" @onclick="StartEnd">@L["CtEnd"]</button>
+            }
+        </div>
+        <Check24Dialog @ref="_check24" Id="contract-check24" Commodity="@contract.Commodity" YearlyConsumption="@YearlyConsumption"
+                       ConsumptionUnit="@(contract.Meter?.Unit ?? UnitDto.KilowattHour)" KilowattHoursPerCubicMetre="@contract.Meter?.KilowattHoursPerCubicMetre" />
+        @if (_ending && contract is { State: ContractStateDto.Active, CanEdit: true })
+        {
+            <ConfirmBox Id="ct-end-box" HeadingLevel="3" Title="@L["CtEndQuestion"]" Text="@L["CtEndExplain"]" ConfirmLabel="@L["CtEnd"]"
+                        InitialFocusId="ct-end-day" Busy="_busy" BusyText="@L["CtBusy"]" OnConfirm="EndAsync" OnCancel="StopEnd">
+                <div class="form-field">
+                    <label for="ct-end-day">@L["CtEndDay"]</label>
+                    <input id="ct-end-day" class="form-input" type="date" @bind="_lastDay" />
+                </div>
+            </ConfirmBox>
+        }
+    </section>
+}

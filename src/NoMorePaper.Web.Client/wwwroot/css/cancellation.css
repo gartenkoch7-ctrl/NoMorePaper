@@ -1,0 +1,159 @@
+/*
+ * Cancellation letter (Stitch 22f) and sender settings (22h), M6 track E. Two columns on a wide screen: kind and sender
+ * on the left, the letter on the right; one column when narrow. Native radios in a fieldset. A missing mandatory value is
+ * symbol and words (never colour alone). No own focus rule (ADR-0026).
+ */
+
+.kd-subtitle {
+    margin: 0 0 var(--nmp-space-lg);
+    color: var(--nmp-text-variant);
+}
+
+.kd-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+    gap: var(--nmp-space-lg);
+    max-width: 72rem;
+    align-items: start;
+}
+
+.kd-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-lg);
+}
+
+.kd-card {
+    padding: var(--nmp-space-lg);
+    background: var(--nmp-surface-container);
+    border-radius: var(--nmp-radius-lg);
+}
+
+.kd-card > h2,
+.kd-card > h3,
+.kd-preview-head h3 {
+    margin: 0 0 var(--nmp-space-md);
+}
+
+.kd-kinds {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.kd-kinds legend {
+    padding: 0;
+    margin-bottom: var(--nmp-space-md);
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.kd-kind {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--nmp-space-sm);
+    margin-bottom: var(--nmp-space-sm);
+    padding: var(--nmp-space-md);
+    background: var(--nmp-paper-low);
+    border-radius: var(--nmp-radius);
+}
+
+.kd-kind input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0.125rem 0 0;
+    accent-color: var(--nmp-primary);
+}
+
+.kd-kind .form-hint {
+    grid-column: 2;
+    margin: var(--nmp-space-xs) 0 0;
+}
+
+.kd-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-md);
+}
+
+.kd-row {
+    display: grid;
+    grid-template-columns: minmax(6rem, 1fr) minmax(10rem, 2fr);
+    gap: var(--nmp-space-md);
+}
+
+.kd-label-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--nmp-space-xs) var(--nmp-space-sm);
+}
+
+.kd-missing {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nmp-space-xs);
+    font-weight: 600;
+}
+
+.kd-preview-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nmp-space-sm);
+}
+
+/* The letter as it is: line breaks kept, long words wrapped; sans-serif like the rest, not the mono of <pre>. */
+.kd-preview {
+    margin: 0 0 var(--nmp-space-md);
+    padding: var(--nmp-space-lg);
+    background: var(--nmp-paper-low);
+    border-radius: var(--nmp-radius);
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.kd-done {
+    max-width: 72rem;
+    margin-top: var(--nmp-space-lg);
+    padding: var(--nmp-space-lg);
+    background: var(--nmp-surface-container);
+    border-radius: var(--nmp-radius-lg);
+}
+
+.kd-done-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--nmp-space-sm) var(--nmp-space-md);
+}
+
+.kd-done-line h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 400;
+}
+
+.kd-encrypted {
+    display: flex;
+    align-items: center;
+    gap: var(--nmp-space-sm);
+    margin: var(--nmp-space-md) 0;
+    padding: var(--nmp-space-sm) var(--nmp-space-md);
+    background: var(--nmp-paper-low);
+    border-radius: var(--nmp-radius);
+    color: var(--nmp-text-variant);
+}
+
+.settings-contracts > h2 {
+    margin: var(--nmp-space-xl) 0 var(--nmp-space-md);
+}
+
+.kd-settings {
+    max-width: 36rem;
+}

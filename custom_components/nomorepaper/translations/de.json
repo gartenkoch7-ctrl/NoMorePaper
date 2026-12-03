@@ -39,7 +39,22 @@
       "open_deadlines": { "name": "Offene Fristen" },
       "overdue_deadlines": { "name": "Überfällige Fristen" },
       "next_deadline": { "name": "Nächste Frist" },
-      "reminders_today": { "name": "Erinnerungen heute" }
+      "reminders_today": { "name": "Erinnerungen heute" },
+      "contract_price_electricity": { "name": "Strompreis {provider}" },
+      "contract_price_gas": { "name": "Gaspreis {provider}" },
+      "contract_price_water": { "name": "Wasserpreis {provider}" },
+      "contract_price_districtheating": { "name": "Fernwärmepreis {provider}" },
+      "contract_price_other": { "name": "Vertragspreis {provider}" },
+      "contract_year_cost_electricity": { "name": "Stromkosten dieses Jahr {provider}" },
+      "contract_year_cost_gas": { "name": "Gaskosten dieses Jahr {provider}" },
+      "contract_year_cost_water": { "name": "Wasserkosten dieses Jahr {provider}" },
+      "contract_year_cost_districtheating": { "name": "Fernwärmekosten dieses Jahr {provider}" },
+      "contract_year_cost_other": { "name": "Vertragskosten dieses Jahr {provider}" },
+      "contract_cancellation_days_electricity": { "name": "Strom Tage bis Kündigungsfrist {provider}" },
+      "contract_cancellation_days_gas": { "name": "Gas Tage bis Kündigungsfrist {provider}" },
+      "contract_cancellation_days_water": { "name": "Wasser Tage bis Kündigungsfrist {provider}" },
+      "contract_cancellation_days_districtheating": { "name": "Fernwärme Tage bis Kündigungsfrist {provider}" },
+      "contract_cancellation_days_other": { "name": "Vertrag Tage bis Kündigungsfrist {provider}" }
     },
     "calendar": {
       "deadlines": { "name": "NoMorePaper Fristen" }

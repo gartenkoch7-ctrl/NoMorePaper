@@ -1,0 +1,83 @@
+@* The history table (Stitch 22d), the main information: a real table with caption, column heads with units and the
+   period as row head. It has every figure of every point, also those the chart does not show. A missing value says
+   "keine Angabe" to screen readers; the change is symbol and word. The cells come from HistoryModel, like the chart. *@
+<div class="hist-table-scroll" role="region" aria-labelledby="hist-table-caption" tabindex="0">
+    <table class="hist-table">
+        <caption id="hist-table-caption">@Caption</caption>
+        <thead>
+            <tr>
+                <th scope="col">@L[Step == HistoryStepDto.Year ? "HistAxisYear" : "HistAxisMonth"]</th>
+                <th scope="col" class="hist-num">@L["HistColWorking", Format.PriceUnit]</th>
+                <th scope="col" class="hist-num">@L["HistColBase", L["HistPerMonthUnit", Format.CurrencySymbol]]</th>
+                <th scope="col" class="hist-num">@L["HistColEffective", Format.PriceUnit]</th>
+                <th scope="col" class="hist-num">@L["HistColConsumption", Format.ConsumptionUnit]</th>
+                <th scope="col" class="hist-num">@L["HistColCost", Format.CurrencySymbol]</th>
+                <th scope="col">@L["HistColChange", ViewName]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr @key="row.From">
+                    <th scope="row">
+                        <span>@row.Period</span>
+                        @if (row.NeedsReview)
+                        {
+                            <span class="hist-review">
+                                <MudIcon Icon="@Icons.Material.Outlined.HelpOutline" aria-hidden="true" />
+                                <span>@L["HistToReview"]</span>
+                            </span>
+                        }
+                    </th>
+                    <td class="hist-num">@Cell(row.WorkingPrice)</td>
+                    <td class="hist-num">@Cell(row.BasePrice)</td>
+                    <td class="hist-num">@Cell(row.EffectivePrice)</td>
+                    <td class="hist-num">@Cell(row.Consumption)</td>
+                    <td class="hist-num">@Cell(row.Cost)</td>
+                    <td>
+                        <span class="hist-change">
+                            @if (row.Direction is { } direction)
+                            {
+                                <MudIcon Icon="@HistoryTexts.ChangeIcon(direction)" aria-hidden="true" />
+                            }
+                            <span>@Cell(row.Change)</span>
+                        </span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Strings> L { get; set; } = default!;
+
+    [Parameter, EditorRequired] public HistoryModel Model { get; set; } = default!;
+
+    [Parameter, EditorRequired] public HistoryFormat Format { get; set; } = default!;
+
+    [Parameter, EditorRequired] public HistoryStepDto Step { get; set; }
+
+    /// <summary>The name of the figure the column "change" is about.</summary>
+    [Parameter, EditorRequired] public string ViewName { get; set; } = string.Empty;
+
+    private string Caption => L[Step == HistoryStepDto.Year ? "HistCaptionYear" : "HistCaptionMonth", ViewName];
+
+    private RenderFragment Cell(string? value) => builder =>
+    {
+        if (value is not null)
+        {
+            builder.AddContent(0, value);
+            return;
+        }
+
+        builder.OpenElement(1, "span");
+        builder.AddAttribute(2, "aria-hidden", "true");
+        builder.AddContent(3, "–");
+        builder.CloseElement();
+        builder.OpenElement(4, "span");
+        builder.AddAttribute(5, "class", "nmp-visually-hidden");
+        builder.AddContent(6, L["HistNone"].Value);
+        builder.CloseElement();
+    };
+}

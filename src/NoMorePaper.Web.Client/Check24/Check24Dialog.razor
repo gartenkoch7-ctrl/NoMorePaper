@@ -1,0 +1,129 @@
+@using NoMorePaper.Contracts.Check24
+@using NoMorePaper.Contracts.Supply
+@inject IStringLocalizer<Strings> L
+
+@* "Tarife bei CHECK24 vergleichen" (Stitch 22g, ADR-0029): a native modal dialog. It shows word for word the address
+   that opens, built by the server from commodity, yearly consumption and postcode only; the user opens it with the
+   link (new tab), NoMorePaper never calls CHECK24. Only the hint that fits the commodity is shown. Focus: heading on
+   opening, back to the opener on closing (check24-dialog.js); Escape closes (native). *@
+<dialog @ref="_dialog" class="check24-dialog" aria-modal="true" aria-labelledby="@TitleId" aria-describedby="@(Id)-intro">
+    <h2 id="@TitleId" class="check24-title" tabindex="-1">@L["C24Title"]</h2>
+    <p id="@(Id)-intro" class="check24-intro">@L["C24Intro"]</p>
+    @if (_form is { } form)
+    {
+        <div class="check24-fields">
+            <div class="form-field">
+                <label for="@(Id)-commodity">@L["C24Commodity"]</label>
+                <select id="@(Id)-commodity" class="form-input" value="@form.Commodity" @onchange="OnCommodityChangedAsync">
+                    @foreach (var commodity in Enum.GetValues<CommodityDto>())
+                    {
+                        <option value="@commodity">@CommodityName(commodity)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="@(Id)-consumption">@L["C24Consumption"]</label>
+                <div class="form-input-wrap">
+                    <input id="@(Id)-consumption" class="form-input check24-unit-input" type="text" inputmode="decimal"
+                           autocomplete="off" spellcheck="false" value="@form.Consumption" @oninput="OnConsumptionInputAsync"
+                           aria-invalid="@(ConsumptionInvalid ? "true" : null)"
+                           aria-describedby="@((Id + "-unit " + (ConsumptionInvalid ? Id + "-consumption-error" : string.Empty)).Trim())" />
+                    <span id="@(Id)-unit" class="check24-unit">@L["C24Kwh"]</span>
+                </div>
+                @if (ConsumptionInvalid)
+                {
+                    <p id="@(Id)-consumption-error" class="check24-field-error">@L["C24ConsumptionInvalid"]</p>
+                }
+            </div>
+            <div class="form-field">
+                <label for="@(Id)-postal-code">@L["C24PostalCode"]</label>
+                <input id="@(Id)-postal-code" class="form-input" type="text" inputmode="numeric" autocomplete="postal-code"
+                       maxlength="5" spellcheck="false" value="@form.PostalCode" @oninput="OnPostalCodeInputAsync" @onchange="OnPostalCodeChanged"
+                       aria-invalid="@(PostalCodeInvalid ? "true" : null)"
+                       aria-describedby="@(PostalCodeInvalid ? Id + "-postal-code-error" : null)" />
+                @if (PostalCodeInvalid)
+                {
+                    <p id="@(Id)-postal-code-error" class="check24-field-error">@L["C24PostalCodeInvalid"]</p>
+                }
+            </div>
+        </div>
+
+        @if (HasComparison(form.Commodity))
+        {
+            @if (ShownAddress is { } address)
+            {
+                <div class="form-field check24-address">
+                    <label for="@(Id)-address">@L["C24AddressLabel"]</label>
+                    <textarea id="@(Id)-address" class="form-input check24-address-text" readonly rows="2" spellcheck="false"
+                              aria-busy="@(_stale ? "true" : null)" value="@address"></textarea>
+                </div>
+            }
+
+            @if (form.Commodity == CommodityDto.Gas && form.ConvertedWith is { } factor)
+            {
+                @* The approximation asks to check (Stitch 22g); the bill's own factor only says how it was converted. *@
+                <div class="check24-hint">
+                    @if (form.IsApproximation)
+                    {
+                        <Badge Text="@L["C24Check"]" Icon="@Icons.Material.Outlined.Info" />
+                        <p>@L["C24Converted", factor.ToString("0.###", System.Globalization.CultureInfo.CurrentCulture)]</p>
+                    }
+                    else
+                    {
+                        <p>@L["C24ConvertedFromBill", factor.ToString("0.###", System.Globalization.CultureInfo.CurrentCulture)]</p>
+                    }
+                </div>
+            }
+
+            @if (!_stale && _link is { Outcome: PriceComparisonOutcomeDto.Fallback })
+            {
+                <div class="check24-hint">
+                    <h3>@L["C24FallbackTitle"]</h3>
+                    <p>@L["C24Fallback"]</p>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="check24-hint">
+                <h3>@L["C24NoComparisonTitle"]</h3>
+                <p>@L["C24NoComparison"]</p>
+            </div>
+        }
+
+        @if (_error is not null)
+        {
+            <NoticeBox Message="@_error" />
+        }
+        else if (!_stale && _link is { Problem: PriceComparisonProblemDto.Commodity or PriceComparisonProblemDto.Unit or PriceComparisonProblemDto.ConversionFactor })
+        {
+            <NoticeBox Message="@L["C24ValuesInvalid"]" />
+        }
+
+        <div class="check24-actions">
+            <button type="button" class="nmp-button nmp-button-outlined" @onclick="CloseAsync">@L["Cancel"]</button>
+            @if (HasComparison(form.Commodity))
+            {
+                @if (CanOpen)
+                {
+                    <a class="nmp-button nmp-button-primary check24-open" href="@_link!.Address!.OriginalString" target="_blank"
+                       rel="noopener noreferrer" @onclick="OnOpenedAsync">
+                        <span>@L["C24Open"]</span>
+                        <span class="check24-new-tab">@L["C24NewTab"]</span>
+                        <MudIcon Icon="@Icons.Material.Outlined.OpenInNew" aria-hidden="true" />
+                    </a>
+                }
+                else
+                {
+                    @* Stays in the tab order so it can be found; it says it is not available until the values are valid. *@
+                    <a class="nmp-button nmp-button-primary check24-open" role="link" aria-disabled="true" tabindex="0">
+                        <span>@L["C24Open"]</span>
+                        <span class="check24-new-tab">@L["C24NewTab"]</span>
+                        <MudIcon Icon="@Icons.Material.Outlined.OpenInNew" aria-hidden="true" />
+                    </a>
+                }
+            }
+        </div>
+    }
+    <LiveRegion @ref="_status" Class="nmp-visually-hidden" />
+</dialog>

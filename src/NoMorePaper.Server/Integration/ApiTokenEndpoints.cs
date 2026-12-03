@@ -31,7 +31,7 @@ internal static class ApiTokenEndpoints
     private static async Task<IResult> CreateAsync(
         ApiTokenCreateDto? body, CreateApiToken create, AccountSessions sessions, HttpContext context, CancellationToken cancellationToken)
     {
-        var created = await create.CreateAsync(body?.Name, body?.IncludePrivate ?? false, cancellationToken).ConfigureAwait(false);
+        var created = await create.CreateAsync(body?.Name, body?.IncludePrivate ?? false, cancellationToken, (ApiTokenScope)(body?.Scope ?? ApiTokenScopeDto.Read)).ConfigureAwait(false);
         switch (created.Outcome)
         {
             case ApiTokenOutcome.Done when created.Token is { } token && created.Secret is { } secret:

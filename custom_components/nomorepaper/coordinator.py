@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -11,6 +11,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import (
+    Contract,
     Deadline,
     NoMorePaperAuthError,
     NoMorePaperClient,
@@ -30,6 +31,8 @@ class NoMorePaperData:
 
     summary: Summary
     deadlines: list[Deadline]
+    # Empty on a server without the contracts endpoint (before M6).
+    contracts: list[Contract] = field(default_factory=list)
 
 
 class NoMorePaperCoordinator(DataUpdateCoordinator[NoMorePaperData]):
@@ -56,9 +59,10 @@ class NoMorePaperCoordinator(DataUpdateCoordinator[NoMorePaperData]):
         try:
             summary = await self.client.async_get_summary()
             deadlines = await self.client.async_get_deadlines()
+            contracts = await self.client.async_get_contracts()
         except NoMorePaperAuthError as err:
             # Starts the reauth flow: the user pastes a new token.
             raise ConfigEntryAuthFailed("The API token was rejected") from err
         except NoMorePaperError as err:
             raise UpdateFailed(f"NoMorePaper is not reachable: {type(err).__name__}") from err
-        return NoMorePaperData(summary=summary, deadlines=deadlines)
+        return NoMorePaperData(summary=summary, deadlines=deadlines, contracts=contracts)

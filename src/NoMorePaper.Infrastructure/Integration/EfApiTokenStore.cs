@@ -18,7 +18,7 @@ public sealed class EfApiTokenStore(AppDbContext db) : IApiTokenStore
             .ThenBy(row => row.Id)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
-        return [.. rows.Select(row => new ApiToken(row.Id, row.Name, row.IncludePrivate, row.CreatedAt, row.LastUsedAt))];
+        return [.. rows.Select(row => new ApiToken(row.Id, row.Name, row.IncludePrivate, row.CreatedAt, row.LastUsedAt, ScopeOf(row.Scope)))];
     }
 
     public async Task<ApiTokenOutcome> AddAsync(Guid accountId, ApiToken token, byte[] hash, CancellationToken cancellationToken)
@@ -56,6 +56,7 @@ public sealed class EfApiTokenStore(AppDbContext db) : IApiTokenStore
                 Name = token.Name,
                 Hash = hash,
                 IncludePrivate = token.IncludePrivate,
+                Scope = token.Scope.ToString(),
                 CreatedAt = token.CreatedAt.ToUniversalTime(),
                 LastUsedAt = token.LastUsedAt?.ToUniversalTime(),
             });
@@ -79,7 +80,7 @@ public sealed class EfApiTokenStore(AppDbContext db) : IApiTokenStore
             .Where(row => row.Hash == hash && db.Users.Any(user => user.Id == row.AccountId))
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
-        return row is null ? null : new ApiTokenMatch(new ApiTokenIdentity(row.Id, row.AccountId, row.IncludePrivate), row.LastUsedAt);
+        return row is null ? null : new ApiTokenMatch(new ApiTokenIdentity(row.Id, row.AccountId, row.IncludePrivate, ScopeOf(row.Scope)), row.LastUsedAt);
     }
 
     public async Task<bool> RecordUseAsync(Guid tokenId, DateTimeOffset hour, CancellationToken cancellationToken)
@@ -91,6 +92,10 @@ public sealed class EfApiTokenStore(AppDbContext db) : IApiTokenStore
             .ExecuteUpdateAsync(setters => setters.SetProperty(row => row.LastUsedAt, utc), cancellationToken)
             .ConfigureAwait(false) > 0;
     }
+
+    // An unknown name (a newer version wrote it) gets the narrowest right, never a wider one.
+    private static ApiTokenScope ScopeOf(string name) =>
+        Enum.TryParse<ApiTokenScope>(name, ignoreCase: false, out var scope) && Enum.IsDefined(scope) ? scope : ApiTokenScope.Read;
 
     private IQueryable<ApiTokenRow> Tokens() => db.Set<ApiTokenRow>().AsNoTracking();
 }

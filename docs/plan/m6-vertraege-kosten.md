@@ -52,54 +52,61 @@ Daraus abgeleitet (Planer, vor der Umsetzung gegen den M5-Stand prüfen):
 
 ### 0. Gemeinsame Bausteine (Schritt 0, nacheinander)
 - [ ] ADR-0029 anwenden/ergänzen; ADR-0002 um Verweis auf die Ausnahme ergänzen
-- [ ] Domain `Contracts/` und `Utilities/`: `UtilityContract`, `Meter`, `Reading` (+ `ReadingSource`), `Tariff`,
+- [x] Domain `Contracts/` und `Supply/`: `UtilityContract`, `Meter`, `Reading` (+ `ReadingSource`), `Tariff`,
       `PriceComponent`, Einheiten (kWh, m³, MWh), Berechnungen (effektiver Preis, Abweichung, Anstieg, Abschlag-Prüfung,
-      Hoch-Verbrauch) – rein, mit Unit-Tests
-- [ ] Schema + **eine** Migration `Contracts`: `contracts`, `contract_documents`, `meters`, `readings`, `tariffs`,
-      `contract_price_alerts`, `api_tokens.scope`, `accounts_postal_address` (verschlüsselt, ADR-0015)
-- [ ] Contracts (DTOs) aller Spuren; `JobStage.Contracts`; `SecretPurposes.HaToken`
-- [ ] Spike **F0**: aktuelle CHECK24-Adressform für Strom und Gas prüfen (Parameter, Vorbelegung); Ergebnis in die KB.
+      Hoch-Verbrauch) – rein, mit Unit-Tests. Ordner heißt `Supply/` statt `Utilities/`: `Utilities` ist als
+      Ordner- und Namespace-Teil verboten (`ConventionTests`); gilt für alle Projekte und Spuren
+- [x] Schema + **eine** Migration `Contracts`: `contracts`, `contract_documents`, `meters`, `readings`, `tariffs`,
+      `contract_price_alerts`, `api_tokens.scope`, `account_postal_addresses` (verschlüsselt, ADR-0015)
+- [x] Contracts (DTOs) aller Spuren, soweit klar benennbar; `JobStage.Contracts`; `SecretPurposes.HaToken`
+- [x] Spike **F0** (2026-12-03, [check24-spike.md](../kb/check24-spike.md)): aktuelle CHECK24-Adressform für Strom und Gas prüfen (Parameter, Vorbelegung); Ergebnis in die KB.
       **Scheitert er, bleibt F ohne Vorbelegung** (nur CHECK24 öffnen), Plan bleibt gültig
-- [ ] Stitch-Nachtrag S0: Verträge (Liste, Detail, Anlegen/Bestätigen), Verlauf (Diagramm, Tabelle), Messung erfassen
+- [x] Stitch-Nachtrag S0 (8 Entwürfe erzeugt 2026-12-03, [22-vertraege-m6](../ui/stitch/22-vertraege-m6/notizen.md); **freigegeben 2026-12-03**): Verträge (Liste, Detail, Anlegen/Bestätigen), Verlauf (Diagramm, Tabelle), Messung erfassen
       (Hand/Foto), Kündigung vorbereiten, CHECK24-Dialog, Einstellungen (Absender, Schwellen, HA-Quelle); Freigabe durch
       den Nutzer; danach UI-Grundlagen (Texte, CSS, API-Clients, Navigation)
 
 ### A. Verträge und Kosten (Kern)
-- [ ] Vertragsliste, Vertragsdetail, Anlegen/Bestätigen/Bearbeiten, Dokumente zuordnen/lösen
-- [ ] Kostenübersicht nach Kategorie, Monat, Jahr (ADR-0014)
-- [ ] Kündigungsfrist aus Laufzeit/Frist → Frist „Kündigung“ (M5)
+- [x] Vertragsliste, Vertragsdetail, Anlegen/Bestätigen/Bearbeiten, Dokumente zuordnen/lösen
+- [x] Kostenübersicht nach Kategorie, Monat, Jahr (ADR-0014) — Sparte und Jahr; Monat folgt mit Spur D, siehe [vertraege.md](../kb/vertraege.md)
+- [x] Kündigungsfrist aus Laufzeit/Frist → Frist „Kündigung“ (M5)
 
 ### B. Erkennung (nach A.1)
-- [ ] Stufe `Contracts`: Vorfilter, Prompt + Schema, Zuordnung (Vertragsnummer/Absender), Vorschlag „neuer Vertrag / zu
-      Vertrag X“; Preis- und Verbrauchswerte als `Reading`/`Tariff` „zu prüfen“
-- [ ] Preiserhöhung erkennen → `contract_price_alerts`, Sonderkündigungs-Frist (M5), Hinweis
-- [ ] Messkorpus erfundener Rechnungen; Messung echter Rechnungen lokal; Trefferquote in die KB
+- [x] Stufe `Contracts`: Vorfilter, Prompt + Schema, Zuordnung (Vertragsnummer/Absender), Vorschlag „neuer Vertrag / zu
+      Vertrag X“; Preis- und Verbrauchswerte als `Reading`/`Tariff` „zu prüfen“ — nur Zählerstände als `Reading`
+      (Entscheidung „Messart“); kein Rückstand für alte Dokumente, siehe [erkennung.md](../kb/erkennung.md#vertragsstufe-m6)
+- [x] Preiserhöhung erkennen → `contract_price_alerts`, Sonderkündigungs-Frist (M5), Hinweis
+- [ ] Messkorpus erfundener Rechnungen; Messung echter Rechnungen lokal; Trefferquote in die KB — Korpus (11 erfundene
+      Dokumente) und Live-Messung erledigt (99 % der Werte), **echte Rechnungen** misst der Nutzer lokal (offen)
 
 ### C. Messungen (parallel zu B)
-- [ ] Handeingabe (barrierefreies Formular), Plausibilität, Quelle „Hand“
-- [ ] Zählerfoto: PWA-Kamera → OCR → Vorschlag → vorlesen → bestätigen
-- [ ] HA-Weg 1: `POST /api/v1/readings` (Token-Bereich), ein Wert je Tag und Zähler (Duplikat = ersetzt den Tageswert)
-- [ ] HA-Weg 2: Worker holt Sensorwerte aus HA (Token verschlüsselt, Sensorzuordnung je Vertrag in den Einstellungen)
-- [ ] Abweichungs-Markierung zwischen Quellen
+- [x] Handeingabe (barrierefreies Formular), Plausibilität, Quelle „Hand“
+- [x] Zählerfoto: PWA-Kamera → OCR → Vorschlag → vorlesen → bestätigen
+- [x] HA-Weg 1: `POST /api/v1/readings` (Token-Bereich), ein Wert je Tag und Zähler (Duplikat = ersetzt den Tageswert)
+- [x] HA-Weg 2: Worker holt Sensorwerte aus HA (Token verschlüsselt, Sensorzuordnung je Vertrag in den Einstellungen)
+- [x] Abweichungs-Markierung zwischen Quellen
 
 ### D. Verlauf (nach A und C)
-- [ ] Tabelle (Hauptinformation) + Textzusammenfassung („Preis seit 2024 um 12 % gestiegen“)
-- [ ] Diagramm: eigenes SVG in Blazor, Pfeiltasten springen von Punkt zu Punkt, jeder Punkt hat zugänglichen Namen,
-      Überlagerung, schwarzer Hintergrund/hoher Kontrast, Lupe-tauglich; Tabelle immer erreichbar
-- [ ] Lokaler Vergleich: Wunschpreis, Anstieg gegen frühere Tarife
+- [x] Tabelle (Hauptinformation) + Textzusammenfassung („Preis seit 2024 um 12 % gestiegen“) — [verlauf.md](../kb/verlauf.md)
+- [x] Diagramm: eigenes SVG in Blazor, Pfeiltasten springen von Punkt zu Punkt, jeder Punkt hat zugänglichen Namen,
+      Überlagerung, schwarzer Hintergrund/hoher Kontrast, Lupe-tauglich; Tabelle immer erreichbar — NVDA/VoiceOver durch den Nutzer offen (Abschluss)
+- [x] Lokaler Vergleich: Wunschpreis, Anstieg gegen frühere Tarife
 
 ### E. Kündigung (nach A)
-- [ ] Vorlagen (ordentlich, Sonderkündigung, Umzug) als Dateien mit Platzhaltern; Absender je Konto
-- [ ] Vorschau/Bearbeiten, PDF-Erzeugung (kein LLM), als Dokument am Vertrag ablegen
-- [ ] Hinweis „keine Rechtsberatung“ im Dialog
+- [x] Vorlagen (ordentlich, Sonderkündigung, Umzug) als Dateien mit Platzhaltern; Absender je Konto
+- [x] Vorschau (Text nur lesbar, Bearbeiten über die Absenderfelder), PDF-Erzeugung (kein LLM), als Dokument am Vertrag ablegen — siehe [kuendigung.md](../kb/kuendigung.md)
+- [x] Hinweis „keine Rechtsberatung“ im Dialog
 
 ### F. CHECK24-Weitergabe (nach A, klein)
-- [ ] Bestätigungsdialog mit **wörtlicher** Adresse, Sparte-Auswahl, Wasser ohne Vergleich
-- [ ] Link im Browser öffnen, Telemetrie ohne Werte
+- [x] Bestätigungsdialog mit **wörtlicher** Adresse, Sparte-Auswahl, Wasser ohne Vergleich
+      (`Check24Dialog`; eingebunden in die Vertragsdetailseite mit Playwright-Test `ContractCheck24Tests` (UI-Review-Fix),
+      siehe [check24.md](../kb/check24.md))
+- [x] Link im Browser öffnen, Telemetrie ohne Werte
 
 ### G. Hinweise und Home Assistant (nach C, D)
-- [ ] Hinweise: Ablesetermin (Frist), Abschlag zu hoch/niedrig, ungewöhnlich hoher Verbrauch
-- [ ] HA-Integration (aus M5): Sensoren aktueller Preis, Jahreskosten, Tage bis Kündigungsfrist
+- [x] Hinweise: Ablesetermin (berechneter Hinweis statt Frist-Zeile), Abschlag zu hoch/niedrig, ungewöhnlich hoher
+      Verbrauch, Preiserhöhung; Einstellungen je Konto; Zustellung auf der Vertragsseite
+      (siehe [hinweise.md](../kb/hinweise.md))
+- [x] HA-Integration (aus M5): Sensoren aktueller Preis, Jahreskosten, Tage bis Kündigungsfrist
 
 ### Abschluss
 - [ ] Gesamt-Review nach AGENTS.md §8; KB aktualisiert; Akzeptanzprüfung; Status in der Roadmap
@@ -128,11 +135,15 @@ Schritt 0 ─┬─► A ─┬─► B
            └─► F
 ```
 
-**Exklusiv-Dateien:** je Spur der eigene Feature-Ordner (`Contracts/`, `Utilities/Recognition/`, `Utilities/Readings/`,
-`Utilities/History/`, `Cancellation/`, `Check24/`, `Utilities/Alerts/`) in Application, Infrastructure, Server, Web.Client
+**Exklusiv-Dateien:** je Spur der eigene Feature-Ordner (`Contracts/`, `Supply/Recognition/`, `Supply/Readings/`,
+`Supply/History/`, `Cancellation/`, `Check24/`, `Supply/Alerts/`) in Application, Infrastructure, Server, Web.Client
 und deren Tests. **Hotspots:** `Program.cs`-Registrierung, Texte (de/en), Telemetrie-Katalog, Einstellungsseite,
 HA-Integration (nur G), Navigation. **Merge-Reihenfolge:** A, C, F, B, E, D, G; nach jedem Merge Build und Tests.
 Spur G ändert die HA-Integration von M5; vorher M5 in `develop` haben.
+
+## Entscheidungen während der Umsetzung
+
+- **2026-12-03, Messart:** `Reading` speichert nur **Zählerstände**; Verbrauch wird daraus berechnet (ADR-0029 nennt „Zählerstand oder Verbrauch“, hier enger gefasst). Rechnungen, die nur Verbrauch nennen, liefern keinen Zählerstand und gehen als Verbrauchsangabe in die Kostenrechnung, nicht in `readings`. Home Assistant muss den Gesamtzähler (steigender Zählerstand) senden. Grund: ein Modell, keine Doppelwahrheit; Zählerstände erlauben Konflikterkennung. Vom Nutzer nicht gesondert entschieden, Rückfrage bei Abnahme.
 
 ## Offene Fragen / Risiken
 - **CHECK24-Adressform** ist unbekannt und kann sich ändern → Spike F0. Ohne Vorbelegung bleibt F nutzbar.
@@ -140,5 +151,10 @@ Spur G ändert die HA-Integration von M5; vorher M5 in `develop` haben.
   unterschiedlich → NVDA-/VoiceOver-Abnahme, Tabelle als sichere Alternative.
 - **Zählerfoto** (Rollenzähler, Spiegelungen) fehleranfällig → nur Vorschlag mit Bestätigung.
 - **Sonderkündigungsrecht** hängt vom Vertrag ab (Frist, Grundversorgung); die Vorlagen sind keine Rechtsberatung.
-- LLM-Qualität bei Rechnungen verschiedener Anbieter: Messung vor dem Merge, Ergebnis hier eintragen.
+- LLM-Qualität bei Rechnungen verschiedener Anbieter: Messung vor dem Merge, Ergebnis hier eintragen. — Spur B,
+  2026-12-03: erfundener Korpus 116 von 117 Werten richtig (ministral-3:8b), Einzelheiten in
+  [erkennung.md](../kb/erkennung.md#vertragsstufe-m6); echte Rechnungen offen.
+- **Entscheidung offen (Spur B):** Wird ein geteiltes Dokument später privat, bleiben die daraus gelesenen Tarife,
+  Zählerstände und Preishinweise an einem geteilten Vertrag sichtbar (ADR-0023). Vorschlag: beim Privat-Schalten
+  ungeprüfte Werte und offene Hinweise an nicht privaten Verträgen entfernen; für geprüfte Werte entscheidet der Nutzer.
 - Abhängigkeit von M5: API-Token-Schema und HA-Integration müssen in `develop` stehen, bevor G beginnt.

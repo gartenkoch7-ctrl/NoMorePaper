@@ -1,0 +1,98 @@
+@page "/vertraege/{Id:guid}/kuendigung"
+@using System.Globalization
+@using NoMorePaper.Contracts.Cancellation
+@using NoMorePaper.Contracts.Contracts
+@using NoMorePaper.Web.Client.Contracts
+
+@* Prepare a cancellation (Stitch 22f): the kind of letter as one group of radios with the deadline from the contract, the
+   sender with a marker (symbol and words) for each mandatory value that is missing, the letter as text and "PDF
+   erzeugen". NoMorePaper sends nothing; the page says so, and that the template is no legal advice. Native elements
+   (fieldset, legend, radios, labels); the result is said in the live region and focus lands on its heading. *@
+<PageTitle>@L["KdTitle"]</PageTitle>
+
+<Breadcrumb Items="_path" />
+<LiveRegion @ref="_status" />
+<LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+
+<MudText Typo="Typo.h2" HtmlTag="h1" id="@Heading" tabindex="-1">@L["KdTitle"]</MudText>
+
+@if (_loading)
+{
+    <p role="status">@L["KdLoading"]</p>
+}
+else if (_loadError is not null || ThisContract is null)
+{
+    <div data-ready><NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["KdLoadError", _loadError ?? string.Empty]" /></div>
+    <button type="button" id="@Retry" class="nmp-button" @onclick="ReloadAsync">@L["Retry"]</button>
+}
+else if (!ThisContract.CanEdit)
+{
+    <div data-ready><NoticeBox Kind="NoticeKind.Error" Message="@L["KdErrorNotOwner"]" /></div>
+    <p><a href="@ContractLinks.Of(Id)">@L["KdToContract"]</a></p>
+}
+else
+{
+    <p class="kd-subtitle" data-ready>@Subtitle</p>
+    <div class="kd-layout">
+        <div class="kd-column">
+            <section class="kd-card" aria-labelledby="kd-kind-heading">
+                <fieldset class="kd-kinds">
+                    <legend id="kd-kind-heading">@L["KdKindLegend"]</legend>
+                    @foreach (var option in Options)
+                    {
+                        <div class="kd-kind" @key="option.Kind">
+                            <input type="radio" id="kd-kind-@option.Suffix" name="kd-kind" checked="@(_kind == option.Kind)"
+                                   aria-describedby="kd-kind-@(option.Suffix)-hint" @onchange="() => ChooseAsync(option.Kind)" />
+                            <label for="kd-kind-@option.Suffix">@L[option.Label]</label>
+                            <p id="kd-kind-@(option.Suffix)-hint" class="form-hint">@KindHint(option.Kind)</p>
+                        </div>
+                    }
+                </fieldset>
+            </section>
+
+            <section class="kd-card" aria-labelledby="kd-sender-heading">
+                <MudText Typo="Typo.h3" HtmlTag="h2" id="kd-sender-heading">@L["KdSender"]</MudText>
+                <p class="form-hint">@L["KdSenderHint"] <a href="einstellungen#kd-settings-heading">@L["KdSenderSettingsLink"]</a></p>
+                <SenderFields Prefix="kd" Required="true" Form="_sender" Missing="_missing" ShowCustomerNumber="true" OnChanged="RefreshAsync" />
+            </section>
+        </div>
+
+        <section class="kd-card kd-preview-card" aria-labelledby="kd-preview-heading">
+            <div class="kd-preview-head">
+                <MudText Typo="Typo.h3" HtmlTag="h2" id="kd-preview-heading">@L["KdPreview"]</MudText>
+                <Badge Text="@L["KdDraft"]" />
+            </div>
+            @if (_previewError is not null)
+            {
+                <NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["KdPreviewError", _previewError]" />
+            }
+            else
+            {
+                <pre id="kd-preview" class="kd-preview">@_preview?.Text</pre>
+            }
+            <div class="ct-actions">
+                <button type="button" id="kd-create" class="nmp-button nmp-button-primary" aria-disabled="@(_busy ? "true" : null)" @onclick="CreateAsync">
+                    <MudIcon Icon="@Icons.Material.Outlined.PictureAsPdf" aria-hidden="true" /> @L["KdCreate"]
+                </button>
+                <a class="nmp-button" href="@ContractLinks.Of(Id)">@L["KdBack"]</a>
+            </div>
+            <p class="form-hint kd-legal">@L["KdNoLegal"]</p>
+            <p class="form-hint">@L["KdNoSend"]</p>
+        </section>
+    </div>
+
+    @if (_createdId is { } documentId)
+    {
+        <section class="kd-done" aria-labelledby="kd-done-heading">
+            <div class="kd-done-line">
+                <Badge Icon="@Icons.Material.Outlined.CheckCircleOutline" Text="@L["KdDone"]" />
+                <MudText Typo="Typo.h3" HtmlTag="h2" id="@DoneHeading" tabindex="-1">@L["KdCreated"]</MudText>
+            </div>
+            <div class="ct-actions">
+                <a id="kd-open-letter" class="nmp-button nmp-button-primary" href="@DocumentLinks.Viewer(documentId)">@L["KdOpenLetter"]</a>
+                <a class="nmp-button" href="@ContractLinks.Of(Id)">@L["KdToContract"]</a>
+            </div>
+            <p class="form-hint">@L["KdNoSend"]</p>
+        </section>
+    }
+}

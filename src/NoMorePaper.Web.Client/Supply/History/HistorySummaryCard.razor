@@ -1,0 +1,42 @@
+@using NoMorePaper.Web.Client.Contracts
+
+@* Text summary and local comparison (Stitch 22d, top card): the development of the selected figure in one sentence,
+   with a badge that is symbol and word ("Preiserhöhung"), then the comparison with the target price and earlier
+   tariffs. With too few values it says so plainly and links to "Messung erfassen". The headings are for screen reader
+   navigation only; the card looks as in the design. *@
+<section class="hist-card" aria-labelledby="hist-summary-heading">
+    <h2 id="hist-summary-heading" class="nmp-visually-hidden">@L["HistSummaryHeading"]</h2>
+    @if (History.Summary is { } summary)
+    {
+        <Badge Icon="@HistoryTexts.ChangeIcon(summary.Change.Direction)" Text="@Texts.Badge(summary.Change.Direction)" />
+        <p class="hist-summary-text">@Texts.Summary(summary)</p>
+    }
+    else
+    {
+        <p class="hist-summary-text" id="hist-empty">@EmptyText</p>
+        <p><a href="@ContractLinks.Reading(History.ContractId)">@L["HistAddReading"]</a></p>
+    }
+
+    @if (History.Points.Count > 0)
+    {
+        <h3 class="nmp-visually-hidden">@L["HistCompareHeading"]</h3>
+        @foreach (var sentence in Texts.Comparison())
+        {
+            <p class="hist-compare">@sentence</p>
+        }
+    }
+</section>
+
+@code {
+    [Inject] private IStringLocalizer<Strings> L { get; set; } = default!;
+
+    [Parameter, EditorRequired] public UtilityHistoryDto History { get; set; } = default!;
+
+    [Parameter, EditorRequired] public HistoryModel Model { get; set; } = default!;
+
+    [Parameter, EditorRequired] public HistoryTexts Texts { get; set; } = default!;
+
+    private string EmptyText => History.Points.Count == 0
+        ? L["HistEmptyNone"]
+        : L["HistEmptyFew", Texts.ViewName(History.View), Model.Points.Count];
+}

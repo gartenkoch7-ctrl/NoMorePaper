@@ -24,9 +24,13 @@ public sealed partial class ApiTokensCard
     private Guid? _secretId;
     private string _name = string.Empty;
     private bool _includePrivate;
+    private ApiTokenScopeDto _scope = ApiTokenScopeDto.Read;
     private bool _nameInvalid;
     private bool _copied;
     private bool _busy;
+
+    /// <summary>Resource key of the card heading; the meter-source page names the card after its purpose (Stitch 22h).</summary>
+    [Parameter] public string HeadingKey { get; set; } = "TokHeading";
 
     [Inject] private IStringLocalizer<Strings> L { get; set; } = default!;
 
@@ -46,6 +50,8 @@ public sealed partial class ApiTokensCard
     }
 
     protected override Task OnAfterRenderAsync(bool firstRender) => _focus.ApplyAsync();
+
+    private static string ScopeKey(ApiTokenScopeDto scope) => scope == ApiTokenScopeDto.WriteReadings ? "TokScopeWriteShort" : "TokScopeReadShort";
 
     private static string Day(DateTimeOffset value) => value.ToLocalTime().ToString("d", CultureInfo.CurrentCulture);
 
@@ -99,7 +105,7 @@ public sealed partial class ApiTokensCard
         }
 
         _busy = true;
-        var result = await Api.CreateAsync(new ApiTokenCreateDto(ApiTokenName.Clean(_name), _includePrivate));
+        var result = await Api.CreateAsync(new ApiTokenCreateDto(ApiTokenName.Clean(_name), _includePrivate && _scope == ApiTokenScopeDto.Read, _scope));
         if (!result.IsSuccess || result.Value is null)
         {
             _busy = false;
@@ -110,12 +116,13 @@ public sealed partial class ApiTokensCard
             return;
         }
 
-        Logger.ApiTokenCreated(_includePrivate);
+        Logger.ApiTokenCreated(_includePrivate && _scope == ApiTokenScopeDto.Read);
         _secret = result.Value.Secret;
         _secretId = result.Value.Token.Id;
         _copied = false;
         _name = string.Empty;
         _includePrivate = false;
+        _scope = ApiTokenScopeDto.Read;
         await LoadAsync();
         _busy = false;
         _focus.On(ApiTokenFocus.CreatedHeading);

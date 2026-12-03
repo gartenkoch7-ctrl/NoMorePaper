@@ -102,8 +102,18 @@ public sealed partial class JobQueue
             return;
         }
 
-        db.ProcessingJobs.Remove(job);
+        // The contracts (M6) need no deadlines either: they may follow given-up ones, whose text stays unscanned for
+        // the deadline backlog.
         if (job.Stage == JobStage.Deadlines)
+        {
+            await EndOrLookForContractsAsync(job, document, cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
+        db.ProcessingJobs.Remove(job);
+
+        // Contracts are an extra too; a given-up run leaves the values of an earlier one as they were.
+        if (job.Stage == JobStage.Contracts)
         {
             return;
         }

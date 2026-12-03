@@ -14,6 +14,7 @@ public sealed partial class JobQueue
         var recognition = nameof(JobStage.Recognition);
         var separation = nameof(JobStage.Separation);
         var deadlines = nameof(JobStage.Deadlines);
+        var contracts = nameof(JobStage.Contracts);
         var now = time.GetUtcNow();
 
         // A waiting recognition (or separation, which recognition follows) is taken over: its result would
@@ -21,11 +22,11 @@ public sealed partial class JobQueue
         // the user arranged the pages. One a Worker holds is left alone (the edit is refused); an expired claim
         // counts as free, its Worker loses it. The deadline stage is taken over even while a Worker runs it: its
         // result would describe the old pages, the deadlines of the new ones follow the edit (EndEditAsync), and
-        // the Worker only loses its claim.
+        // the Worker only loses its claim. The contract stage (M6), which follows the deadlines, likewise.
         var tookOverRecognition = await TakeOverAsync(documentId, recognition, separation, evenIfHeld: false, now, cancellationToken)
             .ConfigureAwait(false);
         var tookOver = tookOverRecognition
-            || await TakeOverAsync(documentId, deadlines, deadlines, evenIfHeld: true, now, cancellationToken).ConfigureAwait(false);
+            || await TakeOverAsync(documentId, deadlines, contracts, evenIfHeld: true, now, cancellationToken).ConfigureAwait(false);
         if (tookOverRecognition)
         {
             _logger.RecognitionTakenOver(documentId);

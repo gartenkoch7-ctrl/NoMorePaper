@@ -340,3 +340,100 @@ Versuch gleich (Schätzung, nicht mit dem Standardmodell gemessen).
 - Modell `ministral-3:8b-instruct-2512-q4_K_M`, lokales Ollama 0.40.18, CPU; Testsatz `DeadlineLiveTests` (20 erfundene Dokumente, 16 erwartete Fristen).
 - **Erster Lauf:** 15 von 16 gefunden (94 %), aber 4 falsche (Ziel ≤ 2), Median 1,7 s je Dokument. Falsch waren: Lastschrift mit Fälligkeitstag (02), Ende der Mitgliedschaft nach bestätigter Kündigung (04), zusätzlich „Ablauf“ am Ende der Mindestlaufzeit (09), Paket-Abholfrist als „Termin“ statt „Sonstige“ (18).
 - **Prompt geschärft** (`DeadlinePrompt`: Lastschrift auch mit Fälligkeitstag keine Frist, Vertragsende nach Kündigung keine Frist, bei Mindestlaufzeit nur der Kündigungstag, Abholfrist = Sonstige). Danach **zwei Läufe hintereinander bestanden** (Ziel erreicht). Bei einem neuen Modell oder geänderten Prompt erneut messen: `NOMOREPAPER_TEST_OLLAMA=http://localhost:11434`.
+
+## Vertragsstufe (M6)
+
+Stufe `Contracts` hinter `Deadlines` (ADR-0029, [verarbeitung.md](verarbeitung.md)); Code in
+`Application/Contracts/Recognition` und `Infrastructure/Contracts/Recognition`, Queue-Teil in
+`Infrastructure/Processing/JobQueue.Contracts.cs` und `JobQueue.ContractValues.cs`.
+
+- **Vorfilter** (`ContractHints.HasHints`): nur Texte mit Sparte (Strom, Gas, Wasser, Fernwärme …) **und**
+  Versorgerbegriff (kWh, m³, MWh, Zählerstand/-nummer, Arbeits-/Grund-/Verbrauchspreis, Grundgebühr, Preisänderung,
+  Preisanpassung, unit rate …). „Abschlag“ allein reicht nicht: eine Abschlagsrechnung hat weder Preis noch Zählerstand,
+  und jede bekäme sonst einen zweiten Modellaufruf. Der Filter sitzt schon in der Queue, also ohne Auftrag und Sperre.
+- **Ausschnitte** (`ContractHints.Excerpts`): Kopf (600 Zeichen, Briefkopf und Nummern) und je ±250 Zeichen um die
+  Fundstellen, zusammen höchstens 3200 Zeichen. Prompt (`ContractsPrompt`) und Schema (`ContractsSchema`) wie bei den
+  Fristen: deutsche Regeln als System-Text, Grammatik über `format`, Temperatur 0, `seed` 1, `num_ctx` 4096,
+  `num_predict` 700. Die längsten Ausschnitte passen auch bei 2 Zeichen je Token (`OllamaContractAssessorTests`).
+- **Preise wie gedruckt:** Das Modell schreibt Betrag und Einheit (`ct`/`EUR`) ab, die App rechnet in Euro um
+  (`PrintedPrice.Euros`). Nettopreise werden nur mit Mehrwertsteuersatz brutto (`ContractReading.GrossFactor`).
+- **Prüfungen** (`ContractChecks`): Namen, Nummern (Vergleich nur über Buchstaben und Ziffern, mind. 4 Zeichen mit
+  einer Ziffer), Tage und Zahlen müssen im Text stehen (`ValueNotation`: deutsch/englisch, mit oder ohne
+  Tausenderpunkt, bis 6 Nachkommastellen, auch mit Nullen aufgefüllt, nie als Teil einer längeren Zahl). Ein Preis
+  zählt auch, wenn er in der anderen Geldeinheit im Text steht (Modell schrieb „0.3450 EUR“ als 34,5 ct).
+  Arbeitspreis 0 < x ≤ 10 €/Einheit, Grundpreis ≤ 20.000 €/Jahr, MwSt. unter 50 %, höchstens 4 Zählerstände, einer je Tag.
+- **Zuordnung** (`ContractMatcher`): verknüpfter Vertrag zuerst; sonst in derselben Sparte nach Vertrags-/Kundennummer,
+  dann Zählernummer, dann Anbieter (alle längeren Wörter des einen im anderen). Gleich gute Treffer: laufender vor
+  Vorschlag vor beendetem; bleiben mehrere, wird nichts zugeordnet (`ambiguous`). Ohne Treffer, aber mit Anbieter:
+  neuer Vertrag mit Status „Vorschlag“ und Zähler, Besitzer und Privat-Schalter vom Dokument. Ein privates Dokument
+  geht nur an private Verträge seines Besitzers, ein geteiltes an die seines Besitzers, an geteilte und an den
+  verknüpften (ADR-0023). Hängt ein privates Dokument von Hand an einem geteilten Vertrag, liest die Stufe nichts
+  daraus (`none`): sonst sähen alle, die den Vertrag sehen, seine Preise und Zählerstände. Beim Schreiben wird das
+  erneut geprüft (Vertrag inzwischen geteilt → `Changed`, neuer Plan).
+- **Schreiben** (`ContractPlanner`, Queue): Dokument als vorgeschlagene Verknüpfung (`contract_documents.suggested`),
+  Tarif ab Preisdatum bzw. Beginn des Abrechnungszeitraums (offenes Ende, „zu prüfen“; ein Tarif mit demselben
+  Anfangstag bleibt), Zählerstände als `Reading` Quelle `Invoice` (immer „zu prüfen“, Konflikt mit
+  `ReadingConflict`). Nur Zählerstände werden Messwerte, ein Verbrauch allein nicht (Entscheidung „Messart“).
+  Ein Rechnungswert desselben Tages (andere Rechnung oder geprüfter Wert derselben) bleibt unverändert und wird
+  **nicht** markiert; der neu gelesene Wert entfällt. Grund: „zu prüfen“ ist ein einziges Kennzeichen; eine Marke am
+  geprüften Wert einer anderen Rechnung ließe ihn ungeprüft aussehen, und ein neuer Lauf jener Rechnung löschte ihn.
+  Offener Punkt: Widersprüche zwischen zwei Rechnungen werden so nicht angezeigt. Eine Konfliktmarke an einem Wert
+  einer stärkeren Quelle (von Hand) nimmt kein späterer Lauf zurück, nur die Prüfung durch den Nutzer.
+  Ein neuer Lauf desselben Dokuments ersetzt dessen ungeprüfte Tarife, Zählerstände und offene Preishinweise; verliert
+  der Text seine Versorgerbegriffe (Bearbeitung, OCR neu) oder seinen Text, gehen sie ohne Modellaufruf. Vorgeschlagene
+  Verknüpfung und Vertragsvorschlag bleiben dann stehen (der Nutzer verwirft sie).
+  **Rechnung gegen schwächeren Wert (Review):** Eine Rechnungszeile „zu prüfen“ löscht der nächste Lauf ihrer Rechnung,
+  ein Foto- oder Home-Assistant-Wert darf also nie zu einer solchen werden (er ginge verloren). Stimmt der Rechnungswert
+  mit dem gespeicherten überein (innerhalb `ReadingConflict`), bestätigt die Rechnung ihn (**geprüft**, Quelle und Dokument des Werts bleiben; zwei Quellen
+  stimmen überein). Weicht er stark ab, bleibt der gespeicherte Wert stehen und wird „zu prüfen“ markiert; der
+  Rechnungswert entfällt (Abweichung von der reinen Rangfolge in ADR-0029, bewusst). `RecordReading` markiert ebenso
+  einen auffälligen Home-Assistant-Wert, der den Tageswert ersetzt, und markiert nie die geprüfte Rechnungszeile.
+- **Lösen, Verwerfen, Übergabe (Review):** Löst der Besitzer ein Dokument vom Vertrag oder verwirft er den Vorschlag,
+  merkt sich `contract_link_blocks` (je Dokument) das, und die Stufe schlägt für dieses Dokument nichts mehr vor (Grund
+  `blocked`); von Hand erneut zugeordnet, fällt die Sperre. Beim Lösen gehen die ungeprüften Tarife, Rechnungswerte,
+  der Preishinweis und dessen automatische Sonderkündigung des Dokuments mit (`ContractFindings`); beim Verwerfen auch
+  die Sonderkündigungen aller Hinweise. Bei der Übergabe (`HandOverDocument`) wird die Verknüpfung samt ungeprüfter
+  Werte gelöst (ohne Sperre) und die Erkennung neu angestoßen, auch bei bestätigten Feldern: der neue Besitzer bekommt
+  seinen eigenen Vorschlag. Bleibt das Dokument geteilt und der Vertrag auch, bleibt die Verknüpfung stehen (alle sehen beides). Sonst verlieren geprüfte Werte ihren Dokumentbezug (`document_id` leer), und ein Vorschlag, den nur dieses Dokument gemacht hat, wird samt Zähler gelöscht.
+- **Preishinweis:** Er verschwindet von selbst 90 Tage nach dem Tag, ab dem die neuen Preise gelten
+  (`PriceAlertView.ShownDaysAfterEffective`), oder wenn der Besitzer ihn ausblendet. Die Frist eines ausgeblendeten
+  Hinweises ersetzt die Fristenstufe nicht mehr (sonst bekäme jeder Lauf einen neuen Kalendereintrag). Das Kündigungsschreiben (Sonderkündigung) nennt dagegen den neuesten Hinweis auch dann, wenn er ausgeblendet oder älter als 90 Tage ist (`LatestPriceAlertAsync`).
+- **Gleichzeitiges Verknüpfen von Hand:** Die Stufe sperrt die Verknüpfungszeile des Dokuments bis zum Ende ihrer
+  Transaktion; eine nach der Prüfung von Hand angelegte Verknüpfung trifft den eindeutigen Schlüssel. Der Versuch
+  scheitert dann wie jeder andere (nichts geschrieben, Wiederholung nach `RetryPolicy`, plant neu).
+- **Offen (Entscheidung nötig):** Wird ein geteiltes Dokument **später** privat, bleiben seine Tarife, Zählerstände und
+  sein Preishinweis an einem geteilten Vertrag für alle sichtbar (die Stufe prüft nur beim Lauf). Möglich: beim
+  Privat-Schalten ungeprüfte Werte und offene Hinweise an fremden/geteilten Verträgen entfernen; geprüfte Werte
+  brauchen eine Produktentscheidung.
+- **Fristenstufe aufgegeben:** Die Vertragsstufe folgt trotzdem (wie die Fristen einer aufgegebenen Erkennung); der
+  Text bleibt für den Fristen-Backlog ungescannt.
+- **Preiserhöhung** (`PriceIncreaseDetector`): nur bei Preisänderungsschreiben mit Tag und neuem Preis. Alte Preise aus
+  dem Brief, sonst aus dem Tarif des Vortags; Vergleich brutto, Grundpreis je Jahr. Ergebnis: Eintrag in
+  `contract_price_alerts` (höchstens einer je Vertrag und Brief und je Vertrag und Änderungstag, auch wenn verworfen)
+  und eine Frist „Kündigung“ „Sonderkündigung wegen Preiserhöhung“ (M5) bis zum Tag aus dem Brief, sonst bis zum
+  Vortag der Änderung (Annahme nach § 41 EnWG, keine Rechtsberatung); eine schon vorhandene gleiche Frist des
+  Dokuments wird verwendet. Die Frist eines **offenen** Preishinweises gehört der Vertragsstufe: Die Fristenstufe
+  lässt sie stehen (`KeepAlertCancellationsAsync`), so behält sie bei einem neuen Lauf ihre Id und damit die
+  Kalender-UID (ADR-0012), und ein aufgegebener Lauf lässt Hinweis und Frist wie zuvor. Findet die Fristenstufe sie
+  selbst wieder (gleiche Art und gleicher Tag), übernimmt sie sie (Hinweis verliert die Verknüpfung, die Vertragsstufe
+  hängt sie wieder an, wenn ihr Plan sie braucht); so geht eine von der Fristenstufe gefundene Frist nie mit dem
+  Hinweis. Sonst entfernt die Vertragsstufe sie mit dem Hinweis, wenn der neue Plan sie nicht mehr braucht oder der
+  Text keine Versorgerbegriffe mehr hat (nur automatisch und offen). Die Frist eines **verworfenen** Hinweises ist eine
+  gewöhnliche automatische Frist der Fristenstufe (ohne Text geht sie, wie M5 es vorsieht).
+
+### Live-Messung (M6, 2026-12-03)
+- Modell `ministral-3:8b-instruct-2512-q4_K_M`, lokales Ollama, CPU; Testsatz `ContractLiveTests` über 11 erfundene
+  Dokumente in `tests/NoMorePaper.Infrastructure.Tests/Contracts/Recognition/Invoices` (9 Versorger-Dokumente: Strom-,
+  Gas-, Wasser-, Fernwärme-Abrechnung, Tabellen-Schlussrechnung, englische Rechnung, zwei Preisänderungen,
+  Vertragsbestätigung; dazu Werbung eines anderen Anbieters und eine Handwerkerrechnung ohne Versorgerbegriff).
+- **Erster Lauf:** 115 von 117 Werten richtig (98 %), Median 6,6 s je Dokument. Englische Rechnung: „0.3450 EUR/kWh“
+  als 34,5 ct gelesen, von der Prüfung verworfen → Prüfung lässt seitdem die andere Geldeinheit gelten.
+- **Danach:** 116 von 117 (99 %), 1 falscher Wert, Median 6,3 s. Je Feld alles richtig (Art 11/11, Sparte 9/9,
+  Anbieter 9/9, Vertragsnummer 9/9, Zählernummer 7/7, Zeitraum 6/6, Zählerstände 6/6, Arbeitspreis 9/9, Grundpreis
+  9/9, Preisdatum 3/3, alte Preise 2/2 und 2/2, Kündigungstag 1/1, brutto 9/9, MwSt. 9/9) außer dem Gasverbrauch
+  (1382 m³ statt 14.822 kWh; beides steht da, gespeichert wird der Verbrauch ohnehin nicht).
+- Die Werbung erkannte das Modell als „Sonstiges“ (mit Sparte und Anbieter, die die Stufe dann nicht verwendet).
+- **Schwellen im Test:** gesamt ≥ 90 %, höchstens 2 falsche Werte; je Feld Art ≥ 90 %, Sparte, Vertragsnummer,
+  Arbeits- und Grundpreis ≥ 85 %, Zeitraum und Zählerstände ≥ 80 %, Verbrauch ≥ 75 % (gemessen 5 von 6; der Gasverbrauch
+  war die Ausnahme).
+- **Offen:** echte Rechnungen (andere Layouts, OCR-Fehler) nicht gemessen; Zeiten auf dem Server nicht gemessen.

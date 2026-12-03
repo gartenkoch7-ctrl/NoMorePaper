@@ -22,7 +22,7 @@ public sealed class ApiTokensCardTests(ServerFixture server)
         await Assertions.Expect(card.GetByRole(AriaRole.Heading, new() { Name = "Home Assistant", Level = 2 })).ToBeVisibleAsync();
         await Assertions.Expect(card.GetByRole(AriaRole.Table, new() { Name = "Zugriffsschlüssel für Home Assistant" })).ToBeVisibleAsync();
         await Assertions.Expect(card.GetByRole(AriaRole.Columnheader))
-            .ToHaveTextAsync(["Name", "Angelegt", "Zuletzt benutzt", "Private Fristen", "Aktion"]);
+            .ToHaveTextAsync(["Name", "Angelegt", "Zuletzt benutzt", "Berechtigung", "Private Fristen", "Aktion"]);
         await Assertions.Expect(card.GetByRole(AriaRole.Rowheader)).ToHaveTextAsync(["Wohnzimmer-Tablet", "Home Assistant Küche"]);
         var kitchen = card.GetByRole(AriaRole.Row).Filter(new() { HasText = "Home Assistant Küche" });
         await Assertions.Expect(kitchen).ToContainTextAsync("20.11.2026");
@@ -81,7 +81,7 @@ public sealed class ApiTokensCardTests(ServerFixture server)
         await Assertions.Expect(card.GetByRole(AriaRole.Rowheader)).ToHaveTextAsync(["Wohnzimmer-Tablet", "Home Assistant Küche", "Flur-Display"]);
         await Assertions.Expect(card.Locator("[role=status]").First).ToHaveTextAsync("Zugriffsschlüssel erstellt.");
         Assert.Equal(["POST /api/account/api-tokens"], fake.Calls);
-        Assert.Equal("{\"name\":\"Flur-Display\",\"includePrivate\":true}", fake.Bodies.Single());
+        Assert.Equal("{\"name\":\"Flur-Display\",\"includePrivate\":true,\"scope\":\"Read\"}", fake.Bodies.Single());
         await Assertions.Expect(card.GetByRole(AriaRole.Textbox, new() { Name = "Name des Schlüssels" })).ToHaveValueAsync(string.Empty);
         await Assertions.Expect(card.GetByRole(AriaRole.Checkbox, new() { Name = "Auch meine privaten Fristen" })).Not.ToBeCheckedAsync();
     }
@@ -184,7 +184,7 @@ public sealed class ApiTokensCardTests(ServerFixture server)
     }
 
     [Fact]
-    public async Task Keyboard_TabGoesNameSwitchCreate_AndEnterInTheNameCreates()
+    public async Task Keyboard_TabGoesNameScopeSwitchCreate_AndEnterInTheNameCreates()
     {
         var fake = new FakeApiTokens();
         await using var session = await fake.OpenAsync(server);
@@ -193,6 +193,8 @@ public sealed class ApiTokensCardTests(ServerFixture server)
         var name = card.GetByRole(AriaRole.Textbox, new() { Name = "Name des Schlüssels" });
 
         await name.FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Assertions.Expect(Focused(page)).ToHaveAccessibleNameAsync("Lesen: Fristen und Übersicht lesen");
         await page.Keyboard.PressAsync("Tab");
         await Assertions.Expect(Focused(page)).ToHaveAccessibleNameAsync("Auch meine privaten Fristen");
         await page.Keyboard.PressAsync("Space");
@@ -204,6 +206,6 @@ public sealed class ApiTokensCardTests(ServerFixture server)
         await page.Keyboard.PressAsync("Enter");
 
         await Assertions.Expect(card.GetByRole(AriaRole.Group, new() { Name = "Neuer Zugriffsschlüssel" })).ToBeVisibleAsync();
-        Assert.Equal("{\"name\":\"Tablet\",\"includePrivate\":true}", fake.Bodies.Single());
+        Assert.Equal("{\"name\":\"Tablet\",\"includePrivate\":true,\"scope\":\"Read\"}", fake.Bodies.Single());
     }
 }

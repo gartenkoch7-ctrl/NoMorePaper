@@ -16,6 +16,7 @@ public sealed class OwnerCheckTests
     private readonly FakeAccountStore _accounts = new();
     private readonly FakeAccountPreferencesStore _preferences = new();
     private readonly RequeueOnlyJobQueue _queue = new();
+    private readonly Contracts.FakeContractStore _contracts = new();
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -43,6 +44,19 @@ public sealed class OwnerCheckTests
         _current.Id = s_member;
         Assert.Equal(ChangeOutcome.NotFound, await confirm.ConfirmAsync(hidden.Id, Ct));
         Assert.Equal(0, _documents.Saves);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task HandOver_TellsTheContractStore_WhetherTheDocumentIsSharedAfterwards(bool memberWantsPrivate)
+    {
+        var document = Unknown();
+        _preferences.Saved[s_member] = new AccountPreferences(memberWantsPrivate, []);
+
+        await HandOver().HandOverAsync(document.Id, s_member, Ct);
+
+        Assert.Equal(!memberWantsPrivate, _contracts.ReleasedAsShared);
     }
 
     [Theory]
@@ -84,6 +98,20 @@ public sealed class OwnerCheckTests
         await HandOver().HandOverAsync(document.Id, s_member, Ct);
 
         Assert.Empty(_queue.Requeued);
+    }
+
+    [Fact]
+    public async Task HandOver_OfADocumentOnAContract_ReleasesItAndRunsTheStagesAgain_EvenForConfirmedFields()
+    {
+        // The previous owner's contract is none of the new owner's; the contract stage must match again for the member.
+        var document = Unknown();
+        document.Confirm(_current.Id);
+        _contracts.Linked.Add((Guid.CreateVersion7(), document.Id));
+
+        await HandOver().HandOverAsync(document.Id, s_member, Ct);
+
+        Assert.Empty(_contracts.Linked);
+        Assert.Equal([document.Id], _queue.Requeued);
     }
 
     [Theory]
@@ -145,7 +173,7 @@ public sealed class OwnerCheckTests
     }
 
     private HandOverDocument HandOver(RecordingLogger<HandOverDocument>? log = null) =>
-        new(_documents, _accounts, _preferences, _queue, _current, log ?? new RecordingLogger<HandOverDocument>());
+        new(_documents, _accounts, _preferences, _queue, _contracts, _current, log ?? new RecordingLogger<HandOverDocument>());
 
     private Document Unknown()
     {

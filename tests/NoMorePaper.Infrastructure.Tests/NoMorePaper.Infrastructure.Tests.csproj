@@ -23,5 +23,6 @@
     <!-- Self-made scanned stacks as page starts, with their known boundaries (M4b, track D). -->
     <None Include="Separation\Samples\*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Deadlines\Samples\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Contracts\Recognition\Invoices\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -31,13 +31,13 @@ geworden ist. Pfadkürzel: `D` = `src/NoMorePaper.Domain`, `A` = `…Application
 
 | Datei | neu/ändern | Was genau | Tests | ca. Zeilen |
 |---|---|---|---|---|
-| `D/Utilities/Commodity.cs`, `Unit.cs` | neu | Enums Strom/Gas/Wasser/Fernwärme, kWh/m³/MWh | – | 40 |
-| `D/Utilities/Reading.cs`, `ReadingSource.cs` | neu | Messung: Datum, Wert, Quelle, `NeedsReview`; Reihenfolge Hand › Rechnung › Foto › HA | `ReadingTests` | 90 |
-| `D/Utilities/Tariff.cs`, `PriceComponent.cs` | neu | Arbeitspreis, Grundpreis (Periode), Bruttopreis; `EffectivePricePerUnit(consumption, period)` | `TariffTests` | 110 |
+| `D/Supply/Commodity.cs`, `Unit.cs` | neu | Enums Strom/Gas/Wasser/Fernwärme, kWh/m³/MWh | – | 40 |
+| `D/Supply/Reading.cs`, `ReadingSource.cs` | neu | Messung: Datum, Wert, Quelle, `NeedsReview`; Reihenfolge Hand › Rechnung › Foto › HA | `ReadingTests` | 90 |
+| `D/Supply/Tariff.cs`, `PriceComponent.cs` | neu | Arbeitspreis, Grundpreis (Periode), Bruttopreis; `EffectivePricePerUnit(consumption, period)` | `TariffTests` | 110 |
 | `D/Contracts/UtilityContract.cs` | neu | Vertrag: Anbieter, Sparte, Nummer, Laufzeit, Frist; `NextCancellationDate(today)` | `UtilityContractTests` | 120 |
-| `D/Utilities/Analysis/*.cs` | neu | `PriceTrend`, `PrepaymentCheck` (±25 %), `HighUsageDetector` (3 × Median 30 d), `ReadingConflict` | je eine Testdatei | 4×80 |
+| `D/Supply/Analysis/*.cs` | neu | `PriceTrend`, `PrepaymentCheck` (±25 %), `HighUsageDetector` (3 × Median 30 d), `ReadingConflict` | je eine Testdatei | 4×80 |
 | `I/Persistence/Migrations/…_Contracts.cs` | neu | Tabellen aus Plan Schritt 0; `api_tokens.scope`; Konto-Anschrift verschlüsselt | Migrationstest | gen. |
-| `C/Contracts/*.cs`, `C/Utilities/*.cs` | neu | DTOs je Spur (Records) | – | 200 |
+| `C/Contracts/*.cs`, `C/Supply/*.cs` | neu | DTOs je Spur (Records) | – | 200 |
 | `A/Processing/JobStage.cs` | ändern | `Contracts` ergänzen | `JobStageTests` | 3 |
 | `docs/kb/verarbeitung.md`, `telemetrie.md` | ändern | Stufe, Bereich 1700–1999 (nach Katalog prüfen) | – | 30 |
 | `docs/kb/check24-spike.md` | neu | Ergebnis F0: aktuelle Adressform, Parameter, Grenzen | – | 40 |
@@ -68,8 +68,8 @@ spart den LLM-Aufruf. **Telemetrie:** `ContractsStageStarted/Skipped/Matched`.
 - **Akzeptanz:** Tests Token-Scope (Lese-Token darf nicht schreiben), Tageswert-Ersatz, HA-Abholer mit Fake-HA.
 
 ## Paket PD – Verlauf (Spur D) · Modell: **Opus** · Effort: `high` (Diagramm), Rest **Sonnet**
-`W/Pages/Utilities/HistoryTable.razor`, `HistorySummary.razor`, `HistoryChart.razor` (SVG, Rovingtabindex, Pfeiltasten,
-Home/End, `aria-label` je Punkt: „Januar 2025, 31,2 ct/kWh, Arbeitspreis“), `A/Utilities/History/*`.
+`W/Pages/Supply/HistoryTable.razor`, `HistorySummary.razor`, `HistoryChart.razor` (SVG, Rovingtabindex, Pfeiltasten,
+Home/End, `aria-label` je Punkt: „Januar 2025, 31,2 ct/kWh, Arbeitspreis“), `A/Supply/History/*`.
 **Akzeptanz:** bUnit-/UI-Tests für Tastatur; Sichtprüfung mit NVDA/VoiceOver; Tabelle liefert dieselben Zahlen wie das Diagramm.
 
 ## Paket PE – Kündigung (Spur E) · Modell: **Sonnet** · Effort: `medium`
@@ -83,7 +83,7 @@ Home/End, `aria-label` je Punkt: „Januar 2025, 31,2 ct/kWh, Arbeitspreis“), 
 Dialog zeigt die Adresse wörtlich. **Eskalation:** keine Entscheidung zur Adressform nebenbei.
 
 ## Paket PG – Hinweise, HA (Spur G) · Modell: **Sonnet** · Effort: `medium`
-`A/Utilities/Alerts/*` (nutzt `Analysis/*`), `ha-integration/custom_components/nomorepaper/sensor.py` (Preis,
+`A/Supply/Alerts/*` (nutzt `Analysis/*`), `ha-integration/custom_components/nomorepaper/sensor.py` (Preis,
 Jahreskosten, Tage), Python-Tests; Zeilenprüfung auch `.py`. **Akzeptanz:** Tests je Hinweis, HA-Integration lädt.
 
 ## Paket PT – Texte, Katalog, KB · Modell: **Haiku** · Effort: `low`
@@ -93,3 +93,8 @@ Roadmap-Status. **Akzeptanz:** Build grün, Katalog vollständig.
 ## Rückblick (nach Abschluss)
 | Paket | geplante Stufe | passend? | Anmerkung |
 |---|---|---|---|
+
+## Review-Korrekturen (Backend, Branch fix/m06-backend-review)
+- Korpus der Erkennungsmessung (E6): 11 Beispiele als `.txt`-OCR-Texte (9 Versorgerdokumente), keine PDFs; weniger als 8 Layouts. Verbrauchsschwelle 0,75.
+- B4 nur Backend (Tarif/Wert bestätigen, Preishinweis ausblenden); die Oberfläche folgt zuerst als Stitch-Entwurf.
+- E2/E3: Migration `ContractLinkBlocks` (Sperre je Dokument), unvermeidbar. E7: ADR-0031 als Vorschlag, Entscheidung offen.

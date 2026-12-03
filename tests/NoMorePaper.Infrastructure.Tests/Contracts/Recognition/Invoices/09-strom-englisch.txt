@@ -1,0 +1,20 @@
+Northbay Power Ltd
+12 Harbour Road, Northbay
+
+ELECTRICITY BILL                                   Bill date: 4 March 2026
+Account number: NB-0042-7781
+Meter number: 77NB-55120
+
+Billing period: 1 January 2026 to 28 February 2026
+
+Meter readings
+  Previous reading (1 January 2026)    30,118 kWh  Actual
+  Present reading (28 February 2026)   30,902 kWh  Actual
+  Units used                             784 kWh
+
+Charges (prices include VAT at 13.5%)
+  Unit rate          784 kWh at 0.3450 EUR/kWh     270.48 EUR
+  Standing charge     59 days at 0.62 EUR/day       36.58 EUR
+  Total                                            307.06 EUR
+
+Amount due by direct debit on 25 March 2026: 307.06 EUR

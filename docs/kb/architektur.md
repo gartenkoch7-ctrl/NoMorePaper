@@ -103,6 +103,30 @@ Worker löscht sie nach 30 Tagen endgültig (ADR-0013).
 Ein **Vertrag** verweist auf viele Dokumente. Kündigungsfristen und Kosten berechnet die Domain;
 die Kündigungsfrist wird als normale Frist angelegt und läuft so in Kalender und HA (ADR-0014).
 
+M6 (ADR-0029), Stand Schritt 0:
+- **Ordner:** Domain `Contracts/` (`UtilityContract`, `ContractTerm`, `NoticePeriod`, `CancellationWindow`) und
+  `Supply/` (`Commodity`, `Unit`, `Meter`, `Reading`, `ReadingPriority`, `Tariff`, `TariffPrices`, `PriceComponent`,
+  `BillingPeriod`), Analysen rein in `Supply/Analysis/` (`PriceTrend`, `PrepaymentCheck`, `DailyUsageSeries`,
+  `HighUsageDetector`, `ReadingConflict`). Infrastructure `Contracts/`, `Supply/`, `Accounts/` (Anschrift);
+  DTOs in `Contracts/Contracts/` und `Contracts/Supply/`, `/api/v1`-DTO `ReadingV1Dto`. CHECK24 (Spur F) als eigener
+  Feature-Ordner `Check24/` in Application (rein), Contracts (`PriceComparison*Dto`), Server und Web.Client
+  ([check24.md](check24.md)).
+- **Tabellen (Migration `Contracts`):** `contracts` (Besitzer ohne Fremdschlüssel wie `documents`), `contract_documents`
+  (Schlüssel ist die Dokument-Id: ein Dokument gehört zu höchstens einem Vertrag), `meters` (eindeutig je Vertrag),
+  `readings` (eindeutig je Zähler und Tag), `tariffs` (eindeutig je Vertrag und erstem Tag), `contract_price_alerts`, `account_postal_addresses` (eine Zeile
+  je Konto, Absender- und Lieferstellen-Anschrift gemeinsam verschlüsselt, Zweck `SecretPurposes.PostalAddress`,
+  ADR-0015) und `api_tokens.scope` (Werk `Read`). `meters.commodity` wiederholt die unveränderliche Sparte des
+  Vertrags, damit der Zähler seinen Umrechnungsfaktor selbst prüft.
+- **Token-Bereich:** Die Prüfung des Bereichs (`WriteReadings` darf nur `POST /api/v1/readings`, nichts lesen;
+  `Read` nicht schreiben) kommt mit Spur C in die Token-Auflösung; bis dahin gibt es nur `Read`-Tokens.
+- **Löschen:** Ein Vertrag nimmt Zähler, Stände, Tarife, Zuordnungen und Preisalarme mit. Wird ein Dokument endgültig
+  gelöscht, verschwindet nur seine Zuordnung; Stände, Tarife und Alarme bleiben, ihr Dokumentverweis wird leer.
+- Vertragsdokumente und Preisalarme sind reine Infrastructure-Zeilen; Regeln dazu kommen mit den Spuren. Preisalarme
+  haben keinen eindeutigen Schlüssel: Die Stufe `Contracts` (Spur B) läuft nach jeder Bearbeitung erneut und muss einen
+  Alarm desselben Vertrags, Stichtags und Dokuments ersetzen statt verdoppeln (vgl. M5, doppelte Fristen).
+- `Reading.Replace` nimmt das Ergebnis „Widerspruch“ von `ReadingConflict.Decide` mit, damit die Markierung „zu prüfen“
+  beim Ersetzen nicht verloren geht.
+
 ## Fristen, Kalender und Integrations-API (M5)
 Ausführlich: [fristen.md](fristen.md), Entscheidung [ADR-0028](../adr/0028-fristen-kalender-integrations-api.md).
 - **Ordner:** `Deadlines/`, `Calendar/`, `Integration/` je in Domain (nur `Deadlines/`), Application, Infrastructure, Server

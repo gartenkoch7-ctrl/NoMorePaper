@@ -15,6 +15,7 @@ internal static class ApiTokenClaims
     public const string AccountId = "nmp:api-account";
     public const string KeyId = "nmp:api-key";
     public const string IncludePrivate = "nmp:api-private";
+    public const string Scope = "nmp:api-scope";
 
     public static ClaimsPrincipal CreatePrincipal(ApiTokenIdentity identity)
     {
@@ -24,6 +25,7 @@ internal static class ApiTokenClaims
             new(AccountId, identity.AccountId.ToString("D", CultureInfo.InvariantCulture)),
             new(KeyId, identity.TokenId.ToString("D", CultureInfo.InvariantCulture)),
             new(IncludePrivate, identity.IncludePrivate ? "true" : "false"),
+            new(Scope, identity.Scope.ToString()),
         ];
         return new ClaimsPrincipal(new ClaimsIdentity(claims, ApiTokenRegistration.Scheme));
     }
@@ -36,7 +38,8 @@ internal static class ApiTokenClaims
         return identity is not null
             && Guid.TryParse(identity.FindFirst(AccountId)?.Value, out var account)
             && Guid.TryParse(identity.FindFirst(KeyId)?.Value, out var key)
-                ? new ApiTokenIdentity(key, account, string.Equals(identity.FindFirst(IncludePrivate)?.Value, "true", StringComparison.Ordinal))
+                ? new ApiTokenIdentity(key, account, string.Equals(identity.FindFirst(IncludePrivate)?.Value, "true", StringComparison.Ordinal),
+                    Enum.TryParse<ApiTokenScope>(identity.FindFirst(Scope)?.Value, out var scope) && Enum.IsDefined(scope) ? scope : ApiTokenScope.Read)
                 : null;
     }
 }

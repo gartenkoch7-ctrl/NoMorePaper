@@ -1,0 +1,20 @@
+{{SenderName}}
+{{SenderStreet}}
+{{SenderPostalCode}} {{SenderCity}}
+{{CustomerNumberLine?}}
+
+{{Provider}}
+
+{{SenderCity}}, {{LetterDate}}
+
+Kündigung meines {{CommodityName}}vertrags{{ContractNumberClause?}}
+
+Sehr geehrte Damen und Herren,
+
+hiermit kündige ich meinen {{CommodityName}}vertrag{{ContractNumberClause?}} ordentlich {{DateClause}}.
+
+Bitte senden Sie mir eine schriftliche Bestätigung des Kündigungstermins zu.
+
+Mit freundlichen Grüßen
+
+{{SenderName}}

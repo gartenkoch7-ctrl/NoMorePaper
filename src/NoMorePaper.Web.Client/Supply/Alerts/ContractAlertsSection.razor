@@ -1,0 +1,85 @@
+@using System.Globalization
+@using NoMorePaper.Contracts.Supply
+@inject IStringLocalizer<Strings> L
+@inject AlertsApi Api
+@inject ILogger<ContractAlertsSection> Logger
+
+@* "Hinweise" on the contract page (M6 track G): price increase, high usage, prepayment that does not fit, reading due. A
+   component of its own so the page of track A only places it. Every note is a list item with a symbol and a word before the
+   sentence, never colour alone. The notes are worked out by the server by the account's settings; nothing here is stored. *@
+<section class="al-section ct-section" aria-labelledby="al-heading">
+    <MudText Typo="Typo.h3" HtmlTag="h2" id="al-heading" tabindex="-1">@L["HnTitle"]</MudText>
+    @if (_loading)
+    {
+        <p role="status">@L["HnLoading"]</p>
+    }
+    else if (_loadError is not null)
+    {
+        <NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["HnLoadError", _loadError]" />
+        <button type="button" id="al-retry" class="nmp-button" @onclick="RetryAsync">@L["Retry"]</button>
+    }
+    else if (!_alerts.Any(Shown))
+    {
+        <p>@L["HnNone"]</p>
+    }
+    else
+    {
+        <ul class="al-list">
+            @foreach (var alert in _alerts.Where(Shown))
+            {
+                <li @key="alert.Kind" class="al-item">
+                    <Badge Icon="@AlertTexts.Symbol(alert.Kind)" Text="@_texts.Name(alert.Kind)" />
+                    <span>@_texts.Sentence(alert)</span>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    private IReadOnlyList<ContractAlertDto> _alerts = [];
+    private AlertTexts _texts = null!;
+    private string? _loadError;
+    private bool _loading = true;
+
+    private PendingFocus? _focus;
+
+    [Inject] private IJSRuntime Js { get; set; } = null!;
+
+    [Parameter, EditorRequired] public Guid ContractId { get; set; }
+
+    /// <summary>True while the page already says the price increase itself, so a screen reader does not hear it twice.</summary>
+    [Parameter] public bool SkipPriceIncrease { get; set; }
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => _focus?.ApplyAsync() ?? Task.CompletedTask;
+
+    private bool Shown(ContractAlertDto alert) => !(SkipPriceIncrease && alert.Kind == ContractAlertKindDto.PriceIncrease);
+
+    // The retry button disappears while loading; focus goes to the heading on success and back to the button on failure.
+    private async Task RetryAsync()
+    {
+        _focus ??= new PendingFocus(Js);
+        await LoadAsync();
+        _focus.On(_loadError is null ? "al-heading" : "al-retry");
+    }
+
+    private async Task LoadAsync()
+    {
+        _texts = new AlertTexts(L, CultureInfo.CurrentCulture);
+        _loading = true;
+        _loadError = null;
+        var result = await Api.GetAlertsAsync(ContractId);
+        _loading = false;
+        if (!result.IsSuccess)
+        {
+            _loadError = result.Error;
+            Logger.AlertsFailed("load");
+            return;
+        }
+
+        _alerts = result.Value ?? [];
+        Logger.ContractAlertsLoaded(_alerts.Count);
+    }
+}
