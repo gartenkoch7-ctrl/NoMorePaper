@@ -7,7 +7,7 @@
    its own with its own form and save button, so it works beside the other sections of the page. The address is kept
    encrypted on the server (ADR-0015) and says so. Saving keeps the account's supply point as it is. *@
 <section class="kd-card kd-settings" aria-labelledby="kd-settings-heading">
-    <MudText Typo="Typo.h2" HtmlTag="h2" id="kd-settings-heading" tabindex="-1">@L["KdSetTitle"]</MudText>
+    <MudText Typo="Typo.h3" HtmlTag="h3" id="kd-settings-heading" tabindex="-1">@L["KdSetTitle"]</MudText>
     <LiveRegion @ref="_status" />
     <LiveRegion @ref="_error" Assertive="true" Class="form-error" />
     @if (_loading)

@@ -78,6 +78,26 @@ public sealed class EfContractStoreReleaseTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Release_ForgetsTheDocumentOfADismissedPriceAlert_AndKeepsTheAlert()
+    {
+        var data = await QueueDatabase.CreateAsync(postgres, "store_release_alert");
+        var setup = await ContractFindingsSetup.CreateAsync(data);
+        await using (var db = data.Context())
+        {
+            await db.Database.ExecuteSqlAsync($"UPDATE contract_price_alerts SET dismissed_at = {Start}", Ct);
+            var store = new EfContractStore(db);
+            Assert.True(await store.ReleaseDocumentAsync(setup.DocumentId, documentIsShared: false, Ct));
+            await store.SaveAsync(Ct);
+        }
+
+        // The dismissed alert is history of the contract, but must not name a document its owner may not see.
+        await using var check = data.Context();
+        Assert.Equal(1, await check.Database.SqlQuery<int>(
+            $"SELECT count(*)::int AS \"Value\" FROM contract_price_alerts WHERE document_id IS NULL AND dismissed_at IS NOT NULL").SingleAsync(Ct));
+        Assert.Equal(1, await check.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM contract_price_alerts").SingleAsync(Ct));
+    }
+
+    [Fact]
     public async Task Release_KeepsASuggestionWithACheckedValue_AndLetsGoOfTheDocument()
     {
         var data = await QueueDatabase.CreateAsync(postgres, "store_release_checked");

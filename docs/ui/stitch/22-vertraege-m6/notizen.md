@@ -54,11 +54,6 @@ Erzeugt 2026-12-03 im Stitch-Projekt „NoMorePaper“ mit Design-System „Obsi
 ## Offene Abweichungen zur Freigabe (UI-Review 2026-12-03)
 Im Code anders als im Stitch-Bild, **ohne** Änderung von Layout, Reihenfolge oder Überschriften; Entwurf in Stitch ändern
 und Freigabe durch den Nutzer stehen aus (AGENTS.md §2.5, UI-Prozess).
-- **Seitenleiste:** „Verträge“ steht nach „Fristen“; 22a/22h zeigen es **vor** „Fristen“.
-- **Zählerquelle (22h):** Die Token-Karte heißt „Home Assistant“ (`TokHeading`), 22h zeigt „Zugangstoken für Messungen“; auf der
-  Seite stehen zwei H2, die beide mit „Home Assistant“ beginnen.
-- **Einstellungen (22h):** Der Abschnittstitel „Verträge und Verbrauch“ fehlt; die Abschnitte (Absender, Hinweise) hängen ohne
-  Gruppenüberschrift unter den Kacheln.
 - **Zuordnungstabelle (22h):** Neben der Sensor-Auswahl steht je Zeile ein Knopf „Zuordnen“. Der Browser meldet „geändert“
   schon bei jedem Pfeil in der geschlossenen Auswahl; gespeichert wird erst mit dem Knopf (Review-Fix).
 - **Vertrag (22b):** Bei angekündigter Preiserhöhung steht im Hinweis ein Knopf „Tarife vergleichen“ (Plan: Vergleich bei

@@ -6,7 +6,8 @@
     border-radius: var(--nmp-radius-lg);
 }
 
-.al-card > h2 {
+.al-card > h2,
+.al-card > h3 {
     margin: 0 0 var(--nmp-space-md);
 }
 

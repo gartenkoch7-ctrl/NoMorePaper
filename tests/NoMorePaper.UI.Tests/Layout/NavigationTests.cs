@@ -33,6 +33,28 @@ public sealed class NavigationTests(ServerFixture server)
     }
 
     [Fact]
+    public async Task Contracts_StandsBeforeDeadlines_AsInTheApprovedDesign()
+    {
+        await using var session = await server.OpenAsync("/", SupportedCultures.German);
+        var nav = session.Page.GetByRole(AriaRole.Navigation, new() { Name = "Hauptnavigation" });
+
+        await Assertions.Expect(nav.Locator("li > a")).ToHaveTextAsync(
+            ["Startseite", "Hinzufügen", "Dokumente", "Zu prüfen", "Verträge", "Fristen", "Einstellungen"]);
+    }
+
+    [Fact]
+    public async Task SettingsPage_GroupsTheContractSectionsUnderOneH2()
+    {
+        var fake = new FakeAccounts { IsAdmin = false };
+        await using var session = await server.OpenAsync("/einstellungen", SupportedCultures.German, signedIn: true,
+            page => fake.InstallAsync(page, signedIn: true));
+        var main = session.Page.Locator("main");
+
+        await Assertions.Expect(main.GetByRole(AriaRole.Heading, new() { Name = "Verträge und Verbrauch", Level = 2 })).ToHaveCountAsync(1);
+        await Assertions.Expect(main.GetByRole(AriaRole.Heading, new() { Level = 3 })).ToHaveCountAsync(2);
+    }
+
+    [Fact]
     public async Task AddPage_LinksToUploadAndCamera()
     {
         await using var session = await server.OpenAsync("/hinzufuegen", SupportedCultures.German);

@@ -55,6 +55,9 @@ internal sealed class FakeCancellation
     /// <summary>Called with the running number of each preview request before it is answered; a test changes the page there.</summary>
     public Action<int, IPage>? OnPreview { get; set; }
 
+    /// <summary>Awaited with the running number of a preview request before it is answered: a test holds the answer until it is ready.</summary>
+    public Func<int, Task>? PreviewGate { get; set; }
+
     /// <summary>Delay of every preview answer, in addition to <see cref="PreviewDelayMs"/>.</summary>
     public int AllPreviewsDelayMs { get; set; }
 
@@ -116,7 +119,13 @@ internal sealed class FakeCancellation
         var text = $"{body.Sender.Name}\n{body.Sender.Street}\n\nKündigung ({body.Kind})\n\nKunde: {body.CustomerNumber}";
         if (!create)
         {
-            OnPreview?.Invoke(++PreviewCount, request.Frame.Page);
+            var number = ++PreviewCount;
+            OnPreview?.Invoke(number, request.Frame.Page);
+            if (PreviewGate is { } gate)
+            {
+                await gate(number);
+            }
+
             if (PreviewDelayMs.TryGetValue(body.Kind, out var delay))
             {
                 await Task.Delay(delay);

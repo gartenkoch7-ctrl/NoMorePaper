@@ -150,7 +150,10 @@
     color: var(--nmp-text-variant);
 }
 
+.settings-contracts > h2 {
+    margin: var(--nmp-space-xl) 0 var(--nmp-space-md);
+}
+
 .kd-settings {
     max-width: 36rem;
-    margin-top: var(--nmp-space-xl);
 }

@@ -21,8 +21,11 @@
 </ul>
 
 @* Section "Verträge und Verbrauch" (Stitch 22h); each track adds its own component below. *@
-<NoMorePaper.Web.Client.Cancellation.SenderSettings />
-<NoMorePaper.Web.Client.Supply.Alerts.AlertSettingsSection />
+<section class="settings-contracts" aria-labelledby="settings-contracts-heading">
+    <MudText Typo="Typo.h2" HtmlTag="h2" id="settings-contracts-heading">@L["SettingsContractsGroup"]</MudText>
+    <NoMorePaper.Web.Client.Cancellation.SenderSettings />
+    <NoMorePaper.Web.Client.Supply.Alerts.AlertSettingsSection />
+</section>
 
 @code {
     private static RenderFragment Tile(string href, string icon, string title, string text) =>

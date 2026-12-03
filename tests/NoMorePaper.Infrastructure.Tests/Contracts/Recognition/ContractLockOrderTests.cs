@@ -40,7 +40,7 @@ public sealed class ContractLockOrderTests(PostgresFixture postgres)
             await holder.Database.ExecuteSqlAsync($"SELECT 1 FROM contracts WHERE id = {contract.Id} FOR UPDATE", Ct);
             var stage = queue.CompleteContractsAsync(claim, plan, Ct);
 
-            await Task.Delay(TimeSpan.FromSeconds(1.5), Ct);
+            await WaitUntilABackendWaitsForALockAsync(data);
             Assert.False(stage.IsCompleted);
 
             // The discard deletes the link now: were the stage holding the link while waiting for the contract, this would
@@ -50,6 +50,26 @@ public sealed class ContractLockOrderTests(PostgresFixture postgres)
 
             await transaction.CommitAsync(Ct);
             Assert.Equal(ContractsCommit.Changed, await stage.WaitAsync(TimeSpan.FromSeconds(30), Ct));
+        }
+    }
+
+    // The stage is certainly blocked on the contract row once its backend shows a lock wait; a fixed delay would only guess.
+    private static async Task WaitUntilABackendWaitsForALockAsync(QueueDatabase data)
+    {
+        await using var probe = data.Context();
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        while (true)
+        {
+            var waiting = await probe.Database.SqlQuery<int>(
+                $"SELECT count(*)::int AS \"Value\" FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'")
+                .SingleAsync(Ct);
+            if (waiting > 0)
+            {
+                return;
+            }
+
+            Assert.True(DateTime.UtcNow < deadline, "The stage never waited for the contract's lock.");
+            await Task.Delay(50, Ct);
         }
     }
 }

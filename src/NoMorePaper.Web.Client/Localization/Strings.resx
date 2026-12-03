@@ -2859,6 +2859,8 @@
   <data name="CalDisconnectedNote" xml:space="preserve">
     <value>Kalender getrennt.</value>
   </data>
+  <data name="TokMeterHeading" xml:space="preserve"><value>Zugangstoken für Messungen</value></data>
+  <data name="SettingsContractsGroup" xml:space="preserve"><value>Verträge und Verbrauch</value></data>
   <data name="TokHeading" xml:space="preserve">
     <value>Home Assistant</value>
   </data>
