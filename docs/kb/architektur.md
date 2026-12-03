@@ -108,7 +108,9 @@ M6 (ADR-0029), Stand Schritt 0:
   `Supply/` (`Commodity`, `Unit`, `Meter`, `Reading`, `ReadingPriority`, `Tariff`, `TariffPrices`, `PriceComponent`,
   `BillingPeriod`), Analysen rein in `Supply/Analysis/` (`PriceTrend`, `PrepaymentCheck`, `DailyUsageSeries`,
   `HighUsageDetector`, `ReadingConflict`). Infrastructure `Contracts/`, `Supply/`, `Accounts/` (Anschrift);
-  DTOs in `Contracts/Contracts/` und `Contracts/Supply/`, `/api/v1`-DTO `ReadingV1Dto`.
+  DTOs in `Contracts/Contracts/` und `Contracts/Supply/`, `/api/v1`-DTO `ReadingV1Dto`. CHECK24 (Spur F) als eigener
+  Feature-Ordner `Check24/` in Application (rein), Contracts (`PriceComparison*Dto`), Server und Web.Client
+  ([check24.md](check24.md)).
 - **Tabellen (Migration `Contracts`):** `contracts` (Besitzer ohne Fremdschlüssel wie `documents`), `contract_documents`
   (Schlüssel ist die Dokument-Id: ein Dokument gehört zu höchstens einem Vertrag), `meters` (eindeutig je Vertrag),
   `readings` (eindeutig je Zähler und Tag), `tariffs` (eindeutig je Vertrag und erstem Tag), `contract_price_alerts`, `account_postal_addresses` (eine Zeile

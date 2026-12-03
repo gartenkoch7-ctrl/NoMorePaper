@@ -2955,4 +2955,82 @@
   <data name="TokRevokedNote" xml:space="preserve">
     <value>Access key revoked.</value>
   </data>
+  <data name="C24Title" xml:space="preserve">
+    <value>Compare tariffs at CHECK24</value>
+  </data>
+  <data name="C24Intro" xml:space="preserve">
+    <value>Only a link is opened. NoMorePaper passes on only commodity, yearly consumption and postcode: no name, no provider, no tariff.</value>
+  </data>
+  <data name="C24Commodity" xml:space="preserve">
+    <value>Commodity</value>
+  </data>
+  <data name="C24CommodityElectricity" xml:space="preserve">
+    <value>Electricity</value>
+  </data>
+  <data name="C24CommodityGas" xml:space="preserve">
+    <value>Gas</value>
+  </data>
+  <data name="C24CommodityWater" xml:space="preserve">
+    <value>Water</value>
+  </data>
+  <data name="C24CommodityDistrictHeating" xml:space="preserve">
+    <value>District heating</value>
+  </data>
+  <data name="C24Consumption" xml:space="preserve">
+    <value>Yearly consumption</value>
+  </data>
+  <data name="C24Kwh" xml:space="preserve">
+    <value>kWh</value>
+  </data>
+  <data name="C24PostalCode" xml:space="preserve">
+    <value>Postcode</value>
+  </data>
+  <data name="C24ConsumptionInvalid" xml:space="preserve">
+    <value>Error: Please enter the yearly consumption as a number in kWh, at least 1 kWh.</value>
+  </data>
+  <data name="C24PostalCodeInvalid" xml:space="preserve">
+    <value>Error: The postcode has exactly 5 digits.</value>
+  </data>
+  <data name="C24ValuesInvalid" xml:space="preserve">
+    <value>Error: The values do not fit together. Please enter the yearly consumption in kWh.</value>
+  </data>
+  <data name="C24AddressLabel" xml:space="preserve">
+    <value>This address will open</value>
+  </data>
+  <data name="C24Check" xml:space="preserve">
+    <value>Please check</value>
+  </data>
+  <data name="C24Converted" xml:space="preserve">
+    <value>Converted from m³ at {0} kWh per m³, please check.</value>
+  </data>
+  <data name="C24ConvertedFromBill" xml:space="preserve">
+    <value>Converted from m³ at {0} kWh per m³ from the gas bill.</value>
+  </data>
+  <data name="C24FallbackTitle" xml:space="preserve">
+    <value>Not filled in</value>
+  </data>
+  <data name="C24Fallback" xml:space="preserve">
+    <value>Without yearly consumption and postcode the comparison opens empty. Please enter the values there by hand.</value>
+  </data>
+  <data name="C24FallbackAnnounced" xml:space="preserve">
+    <value>Not filled in: the comparison opens empty.</value>
+  </data>
+  <data name="C24PrefilledAnnounced" xml:space="preserve">
+    <value>The address now contains yearly consumption and postcode.</value>
+  </data>
+  <data name="C24NoComparisonTitle" xml:space="preserve">
+    <value>Water and district heating</value>
+  </data>
+  <data name="C24NoComparison" xml:space="preserve">
+    <value>There is no comparison for these.</value>
+  </data>
+  <data name="C24NoComparisonFor" xml:space="preserve">
+    <value>There is no comparison for {0}.</value>
+  </data>
+  <data name="C24Open" xml:space="preserve">
+    <value>Open comparison</value>
+  </data>
+  <data name="C24NewTab" xml:space="preserve">
+    <value>opens in a new tab</value>
+  </data>
 </root>
