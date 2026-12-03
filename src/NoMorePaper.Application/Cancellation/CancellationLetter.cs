@@ -14,6 +14,12 @@ namespace NoMorePaper.Application.Cancellation;
 /// <param name="Missing">Mandatory values that are empty, in the order of the form.</param>
 public sealed record CancellationLetter(CancellationKind Kind, string Text, IReadOnlyList<LetterField> Missing)
 {
+    /// <summary>
+    /// The effective date of the contract's newest price notice, whatever kind the letter is, so the page can say it beside the
+    /// price-rise kind; <c>null</c> without a notice. Only the price-rise letter puts it into its text.
+    /// </summary>
+    public DateOnly? PriceNoticeFrom { get; init; }
+
     /// <summary>Whether it can become a PDF.</summary>
     public bool IsComplete => Missing.Count == 0;
 

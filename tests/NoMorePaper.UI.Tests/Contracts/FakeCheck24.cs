@@ -25,19 +25,23 @@ internal sealed class FakeCheck24(PostalAddressDto? supplyPoint = null, PostalAd
 
     public static PostalAddressDto Address(string postalCode) => new("Anna Beispiel", "Musterweg 12", postalCode, "Beispielstadt");
 
+    /// <summary>How long the addresses call takes, so a test can click again while it runs.</summary>
+    public int AddressesDelayMs { get; set; }
+
     public async Task InstallAsync(IPage page)
     {
-        await page.RouteAsync(new Regex(@"/api/addresses$"), route =>
+        await page.RouteAsync(new Regex(@"/api/addresses$"), async route =>
         {
             AddressCalls++;
-            return AddressesStatus != 200
+            await Task.Delay(AddressesDelayMs);
+            await (AddressesStatus != 200
                 ? route.FulfillAsync(new RouteFulfillOptions { Status = AddressesStatus, ContentType = "application/problem+json", Body = "{}" })
                 : route.FulfillAsync(new RouteFulfillOptions
                 {
                     Status = 200,
                     ContentType = "application/json",
                     Body = JsonSerializer.Serialize(new AccountAddressesDto(sender, supplyPoint), _json),
-                });
+                }));
         });
         await page.RouteAsync(new Regex(@"/api/check24/link$"), LinkAsync);
     }

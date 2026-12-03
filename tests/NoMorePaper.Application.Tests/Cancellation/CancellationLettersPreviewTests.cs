@@ -22,6 +22,25 @@ public sealed class CancellationLettersPreviewTests
     [InlineData(true)]
     public async Task ThePriceIncreaseLetter_UsesTheNewestAlert_DismissedOrOld(bool dismissed)
     {
+        var answer = await PreviewAsync(dismissed, CancellationKind.PriceIncrease);
+
+        Assert.Contains("15.01.2026", answer.Letter!.Text, StringComparison.Ordinal);
+        Assert.Equal(new DateOnly(2026, 1, 15), answer.Letter.PriceNoticeFrom);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AnyKind_CarriesTheDateOfTheNewestPriceNotice(bool dismissed)
+    {
+        var answer = await PreviewAsync(dismissed, CancellationKind.Ordinary);
+
+        Assert.Equal(new DateOnly(2026, 1, 15), answer.Letter!.PriceNoticeFrom);
+        Assert.DoesNotContain("15.01.2026", answer.Letter.Text, StringComparison.Ordinal);
+    }
+
+    private static async Task<CancellationAnswer> PreviewAsync(bool dismissed, CancellationKind kind)
+    {
         var store = new FakeContractStore();
         var current = new FakeCurrentAccount();
         var contract = UtilityContract.Create(current.Id, isPrivate: false, Commodity.Electricity, "Stadtwerke", null, s_now);
@@ -41,8 +60,6 @@ public sealed class CancellationLettersPreviewTests
             new RecordingLogger<CancellationLetters>());
         var sender = new SenderProfile(new PostalAddress("Anna Beispiel", "Musterweg 12", "12345", "Beispielstadt"), null);
 
-        var answer = await letters.PreviewAsync(contract.Id, CancellationKind.PriceIncrease, sender, Ct);
-
-        Assert.Contains("15.01.2026", answer.Letter!.Text, StringComparison.Ordinal);
+        return await letters.PreviewAsync(contract.Id, kind, sender, Ct);
     }
 }

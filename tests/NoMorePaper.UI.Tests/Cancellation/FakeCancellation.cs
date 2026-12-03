@@ -46,7 +46,22 @@ internal sealed class FakeCancellation
     /// <summary>Answer of "GET addresses"; anything but 200 shows the load error.</summary>
     public int AddressesStatus { get; set; } = 200;
 
-    public static PostalAddressDto Sender => new("Anna Beispiel", "Musterweg 12", "12345", "Beispielstadt");
+    /// <summary>Effective date of the newest price notice the preview reports, whatever kind is previewed.</summary>
+    public DateOnly? PriceNoticeFrom { get; set; }
+
+    /// <summary>Number of preview requests so far.</summary>
+    public int PreviewCount { get; private set; }
+
+    /// <summary>Called with the running number of each preview request before it is answered; a test changes the page there.</summary>
+    public Action<int, IPage>? OnPreview { get; set; }
+
+    /// <summary>Delay of every preview answer, in addition to <see cref="PreviewDelayMs"/>.</summary>
+    public int AllPreviewsDelayMs { get; set; }
+
+    /// <summary>How many times "create" was asked.</summary>
+    public int CreateCount => Calls.Count(call => call.StartsWith("POST", StringComparison.Ordinal) && call.EndsWith("/cancellation", StringComparison.Ordinal));
+
+    public static PostalAddressDto Sender =>new("Anna Beispiel", "Musterweg 12", "12345", "Beispielstadt");
 
     public void SetSupplyPoint(PostalAddressDto supplyPoint) => Addresses = Addresses with { SupplyPoint = supplyPoint };
 
@@ -101,12 +116,14 @@ internal sealed class FakeCancellation
         var text = $"{body.Sender.Name}\n{body.Sender.Street}\n\nKündigung ({body.Kind})\n\nKunde: {body.CustomerNumber}";
         if (!create)
         {
+            OnPreview?.Invoke(++PreviewCount, request.Frame.Page);
             if (PreviewDelayMs.TryGetValue(body.Kind, out var delay))
             {
                 await Task.Delay(delay);
             }
 
-            await JsonAsync(route, 200, new CancellationPreviewDto(text, missing));
+            await Task.Delay(AllPreviewsDelayMs);
+            await JsonAsync(route, 200, new CancellationPreviewDto(text, missing, PriceNoticeFrom));
             return;
         }
 

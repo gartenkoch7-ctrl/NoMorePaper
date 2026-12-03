@@ -242,8 +242,9 @@ public sealed partial class CancellationPage
         CancellationKindDto.Ordinary => ThisContract?.NextCancellation is { } window
             ? L["KdOrdinaryHint", Date(window.EndsOn), Date(window.LastDay)]
             : L["KdOrdinaryUnknown"],
-        CancellationKindDto.PriceIncrease => _detail?.PriceAlert is { } alert
-            ? L["KdPriceHint", Date(alert.EffectiveFrom)]
+        // The letter names the newest notice (also a hidden or old one); the contract page's alert only covers a recent, visible one.
+        CancellationKindDto.PriceIncrease => (_preview?.PriceNoticeFrom ?? _detail?.PriceAlert?.EffectiveFrom) is { } since
+            ? L["KdPriceHint", Date(since)]
             : L["KdPriceUnknown"],
         _ => L["KdMoveHint"],
     };
