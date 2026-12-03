@@ -73,6 +73,9 @@ public sealed partial class EfDeadlineStore(AppDbContext db) : IDeadlineStore
     public Task<Deadline?> FindAsync(Guid deadlineId, CancellationToken cancellationToken) =>
         db.Deadlines.SingleOrDefaultAsync(deadline => deadline.Id == deadlineId, cancellationToken);
 
+    public async Task<IReadOnlyList<Deadline>> FindOfDocumentAsync(Guid documentId, CancellationToken cancellationToken) =>
+        await db.Deadlines.Where(deadline => deadline.DocumentId == documentId).ToListAsync(cancellationToken).ConfigureAwait(false);
+
     public Task AddAsync(Deadline deadline, CancellationToken cancellationToken)
     {
         db.Deadlines.Add(deadline);

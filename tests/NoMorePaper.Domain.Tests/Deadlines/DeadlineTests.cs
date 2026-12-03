@@ -115,6 +115,37 @@ public sealed class DeadlineTests
     }
 
     [Fact]
+    public void Change_KeepsTheOriginalKindAndDay_FromTheFirstChangeOfThem()
+    {
+        var deadline = Recognized();
+        var later = new DateOnly(2026, 12, 20);
+
+        deadline.Change(DeadlineKind.Payment, later, null, "Rechnung", s_at);
+        deadline.Change(DeadlineKind.Objection, later.AddDays(5), null, null, s_at);
+
+        Assert.Equal((DeadlineKind.Payment, s_due), (deadline.OriginalKind, deadline.OriginalDue));
+        Assert.True(deadline.Matches(DeadlineKind.Payment, s_due));
+        Assert.True(deadline.Matches(DeadlineKind.Objection, later.AddDays(5)));
+        Assert.False(deadline.Matches(DeadlineKind.Payment, later));
+        Assert.False(deadline.Matches(DeadlineKind.Objection, s_due));
+    }
+
+    [Fact]
+    public void Change_KeepsNothing_WhenKindAndDayStay_OrTheDeadlineWasAddedByHand()
+    {
+        var recognized = Recognized();
+        var manual = Deadline.CreateManual(s_document, DeadlineKind.Payment, s_due, null, null, s_at);
+
+        recognized.Change(DeadlineKind.Payment, s_due, null, "Anders beschrieben", s_at);
+        manual.Change(DeadlineKind.Cancellation, s_due.AddDays(1), null, null, s_at);
+
+        Assert.Equal(((DeadlineKind?)null, (DateOnly?)null), (recognized.OriginalKind, recognized.OriginalDue));
+        Assert.Equal(((DeadlineKind?)null, (DateOnly?)null), (manual.OriginalKind, manual.OriginalDue));
+        Assert.True(recognized.Matches(DeadlineKind.Payment, s_due));
+        Assert.False(manual.Matches(DeadlineKind.Payment, s_due));
+    }
+
+    [Fact]
     public void Change_RejectsInvalidValues_AndChangesNothing()
     {
         var deadline = Recognized();
@@ -123,6 +154,7 @@ public sealed class DeadlineTests
 
         Assert.True(deadline.IsAutomatic);
         Assert.Equal(DeadlineKind.Payment, deadline.Kind);
+        Assert.Null(deadline.OriginalKind);
     }
 
     [Theory]

@@ -64,6 +64,46 @@ public sealed class DeadlineReplaceTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Complete_DoesNotAddAgain_ARecognizedDeadlineAnEditorMoved_ButAddsTheDayOfAMovedManualOne()
+    {
+        var data = await QueueDatabase.CreateAsync(postgres, "queue_deadlines_replace_changed");
+        var id = await DeadlineJobAsync(data);
+        var dateChanged = Found(id, DeadlineKind.Payment, s_due);
+        dateChanged.Change(DeadlineKind.Payment, s_due.AddDays(5), null, null, s_start);
+        var kindChanged = Found(id, DeadlineKind.Objection, new DateOnly(2026, 12, 20));
+        kindChanged.Change(DeadlineKind.Submission, new DateOnly(2026, 12, 20), null, null, s_start);
+
+        // Added by hand, then moved: it was never recognized, so the finding of its first day is new.
+        var manualMoved = Deadline.CreateManual(id, DeadlineKind.Cancellation, new DateOnly(2027, 1, 31), null, null, s_start);
+        manualMoved.Change(DeadlineKind.Cancellation, new DateOnly(2027, 2, 28), null, null, s_start);
+        await AddAsync(data, dateChanged, kindChanged, manualMoved);
+        await using var db = data.Context();
+        var queue = data.Queue(db);
+        var claim = (await queue.ClaimNextAsync(QueueDatabase.LockFor, Ct))!;
+
+        // The same text read again: the model finds what it found before, and the changed values too.
+        Assert.True(await queue.CompleteDeadlinesAsync(
+            claim,
+            [
+                Found(id, DeadlineKind.Payment, s_due),
+                Found(id, DeadlineKind.Objection, new DateOnly(2026, 12, 20)),
+                Found(id, DeadlineKind.Payment, s_due.AddDays(5)),
+                Found(id, DeadlineKind.Cancellation, new DateOnly(2027, 1, 31)),
+            ],
+            Ct));
+
+        var stored = await DeadlinesAsync(data, id);
+        var added = Assert.Single(stored, deadline => deadline.IsAutomatic);
+        Assert.Equal((DeadlineKind.Cancellation, new DateOnly(2027, 1, 31)), (added.Kind, added.DueDate));
+        Assert.Equal(new[] { dateChanged.Id, kindChanged.Id, manualMoved.Id, added.Id }.Order(), stored.Select(deadline => deadline.Id).Order());
+        var date = stored.Single(deadline => deadline.Id == dateChanged.Id);
+        var kind = stored.Single(deadline => deadline.Id == kindChanged.Id);
+        Assert.Equal((DeadlineKind.Payment, s_due.AddDays(5), (DeadlineKind?)DeadlineKind.Payment, (DateOnly?)s_due), (date.Kind, date.DueDate, date.OriginalKind, date.OriginalDue));
+        Assert.Equal((DeadlineKind.Submission, (DeadlineKind?)DeadlineKind.Objection, (DateOnly?)new DateOnly(2026, 12, 20)), (kind.Kind, kind.OriginalKind, kind.OriginalDue));
+        Assert.Null(stored.Single(deadline => deadline.Id == manualMoved.Id).OriginalKind);
+    }
+
+    [Fact]
     public async Task Complete_ReplacesAnAutomaticDeadline_FoundAgainWithOtherValues()
     {
         var data = await QueueDatabase.CreateAsync(postgres, "queue_deadlines_replace_values");

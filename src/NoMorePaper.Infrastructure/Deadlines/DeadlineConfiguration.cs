@@ -41,6 +41,8 @@ internal sealed class DeadlineConfiguration : IEntityTypeConfiguration<Deadline>
         // No foreign key to users: like the document's owner, who checked it off outlives a removed member.
         builder.Property(deadline => deadline.DoneBy).HasColumnName("done_by");
         builder.Property(deadline => deadline.ChangedAt).HasColumnName("changed_at");
+        builder.Property(deadline => deadline.OriginalKind).HasColumnName("original_kind").HasConversion<string>().HasMaxLength(EnumLength);
+        builder.Property(deadline => deadline.OriginalDue).HasColumnName("original_due");
 
         builder.HasOne<Document>().WithMany().HasForeignKey(deadline => deadline.DocumentId).OnDelete(DeleteBehavior.Cascade);
 

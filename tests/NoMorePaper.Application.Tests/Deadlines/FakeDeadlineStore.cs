@@ -50,6 +50,9 @@ internal sealed class FakeDeadlineStore(FakeDocumentFieldsStore documents) : IDe
     public Task<Deadline?> FindAsync(Guid deadlineId, CancellationToken cancellationToken) =>
         Task.FromResult(Deadlines.Find(deadline => deadline.Id == deadlineId));
 
+    public Task<IReadOnlyList<Deadline>> FindOfDocumentAsync(Guid documentId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Deadline>>([.. Deadlines.Where(deadline => deadline.DocumentId == documentId)]);
+
     public Task AddAsync(Deadline deadline, CancellationToken cancellationToken)
     {
         Deadlines.Add(deadline);

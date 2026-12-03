@@ -21,21 +21,25 @@ public sealed class DeadlineChangeStoreTests(PostgresFixture postgres)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task AConfirmation_IsSaved_AndAnAddedDeadlineIsReadBack()
+    public async Task AConfirmation_IsSaved_AndAnAddedDeadlineIsReadBack_UnlessItWasRecognizedAlready()
     {
         await using var database = await AccountDatabase.CreateAsync(postgres, "deadlines_change");
         var admin = await database.AddAdminAsync();
         var document = await Seed.DocumentAsync(database.Db(), admin.Id, isPrivate: false);
         var recognized = Deadline.Recognize(document.Id, DeadlineKind.Payment, new DateOnly(2026, 12, 15), null, "Rechnung", null, s_now);
+        var automatic = Deadline.Recognize(document.Id, DeadlineKind.Objection, new DateOnly(2026, 12, 20), null, "Widerspruch", null, s_now);
         var seeding = database.Db();
-        seeding.Deadlines.Add(recognized);
+        seeding.Deadlines.AddRange(recognized, automatic);
         await seeding.SaveChangesAsync(Ct);
 
         Assert.Equal(ChangeOutcome.Changed, await Change(database, admin.Id).ConfirmAsync(recognized.Id, Ct));
         var added = await Add(database, admin.Id).AddAsync(document.Id, new DeadlineEdit(DeadlineKind.Other, new DateOnly(2027, 1, 1), null, "Neujahr"), Ct);
+        var known = await Add(database, admin.Id).AddAsync(document.Id, new DeadlineEdit(DeadlineKind.Objection, new DateOnly(2026, 12, 20), null, "Widerspruch"), Ct);
 
+        Assert.Equal((ChangeOutcome.Changed, (Guid?)automatic.Id, "Widerspruch"), (known.Outcome, known.Deadline?.Deadline.Id, known.Deadline?.Deadline.What));
         var stored = await new EfDeadlineStore(database.Db()).ForDocumentAsync(document.Id, admin.Id, Ct);
-        Assert.Equal(2, stored?.Count);
+        Assert.Equal(3, stored?.Count);
+        Assert.False(stored!.Single(view => view.Deadline.Id == automatic.Id).Deadline.IsAutomatic);
         Assert.False(stored!.Single(view => view.Deadline.Id == recognized.Id).Deadline.IsAutomatic);
         Assert.Equal((ChangeOutcome.Changed, added.Deadline?.Deadline.Id), (added.Outcome, stored!.Single(view => view.Deadline.Source == DeadlineSource.Manual).Deadline.Id));
         Assert.True(added.Deadline?.CanEdit);
