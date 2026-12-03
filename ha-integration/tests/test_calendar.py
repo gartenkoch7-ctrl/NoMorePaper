@@ -78,6 +78,7 @@ async def test_empty_calendar(
         json={"toReview": 0, "newDocuments7Days": 0, "openDeadlines": 0, "overdueDeadlines": 0},
     )
     aioclient_mock.get(f"{base}/deadlines", json=[])
+    aioclient_mock.get(f"{base}/contracts", json=[])
 
     await set_up(hass, entry)
 

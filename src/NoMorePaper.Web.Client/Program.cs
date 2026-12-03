@@ -48,6 +48,7 @@ builder.Services.AddScoped<NoMorePaper.Web.Client.Check24.Check24Api>();
 builder.Services.AddScoped<ReadingsApi>();
 builder.Services.AddScoped<HomeAssistantApi>();
 builder.Services.AddScoped<NoMorePaper.Web.Client.Cancellation.CancellationApi>();
+builder.Services.AddScoped<NoMorePaper.Web.Client.Supply.Alerts.AlertsApi>();
 builder.Services.AddScoped<NoMorePaper.Web.Client.Supply.History.HistoryApi>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ViewerInterop>();

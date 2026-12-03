@@ -3642,4 +3642,34 @@
   <data name="HistFirst" xml:space="preserve"><value>First value</value></data>
   <data name="HistUntil" xml:space="preserve"><value>{0} (until {1})</value></data>
   <data name="HistTargetNoFactor" xml:space="preserve"><value>Your target price is per cubic metre. Without a conversion factor (kWh per m³) on the meter it cannot be compared with the price per kWh.</value></data>
+  <data name="HnTitle" xml:space="preserve"><value>Notes</value></data>
+  <data name="HnLoading" xml:space="preserve"><value>Loading the notes.</value></data>
+  <data name="HnLoadError" xml:space="preserve"><value>The notes could not be loaded: {0}</value></data>
+  <data name="HnNone" xml:space="preserve"><value>No notes.</value></data>
+  <data name="HnKindPriceIncrease" xml:space="preserve"><value>Price increase</value></data>
+  <data name="HnKindHighUsage" xml:space="preserve"><value>High usage</value></data>
+  <data name="HnKindPrepaymentTooHigh" xml:space="preserve"><value>Prepayment too high</value></data>
+  <data name="HnKindPrepaymentTooLow" xml:space="preserve"><value>Prepayment too low</value></data>
+  <data name="HnKindReadingDue" xml:space="preserve"><value>Reading due</value></data>
+  <data name="HnPriceIncrease" xml:space="preserve"><value>Price increase announced from {0}.</value></data>
+  <data name="HnPriceIncreasePrices" xml:space="preserve"><value>Price increase from {0}: working price from {1} to {2} per unit, {3} more.</value></data>
+  <data name="HnHighUsage" xml:space="preserve"><value>On {0} the usage was {1}, {2} times the median of the 30 days before ({3}).</value></data>
+  <data name="HnPrepaymentHigh" xml:space="preserve"><value>The prepayment adds up to {0} a year, the last bill was {1}: {2} above.</value></data>
+  <data name="HnPrepaymentLow" xml:space="preserve"><value>The prepayment adds up to {0} a year, the last bill was {1}: {2} below.</value></data>
+  <data name="HnReadingDue" xml:space="preserve"><value>The meter should be read by {0}.</value></data>
+  <data name="HnSetTitle" xml:space="preserve"><value>Notes</value></data>
+  <data name="HnSetLoading" xml:space="preserve"><value>Loading the note settings.</value></data>
+  <data name="HnSetLoadError" xml:space="preserve"><value>The note settings could not be loaded: {0}</value></data>
+  <data name="HnSetPrice" xml:space="preserve"><value>Note on a price increase</value></data>
+  <data name="HnSetHigh" xml:space="preserve"><value>Note on high usage</value></data>
+  <data name="HnSetPrepayment" xml:space="preserve"><value>Note on a prepayment that does not fit</value></data>
+  <data name="HnSetReadingNote" xml:space="preserve"><value>The reminder for the reading date is always on.</value></data>
+  <data name="HnSetFactor" xml:space="preserve"><value>High usage threshold (multiple of the median)</value></data>
+  <data name="HnSetFactorHint" xml:space="preserve"><value>A number above 1 up to 100, for example 3.</value></data>
+  <data name="HnSetPercent" xml:space="preserve"><value>Prepayment deviation in percent</value></data>
+  <data name="HnSetPercentHint" xml:space="preserve"><value>A whole number from 1 to 500, for example 25.</value></data>
+  <data name="HnSetInvalidFactor" xml:space="preserve"><value>High usage threshold: please enter a number above 1 up to 100.</value></data>
+  <data name="HnSetInvalidPercent" xml:space="preserve"><value>Prepayment deviation: please enter a whole number from 1 to 500.</value></data>
+  <data name="HnSetSave" xml:space="preserve"><value>Save notes settings</value></data>
+  <data name="HnSetSaved" xml:space="preserve"><value>Note settings saved.</value></data>
 </root>

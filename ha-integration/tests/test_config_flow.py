@@ -89,6 +89,7 @@ async def test_reauth_replaces_the_token(
     aioclient_mock.clear_requests()
     aioclient_mock.get(f"{URL}/api/v1/summary", json=SUMMARY)
     aioclient_mock.get(f"{URL}/api/v1/deadlines", json=[])
+    aioclient_mock.get(f"{URL}/api/v1/contracts", json=[])
 
     flow = next(iter(entry.async_get_active_flows(hass, {config_entries.SOURCE_REAUTH})))
     shown = await hass.config_entries.flow.async_configure(flow["flow_id"])

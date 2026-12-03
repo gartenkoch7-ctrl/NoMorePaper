@@ -88,6 +88,7 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 - Belegt durch Spur F (CHECK24): Server 1790–1799 (`Check24Log`), Web.Client 4890–4899 (`Check24Log`, darin
   `Check24Handoff*`). Die CHECK24-Logik in Application ist rein (`Check24LinkBuilder`) und loggt nicht; darum liegen die
   ursprünglich in 6400–6499 geplanten `Check24Handoff*` im Web.Client, 6400–6499 bleibt der Kündigung.
+- Belegt durch Spur G (Hinweise): Server 1760–1763 (`AlertsLog`, aus dem Vertragsblock 1750–1799), Web.Client 4880–4884 (`AlertsClientLog`, aus dem Vertragsblock 4850–4899), Application 6310–6313 (`AlertsLog`).
 - Belegt durch Spur D (Verlauf): Server 1780–1789 (`HistoryLog`, aus dem Vertragsblock 1750–1799), Web.Client 4550–4559 (`HistoryClientLog`), Application 6300–6309 (`HistoryLog`).
 
 ## Katalog
@@ -128,6 +129,10 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 1750 | Debug | `Server/Contracts/ContractsLog` | Verträge aufgelistet: Anzahl Verträge, Anzahl Kostenzeilen |
 | 1751 | Information | `Server/Contracts/ContractsLog` | Vertragsanfrage beantwortet: Aktion (`create`, `edit`, `confirm`, `end`, `discard`, `link`, `unlink`, `cancellation-deadline`), Vertrags-Id, Ergebnis |
 | 1752 | Debug | `Server/Contracts/ContractsLog` | Vertrag gelesen: Vertrags-Id, gefunden ja/nein |
+| 1760 | Debug | `Server/Supply/Alerts/AlertsLog` | Hinweise eines Vertrags beantwortet (`GET /api/contracts/{id}/alerts`): Vertrags-Id, gefunden ja/nein, Anzahl Hinweise |
+| 1761 | Debug | `Server/Supply/Alerts/AlertsLog` | Hinweis-Einstellungen beantwortet (`GET`/`PUT /api/alert-settings`): Aktion, Ergebnis |
+| 1762 | Debug | `Server/Supply/Alerts/AlertsLog` | Hinweis-Einstellungen abgelehnt (400): Body ist keine vollständige Einstellung |
+| 1763 | Debug | `Server/Supply/Alerts/AlertsLog` | Verträge der Integrations-API beantwortet (`GET /api/v1/contracts`): Schlüssel-Id, Anzahl Verträge – nie Anbieter oder Beträge |
 | 1770 | Information | `Server/Cancellation/CancellationLog` | Kündigungsanfrage beantwortet (`preview`, `create`): Vertrags-Id, Ergebnis, Anzahl fehlender Pflichtangaben – nie Absender, Anschrift oder Text |
 | 1771 | Debug | `Server/Cancellation/CancellationLog` | Kündigungsanfrage abgelehnt (400): Body ist keine vollständige Anfrage |
 | 1772 | Debug | `Server/Cancellation/CancellationLog` | Anschriften-Anfrage (`get`, `put`) beantwortet: Ergebnis – nie Inhalte oder PLZ |
@@ -435,6 +440,11 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 4875 | Information | `Web.Client/Cancellation/CancellationLog` | Absender für Kündigungen gespeichert: gesetzt ja/nein |
 | 4876 | Warning | `Web.Client/Cancellation/CancellationLog` | Aufruf der Absender-Einstellungen fehlgeschlagen: Aktion (`load`, `save`) |
 | 4877 | Debug | `Web.Client/Cancellation/CancellationLog` | Absender-Einstellungen geladen: Absender vorhanden ja/nein |
+| 4880 | Debug | `Web.Client/Supply/Alerts/AlertsClientLog` | Hinweise eines Vertrags geladen (`ContractAlertsLoaded`): Anzahl |
+| 4881 | Warning | `Web.Client/Supply/Alerts/AlertsClientLog` | Hinweis-Aufruf fehlgeschlagen (`AlertsFailed`): Aktion (`load`, `settings-load`, `settings-save`); Status im Ereignis des API-Clients (4790) |
+| 4882 | Debug | `Web.Client/Supply/Alerts/AlertsClientLog` | Hinweis-Einstellungen geladen (`AlertSettingsLoaded`) |
+| 4883 | Information | `Web.Client/Supply/Alerts/AlertsClientLog` | Hinweis-Einstellungen gespeichert (`AlertSettingsSaved`): drei Schalter, nie die Schwellen |
+| 4884 | Debug | `Web.Client/Supply/Alerts/AlertsClientLog` | Hinweis-Einstellungen nicht gesendet (`AlertSettingsNotSent`): Feld als festes Wort |
 | 4890 | Debug | `Web.Client/Check24/Check24Log` | CHECK24-Dialog geöffnet (`Check24HandoffShown`): Sparte |
 | 4891 | Information | `Web.Client/Check24/Check24Log` | CHECK24-Vergleich im Browser geöffnet (`Check24HandoffOpened`): Sparte, Ergebnis (`Prefilled`, `Fallback`) – nie Verbrauch, PLZ oder Adresse |
 | 4892 | Information | `Web.Client/Check24/Check24Log` | Kein Vergleich für die Sparte (`Check24HandoffRejected`, Wasser/Fernwärme): Sparte, einmal je Dialog und Sparte |
@@ -654,6 +664,10 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 6405 | Debug | `Application/Cancellation/CancellationLog` | Anschriften des Kontos gelesen: Konto-Id |
 | 6406 | Warning | `Application/Cancellation/CancellationLog` | Speichern der Anschriften abgelehnt, ein Wert zu lang: Konto-Id |
 | 6300 | Debug | `Application/Supply/History/HistoryLog` | Verlauf gebaut: Vertrags-Id, Zeitraum, Ansicht, Schritt (Monat/Jahr), Anzahl Punkte, Zusammenfassung ja/nein – nie Preis, Verbrauch, Datum oder Anbieter |
+| 6310 | Debug | `Application/Supply/Alerts/AlertsLog` | Hinweise eines Vertrags berechnet: Vertrags-Id, Anzahl Hinweise – nie Beträge oder Anbieter |
+| 6311 | Information | `Application/Supply/Alerts/AlertsLog` | Hinweis-Einstellungen gespeichert: Konto-Id, drei Schalter (nie die Schwellen) |
+| 6312 | Information | `Application/Supply/Alerts/AlertsLog` | Hinweis-Einstellungen abgelehnt, Schwelle außerhalb des Bereichs: Konto-Id |
+| 6313 | Debug | `Application/Supply/Alerts/AlertsLog` | Verträge für die Integrations-API gelistet: Konto-Id, Anzahl |
 
 Web.Client: Die Ereignisse erscheinen nur in der Browser-Konsole und enthalten nur Sprachkürzel,
 Größen, Anzahlen, Statuscodes, Dauern und technische Fehlernamen – nie Dateinamen, Titel,

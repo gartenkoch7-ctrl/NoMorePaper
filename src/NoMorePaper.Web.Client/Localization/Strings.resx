@@ -3642,4 +3642,34 @@
   <data name="HistFirst" xml:space="preserve"><value>Erster Wert</value></data>
   <data name="HistUntil" xml:space="preserve"><value>{0} (bis {1})</value></data>
   <data name="HistTargetNoFactor" xml:space="preserve"><value>Dein Wunschpreis gilt je Kubikmeter. Ohne Umrechnungsfaktor (kWh je m³) am Zähler lässt er sich nicht mit dem Preis je kWh vergleichen.</value></data>
+  <data name="HnTitle" xml:space="preserve"><value>Hinweise</value></data>
+  <data name="HnLoading" xml:space="preserve"><value>Die Hinweise werden geladen.</value></data>
+  <data name="HnLoadError" xml:space="preserve"><value>Die Hinweise konnten nicht geladen werden: {0}</value></data>
+  <data name="HnNone" xml:space="preserve"><value>Keine Hinweise.</value></data>
+  <data name="HnKindPriceIncrease" xml:space="preserve"><value>Preiserhöhung</value></data>
+  <data name="HnKindHighUsage" xml:space="preserve"><value>Hoher Verbrauch</value></data>
+  <data name="HnKindPrepaymentTooHigh" xml:space="preserve"><value>Abschlag zu hoch</value></data>
+  <data name="HnKindPrepaymentTooLow" xml:space="preserve"><value>Abschlag zu niedrig</value></data>
+  <data name="HnKindReadingDue" xml:space="preserve"><value>Ablesung fällig</value></data>
+  <data name="HnPriceIncrease" xml:space="preserve"><value>Preiserhöhung ab {0} angekündigt.</value></data>
+  <data name="HnPriceIncreasePrices" xml:space="preserve"><value>Preiserhöhung ab {0}: Arbeitspreis von {1} auf {2} je Einheit, das sind {3} mehr.</value></data>
+  <data name="HnHighUsage" xml:space="preserve"><value>Am {0} lag der Verbrauch bei {1}, das {2}-Fache des Medians der 30 Tage davor ({3}).</value></data>
+  <data name="HnPrepaymentHigh" xml:space="preserve"><value>Der Abschlag ergibt {0} im Jahr, die letzte Abrechnung lag bei {1}: {2} darüber.</value></data>
+  <data name="HnPrepaymentLow" xml:space="preserve"><value>Der Abschlag ergibt {0} im Jahr, die letzte Abrechnung lag bei {1}: {2} darunter.</value></data>
+  <data name="HnReadingDue" xml:space="preserve"><value>Der Zähler sollte bis zum {0} abgelesen werden.</value></data>
+  <data name="HnSetTitle" xml:space="preserve"><value>Hinweise</value></data>
+  <data name="HnSetLoading" xml:space="preserve"><value>Die Einstellungen für Hinweise werden geladen.</value></data>
+  <data name="HnSetLoadError" xml:space="preserve"><value>Die Einstellungen für Hinweise konnten nicht geladen werden: {0}</value></data>
+  <data name="HnSetPrice" xml:space="preserve"><value>Hinweis bei Preiserhöhung</value></data>
+  <data name="HnSetHigh" xml:space="preserve"><value>Hinweis bei hohem Verbrauch</value></data>
+  <data name="HnSetPrepayment" xml:space="preserve"><value>Hinweis bei unpassendem Abschlag</value></data>
+  <data name="HnSetReadingNote" xml:space="preserve"><value>Die Erinnerung an den Ablesetermin gibt es immer.</value></data>
+  <data name="HnSetFactor" xml:space="preserve"><value>Schwelle hoher Verbrauch (Vielfaches des Medians)</value></data>
+  <data name="HnSetFactorHint" xml:space="preserve"><value>Eine Zahl über 1 bis 100, zum Beispiel 3.</value></data>
+  <data name="HnSetPercent" xml:space="preserve"><value>Abweichung Abschlag in Prozent</value></data>
+  <data name="HnSetPercentHint" xml:space="preserve"><value>Eine ganze Zahl von 1 bis 500, zum Beispiel 25.</value></data>
+  <data name="HnSetInvalidFactor" xml:space="preserve"><value>Schwelle hoher Verbrauch: bitte eine Zahl über 1 bis 100 eingeben.</value></data>
+  <data name="HnSetInvalidPercent" xml:space="preserve"><value>Abweichung Abschlag: bitte eine ganze Zahl von 1 bis 500 eingeben.</value></data>
+  <data name="HnSetSave" xml:space="preserve"><value>Hinweise speichern</value></data>
+  <data name="HnSetSaved" xml:space="preserve"><value>Einstellungen für Hinweise gespeichert.</value></data>
 </root>

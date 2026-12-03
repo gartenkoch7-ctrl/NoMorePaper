@@ -54,7 +54,15 @@ Home Assistant prüft beides sofort. Fragt die Integration alle 5 Minuten ab.
 | Sensor „Überfällige Fristen“ | offene Fristen, deren Tag vorbei ist |
 | Sensor „Nächste Frist“ | Datum der nächsten Frist; Attribute `title`, `kind`, `link` |
 | Sensor „Erinnerungen heute“ | Zahl der Fristen, an die heute erinnert wird; Attribut `deadlines` mit Titel, Art, Datum, Link |
+| Sensor „Strompreis / Gaspreis / … <Anbieter>“ | aktueller Arbeitspreis brutto je aktivem Vertrag in ct/kWh (Wasser ct/m³) |
+| Sensor „… Kosten dieses Jahr <Anbieter>“ | Jahreskosten des laufenden Jahres in der Vertragswährung; Attribut `estimated` (Hochrechnung) |
+| Sensor „… Tage bis Kündigungsfrist <Anbieter>“ | Tage bis zum letzten Kündigungstag; unbekannt, wenn keiner ansteht; Attribut `cancellation_date` |
 | Kalender „NoMorePaper Fristen“ | alle Fristen der nächsten 60 Tage als Ereignisse |
+
+Die Vertragssensoren entstehen je aktivem Vertrag (private nur, wenn der Schlüssel private Dokumente sehen darf)
+und werden „nicht verfügbar“, sobald der Vertrag endet. „Kosten dieses Jahr“ ist die Hochrechnung aus dem
+Abschlag (`estimated` ist dann wahr). Ein älterer NoMorePaper-Server ohne Vertragsendpunkt
+(`/api/v1/contracts`) liefert einfach keine Vertragssensoren.
 
 Die Werte „Erinnerungen heute“ und „Nächste Frist“ rechnen mit dem Tag in Home Assistant und
 ändern sich um Mitternacht mit der nächsten Abfrage (bis zu 5 Minuten später).

@@ -29,6 +29,12 @@ internal sealed class FakeContractStore : IContractStore
         return contract;
     }
 
+    /// <summary>A contract with its meter, tariffs and readings as they are (for the notes and the integration list).</summary>
+    public void AddBundle(ContractBundle bundle) => _bundles.Add(bundle);
+
+    /// <summary>The announced price increase every contract answers with, if any.</summary>
+    public PriceAlertView? PriceAlert { get; set; }
+
     public IReadOnlyList<UtilityContract> Contracts => [.. _bundles.Select(bundle => bundle.Contract)];
 
     public Task<IReadOnlyList<ContractBundle>> ListVisibleAsync(Guid viewerId, CancellationToken cancellationToken) =>
@@ -41,7 +47,7 @@ internal sealed class FakeContractStore : IContractStore
         Task.FromResult<IReadOnlyList<ContractDocumentView>>([.. Documents]);
 
     public Task<PriceAlertView?> OpenPriceAlertAsync(Guid contractId, CancellationToken cancellationToken) =>
-        Task.FromResult<PriceAlertView?>(null);
+        Task.FromResult(PriceAlert);
 
     public Task<UtilityContract?> FindAsync(Guid contractId, Guid viewerId, CancellationToken cancellationToken) =>
         Task.FromResult(_bundles.Select(bundle => bundle.Contract).FirstOrDefault(contract => contract.Id == contractId && Sees(contract, viewerId)));

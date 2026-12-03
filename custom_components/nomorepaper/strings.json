@@ -39,7 +39,22 @@
       "open_deadlines": { "name": "Open deadlines" },
       "overdue_deadlines": { "name": "Overdue deadlines" },
       "next_deadline": { "name": "Next deadline" },
-      "reminders_today": { "name": "Reminders today" }
+      "reminders_today": { "name": "Reminders today" },
+      "contract_price_electricity": { "name": "Electricity price {provider}" },
+      "contract_price_gas": { "name": "Gas price {provider}" },
+      "contract_price_water": { "name": "Water price {provider}" },
+      "contract_price_districtheating": { "name": "District heating price {provider}" },
+      "contract_price_other": { "name": "Contract price {provider}" },
+      "contract_year_cost_electricity": { "name": "Electricity cost this year {provider}" },
+      "contract_year_cost_gas": { "name": "Gas cost this year {provider}" },
+      "contract_year_cost_water": { "name": "Water cost this year {provider}" },
+      "contract_year_cost_districtheating": { "name": "District heating cost this year {provider}" },
+      "contract_year_cost_other": { "name": "Contract cost this year {provider}" },
+      "contract_cancellation_days_electricity": { "name": "Electricity days to cancellation {provider}" },
+      "contract_cancellation_days_gas": { "name": "Gas days to cancellation {provider}" },
+      "contract_cancellation_days_water": { "name": "Water days to cancellation {provider}" },
+      "contract_cancellation_days_districtheating": { "name": "District heating days to cancellation {provider}" },
+      "contract_cancellation_days_other": { "name": "Contract days to cancellation {provider}" }
     },
     "calendar": {
       "deadlines": { "name": "NoMorePaper deadlines" }

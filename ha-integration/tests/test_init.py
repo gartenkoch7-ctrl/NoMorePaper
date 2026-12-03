@@ -58,6 +58,7 @@ async def test_polls_every_five_minutes(
 ) -> None:
     aioclient_mock.get(f"{URL}/api/v1/summary", json=SUMMARY)
     aioclient_mock.get(f"{URL}/api/v1/deadlines", json=DEADLINES)
+    aioclient_mock.get(f"{URL}/api/v1/contracts", json=[])
     await set_up(hass, entry)
     calls = aioclient_mock.call_count
 
@@ -65,7 +66,7 @@ async def test_polls_every_five_minutes(
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
 
-    assert aioclient_mock.call_count == calls + 2
+    assert aioclient_mock.call_count == calls + 3
 
 
 @pytest.mark.parametrize("failure", [401, 500])

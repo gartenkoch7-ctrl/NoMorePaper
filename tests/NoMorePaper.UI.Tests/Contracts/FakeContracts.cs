@@ -98,6 +98,12 @@ internal sealed class FakeContracts(params ContractDetailDto[] contracts)
         var action = parts.Length > 1 ? parts[1] : string.Empty;
         if (request.Method == "GET")
         {
+            // The notes of track G come from their own fake; here a contract simply has none.
+            if (action == "alerts")
+            {
+                return JsonAsync(route, 200, Array.Empty<object>());
+            }
+
             return ReadStatus != 200 ? JsonAsync(route, ReadStatus, new { }) : id is null ? JsonAsync(route, 200, List()) : JsonAsync(route, 200, _items.First(item => item.Contract.Id == id));
         }
 
