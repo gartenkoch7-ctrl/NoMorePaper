@@ -105,18 +105,17 @@ public sealed class CancellationLetters(
         }
 
         var today = DeadlineClock.Today(time.GetUtcNow());
-        var alert = kind == CancellationKind.PriceIncrease
-            ? await contracts.LatestPriceAlertAsync(contractId, cancellationToken).ConfigureAwait(false)
-            : null;
+        // Read for every kind: the page names the date beside the price-rise kind; only that letter uses it in its text.
+        var alert = await contracts.LatestPriceAlertAsync(contractId, cancellationToken).ConfigureAwait(false);
         var input = new LetterInput(
             sender,
             contract.Provider,
             contract.ContractNumber,
             contract.Commodity,
             kind == CancellationKind.Ordinary ? contract.NextCancellation(today)?.EndsOn : null,
-            alert?.EffectiveFrom,
+            kind == CancellationKind.PriceIncrease ? alert?.EffectiveFrom : null,
             today);
-        return (CancellationLetter.Compose(kind, input), null);
+        return (CancellationLetter.Compose(kind, input) with { PriceNoticeFrom = alert?.EffectiveFrom }, null);
     }
 
     // The provider is the user's data, so it may hold characters a file name must not: directory separators would cut it.

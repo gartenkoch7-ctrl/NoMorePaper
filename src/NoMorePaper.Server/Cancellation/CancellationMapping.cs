@@ -19,7 +19,7 @@ internal static class CancellationMapping
     }
 
     public static CancellationPreviewDto ToPreviewDto(this CancellationLetter letter) =>
-        new(letter.Text, [.. letter.Missing.Select(field => (LetterFieldDto)(int)field)]);
+        new(letter.Text, [.. letter.Missing.Select(field => (LetterFieldDto)(int)field)], letter.PriceNoticeFrom);
 
     public static AccountAddressesDto ToDto(this AccountAddresses addresses) =>
         new(addresses.Sender?.ToDto(), addresses.SupplyPoint?.ToDto());

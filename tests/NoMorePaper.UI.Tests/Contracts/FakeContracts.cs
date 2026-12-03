@@ -41,6 +41,13 @@ internal sealed class FakeContracts(params ContractDetailDto[] contracts)
     /// <summary>A contract that another member decided or deleted meanwhile.</summary>
     public void Remove(Guid id) => _items.RemoveAll(item => item.Contract.Id == id);
 
+    /// <summary>A contract that another member ended meanwhile.</summary>
+    public void MarkEnded(Guid id)
+    {
+        var index = _items.FindIndex(item => item.Contract.Id == id);
+        _items[index] = _items[index] with { Contract = _items[index].Contract with { State = ContractStateDto.Ended, EndedOn = Today } };
+    }
+
     /// <summary>Gives a contract a price notice, as the server does for an announced rise.</summary>
     public void SetPriceAlert(Guid id, PriceAlertDto alert)
     {
