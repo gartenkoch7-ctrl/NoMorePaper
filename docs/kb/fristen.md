@@ -7,8 +7,12 @@ Plan: [M5-Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md). Stand:
 
 ## Modell (Domain, `Deadlines/`)
 - **`Deadline`** gehört zu **einem Dokument**. Felder: `Kind`, `DueDate`, `DueTime?` (nur Termin), `What?` (≤ 80 Zeichen),
-  `Amount?` (nur in der App, nie im Kalender), `State`, `Source`, `ConfirmedAt?`, `DoneAt?`/`DoneBy?`, `ChangedAt`.
-  Die Id (Guid v7) ist zugleich die Termin-UID `<id>@nomorepaper`.
+  `Amount?` (nur in der App, nie im Kalender), `State`, `Source`, `ConfirmedAt?`, `DoneAt?`/`DoneBy?`, `ChangedAt`,
+  `OriginalKind?`/`OriginalDue?`. Die Id (Guid v7) ist zugleich die Termin-UID `<id>@nomorepaper`.
+- **Erkannte Art + Datum merken:** Ändert jemand Art oder Datum einer **erkannten** Frist (`Change`), merkt sie sich beim
+  **ersten** solchen Ändern die erkannten Werte (`OriginalKind`/`OriginalDue`, Migration `DeadlineOriginalKey`, Spalten
+  `original_kind`/`original_due`, sonst leer; von Hand angelegte merken nichts). `Matches(kind, date)` gilt für Art + Datum
+  jetzt **oder** die erkannten.
 - **`DeadlineKind`** (feste Liste, nur additiv; gespeichert unter dem Namen): `Payment` (Zahlung), `Cancellation` (Kündigung),
   `Appointment` (Termin), `Expiry` (Ablauf), `Objection` (Widerspruch), `Submission` (Einreichen), `Other` (Sonstige).
   Deutsche Namen und Titel: `DeadlineTitle.KindName`.
@@ -49,8 +53,10 @@ Ablauf und Weichen: [verarbeitung.md](verarbeitung.md). Stufenfolge `Ocr → (Se
    Datum) werden zusammengeführt; höchstens 5.
 6. **Ersetzen** (`JobQueue.CompleteDeadlinesAsync`, Dokument zuerst sperren, dann Auftrag): Offene **automatische** Fristen, die
    die neue Antwort nicht wiederfindet, werden gelöscht (nur solche mit `DueDate ≥ heute − 60 Tage`); eine unveränderte
-   wiedergefundene behält ihre Zeile (Id = Termin-UID). Neue werden angelegt, außer es gibt schon Art + Datum (bestätigt,
-   eigen, erledigt, verworfen). Danach `documents.deadline_scan_at` gesetzt, Auftrag weg.
+   wiedergefundene behält ihre Zeile (Id = Termin-UID). Neue werden angelegt, außer eine behaltene Frist passt schon
+   (`Deadline.Matches`: Art + Datum jetzt oder wie erkannt; bestätigt, geändert, eigen, erledigt, verworfen). So
+   kommt eine erkannte „Zahlung 15.12.“, die jemand auf den 20.12. (oder eine andere Art) geändert hat, bei erneuter Erkennung
+   nicht zurück. Danach `documents.deadline_scan_at` gesetzt, Auftrag weg.
 7. Fehler wie bei der Erkennung wiederholt; nach dem letzten Versuch fällt nur der Auftrag weg, das Dokument bleibt fertig
    (`given_up`). Ein beschäftigtes LLM gibt den Auftrag zurück, ohne den Versuch zu zählen.
 
@@ -145,6 +151,17 @@ Entwürfe und Notizen: [Stitch 17–21](../ui/stitch/README.md); Bausteine: [obe
   „n überfällig“, Link „Alle Fristen“). Zählt alle offenen Fristen unabhängig von der Übernahme.
 - **Viewer:** Abschnitt „Fristen“ im Reiter „Angaben“ (`DocumentDeadlines`, kompakte Einträge, „Frist hinzufügen“ als Formular
   in der Seite).
+- **Von Hand anlegen, was schon erkannt ist** (`AddDeadline`, unter der Sperre des Dokuments): Hat das Dokument genau diese
+  Frist schon **offen und automatisch erkannt** (gleiche Art, gleiches Datum, gleiche Uhrzeit bzw. beide ohne; gleiche
+  Beschreibung, Groß-/Kleinschreibung egal, bzw. beide ohne; passen mehrere, die mit der kleinsten Id), entsteht keine zweite
+  (sonst zwei Termine im Kalender): Die erkannte wird **bestätigt**, mit der Beschreibung in der eingegebenen Schreibweise;
+  Quelle `Recognized` und Betrag bleiben. Antwort 201 mit dieser Frist (Log 5839); die Seite lädt die Liste neu, setzt den Fokus
+  darauf und sagt „Frist hinzugefügt“ an. Alles, was abweicht (andere Uhrzeit, andere oder nur auf einer Seite eine
+  Beschreibung), kann eine zweite Sache am
+  selben Tag sein (z. B. Miete und Nebenkosten) und wird angelegt; zusammenlegen würde Eingabe oder Erkanntes verlieren.
+  Bestätigte, geänderte, von Hand angelegte, erledigte und verworfene Fristen hindern nie. Kein 409: dessen Meldung
+  (`DlErrorConflict`, „Dokument wurde gerade geändert“) passt nicht, und eine eigene Meldung wäre eine UI-Änderung
+  (Stitch-Prozess). Offen: Punkt l.
 - **Konto:** Karte „Home Assistant“ (`ApiTokensCard`): Liste der Zugriffsschlüssel (Name, angelegt, zuletzt benutzt),
   „Neuer Schlüssel“ (Name + Schalter „auch meine privaten Fristen“), einmalige Anzeige mit „Kopieren“, „Widerrufen“ mit Rückfrage.
 - Web-API der App: `GET /api/deadlines?done=`, `GET /api/deadlines/upcoming`, `GET/POST /api/documents/{id}/deadlines`,
@@ -188,6 +205,29 @@ Bekannte Grenzen und Lücken am Ende der Umsetzung; keine ist ein Blocker.
   erst nach erneutem Laden der Seite.
 - **h) Die Seite „Fristen“ lädt immer alle erledigten** Fristen mit (`?done=true`) und blendet sie nur aus; bei sehr vielen
   erledigten Fristen wird die Antwort unnötig groß.
+- **i) Bearbeiten und Wieder öffnen ohne Dublettenprüfung:** Ändert jemand eine Frist auf Art + Datum einer anderen offenen
+  Frist desselben Dokuments (`ChangeDeadline.ChangeAsync`) oder öffnet eine erledigte wieder, neben der inzwischen eine gleiche
+  offene steht (`ReopenAsync`), gibt es beide, also auch zwei Termine. Von Hand gleiche Art + Datum neben einer bestätigten
+  anlegen geht absichtlich (siehe Oberfläche, „Von Hand anlegen“).
+- **j) Die Fristenstufe hält je Art und Tag eine Frist**, auch bei Terminen: zwei Termine am selben Tag zu verschiedenen
+  Uhrzeiten werden zusammengeführt (`DeadlineChecks`), und eine Erkennung legt keinen Termin an einem Tag an, an dem schon einer
+  steht (`Deadline.Matches` vergleicht keine Uhrzeit). Von Hand dürfen es zwei sein. Folge: Steht neben einer automatischen
+  eine von Hand angelegte gleicher Art + Datum (z. B. Miete und Nebenkosten), und die nächste Erkennung liefert die
+  automatische mit leicht anderen Werten, wird die alte gelöscht und die neue nicht angelegt (die von Hand passt) – die
+  automatische ist dann weg.
+- **k) Vor der Migration `DeadlineOriginalKey` geänderte Fristen** kennen ihre ursprüngliche Art + Datum nicht (Spalten leer,
+  der Wert war nie gespeichert): Erkennt die Stufe deren Text neu, kann die ursprünglich erkannte Frist noch einmal entstehen.
+  Betrifft nur Datenbanken, die M5 vor dieser Korrektur schon benutzt haben; ändert jemand so eine Frist danach noch einmal,
+  gilt der damals geänderte Wert als ursprünglich. Umgekehrt hält eine geänderte Frist ihre
+  ursprüngliche Art + Datum auch dann fern, wenn der Text sich wirklich ändert (z. B. eine angehängte Mahnung mit demselben
+  Tag) und auch erledigt oder verworfen, wie es eine bestätigte, erledigte oder verworfene Frist mit ihrem jetzigen Tag schon
+  immer tut. Eine **von Hand** angelegte Frist merkt sich nichts: Wird sie
+  verschoben, kann die Stufe ihren alten Tag als neue Frist anlegen (wie vor dieser Korrektur).
+- **l) Von Hand eine Frist gleicher Art + Datum mit anderer Beschreibung oder Uhrzeit** neben einer automatisch erkannten
+  ergibt zwei Fristen und zwei Termine (z. B. erkannt „Zahlung 15.12. Rechnung“, von Hand „Zahlung 15.12.“ ohne
+  Beschreibung). Ob das dieselbe Sache ist, weiß nur der Nutzer. Wird stattdessen die erkannte bestätigt, sagt die Seite
+  trotzdem „Frist hinzugefügt“, und der Client loggt `DocumentDeadlineAdded`. Eine Rückfrage oder eigene Meldung („Diese
+  Frist ist schon erkannt, bestätigt“) wäre eine UI-Änderung (Stitch) und ist offen.
 - Weitere Beobachtungen: Vergangene Termine und Abläufe stehen, solange niemand sie abhakt, in „Diese Woche“ bzw. „Später“ ohne
   eigene Kennzeichnung (sie zählen weder als offen noch als überfällig); die Live-Messung des Fristen-Testsatzes
   (`DeadlineLiveTests`, nur mit `NOMOREPAPER_TEST_OLLAMA`) ist noch nicht in [erkennung.md](erkennung.md) eingetragen;

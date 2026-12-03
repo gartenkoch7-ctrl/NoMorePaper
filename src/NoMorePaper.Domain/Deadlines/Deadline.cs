@@ -53,8 +53,25 @@ public sealed class Deadline
     /// <summary>Last change of any kind, in UTC.</summary>
     public DateTimeOffset ChangedAt { get; private set; }
 
+    /// <summary>
+    /// The kind it was recognized with, kept when an editor first changed kind or date; <c>null</c> while neither
+    /// changed and for a deadline added by hand (together with <see cref="OriginalDue"/>).
+    /// </summary>
+    public DeadlineKind? OriginalKind { get; private set; }
+
+    /// <summary>The day it was recognized with, kept with <see cref="OriginalKind"/>.</summary>
+    public DateOnly? OriginalDue { get; private set; }
+
     /// <summary>Recognized by the local LLM and nobody confirmed it yet: shown as "recognized automatically".</summary>
     public bool IsAutomatic => Source == DeadlineSource.Recognized && ConfirmedAt is null;
+
+    /// <summary>
+    /// Whether a recognition that finds <paramref name="kind"/> on <paramref name="dueDate"/> means this deadline:
+    /// its kind and day now, or those it was recognized with before an editor changed them (<see cref="OriginalKind"/>).
+    /// Such a finding is not added again.
+    /// </summary>
+    public bool Matches(DeadlineKind kind, DateOnly dueDate) =>
+        (Kind == kind && DueDate == dueDate) || (OriginalKind == kind && OriginalDue == dueDate);
 
     /// <summary>A deadline found by the local LLM; it counts at once but stays <see cref="IsAutomatic"/>.</summary>
     /// <exception cref="ArgumentException">A value is invalid, or a time is given for a kind other than an appointment.</exception>
@@ -115,12 +132,19 @@ public sealed class Deadline
 
     /// <summary>
     /// Sets kind, date, time and description as an editor chose them, in any state; it then counts as confirmed.
-    /// The amount stays as recognized.
+    /// The amount stays as recognized. The first change of a recognized kind or date keeps what was recognized
+    /// (<see cref="Matches"/>), so a new recognition of the same text does not add it a second time.
     /// </summary>
     /// <exception cref="ArgumentException">A value is invalid, or a time is given for a kind other than an appointment.</exception>
     public void Change(DeadlineKind kind, DateOnly dueDate, TimeOnly? dueTime, string? what, DateTimeOffset at)
     {
         var description = Validate(kind, dueTime, what);
+        if (Source == DeadlineSource.Recognized && OriginalKind is null && (kind != Kind || dueDate != DueDate))
+        {
+            OriginalKind = Kind;
+            OriginalDue = DueDate;
+        }
+
         Kind = kind;
         DueDate = dueDate;
         DueTime = dueTime;

@@ -225,6 +225,15 @@ namespace NoMorePaper.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("kind");
 
+                    b.Property<DateOnly?>("OriginalDue")
+                        .HasColumnType("date")
+                        .HasColumnName("original_due");
+
+                    b.Property<string>("OriginalKind")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("original_kind");
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasMaxLength(16)

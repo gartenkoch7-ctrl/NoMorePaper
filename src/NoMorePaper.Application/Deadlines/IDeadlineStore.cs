@@ -35,6 +35,9 @@ public interface IDeadlineStore
     /// </summary>
     Task<Deadline?> FindAsync(Guid deadlineId, CancellationToken cancellationToken);
 
+    /// <summary>All deadlines of the document in any state, tracked; call it after the document is locked, like <see cref="FindAsync"/>.</summary>
+    Task<IReadOnlyList<Deadline>> FindOfDocumentAsync(Guid documentId, CancellationToken cancellationToken);
+
     /// <summary>Adds a deadline to the change the document's lock opened.</summary>
     Task AddAsync(Deadline deadline, CancellationToken cancellationToken);
 

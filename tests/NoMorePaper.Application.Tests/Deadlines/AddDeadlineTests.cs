@@ -44,6 +44,68 @@ public sealed class AddDeadlineTests
     }
 
     [Fact]
+    public async Task ExactlyWhatWasRecognized_ConfirmsTheOpenAutomaticDeadline_InsteadOfASecondOne()
+    {
+        var document = _documents.Add(_current.Id, isPrivate: false);
+        var automatic = Deadline.Recognize(document.Id, s_edit.Kind, s_edit.DueDate, s_edit.DueTime, "elternabend", null, s_now);
+        _deadlines.Deadlines.Add(automatic);
+
+        var added = await _add.AddAsync(document.Id, s_edit, Ct);
+
+        Assert.Equal(ChangeOutcome.Changed, added.Outcome);
+        Assert.Same(automatic, Assert.Single(_deadlines.Deadlines));
+        Assert.Equal(automatic.Id, added.Deadline?.Deadline.Id);
+        Assert.Equal((false, DeadlineSource.Recognized, "Elternabend"), (automatic.IsAutomatic, automatic.Source, automatic.What));
+        Assert.Equal(1, _documents.Saves);
+        Assert.Equal([5839], _log.EventIds);
+    }
+
+    [Theory]
+    [InlineData(null, null, true)]
+    [InlineData(null, "  ", true)]
+    [InlineData(null, "Elternabend", false)]
+    [InlineData("Elternabend", null, false)]
+    public async Task ADescriptionOnOneSideOnly_MayBeAnotherMatter(string? recognized, string? entered, bool confirmed)
+    {
+        var document = _documents.Add(_current.Id, isPrivate: false);
+        var automatic = Deadline.Recognize(document.Id, s_edit.Kind, s_edit.DueDate, s_edit.DueTime, recognized, null, s_now);
+        _deadlines.Deadlines.Add(automatic);
+
+        var added = await _add.AddAsync(document.Id, s_edit with { What = entered }, Ct);
+
+        Assert.Equal(confirmed, automatic.Id == added.Deadline?.Deadline.Id);
+        Assert.Equal((confirmed ? 1 : 2, !confirmed, recognized), (_deadlines.Deadlines.Count, automatic.IsAutomatic, automatic.What));
+    }
+
+    [Fact]
+    public async Task ASecondDeadline_IsAdded_WhenTimeOrDescriptionDiffer_OrBesideAConfirmedDoneOrDismissedOne()
+    {
+        var document = _documents.Add(_current.Id, isPrivate: false);
+        var morning = Deadline.Recognize(document.Id, s_edit.Kind, s_edit.DueDate, new TimeOnly(9, 0), "Elternabend", null, s_now);
+        var allDay = Deadline.Recognize(document.Id, s_edit.Kind, s_edit.DueDate, null, "Elternabend", null, s_now);
+        var rent = Deadline.Recognize(document.Id, DeadlineKind.Payment, s_edit.DueDate, null, "Miete", null, s_now);
+        var confirmed = Deadline.Recognize(document.Id, DeadlineKind.Submission, s_edit.DueDate, null, null, null, s_now);
+        confirmed.Confirm(s_now);
+        var done = Deadline.Recognize(document.Id, DeadlineKind.Other, s_edit.DueDate, null, null, null, s_now);
+        done.MarkDone(_current.Id, s_now);
+        var dismissed = Deadline.Recognize(document.Id, DeadlineKind.Expiry, s_edit.DueDate, null, null, null, s_now);
+        dismissed.Dismiss(s_now);
+        _deadlines.Deadlines.AddRange([morning, allDay, rent, confirmed, done, dismissed]);
+
+        await _add.AddAsync(document.Id, s_edit, Ct);
+        await _add.AddAsync(document.Id, new DeadlineEdit(DeadlineKind.Payment, s_edit.DueDate, null, "Nebenkosten"), Ct);
+        foreach (var kind in new[] { DeadlineKind.Submission, DeadlineKind.Other, DeadlineKind.Expiry })
+        {
+            await _add.AddAsync(document.Id, new DeadlineEdit(kind, s_edit.DueDate, null, null), Ct);
+        }
+
+        Assert.Equal(11, _deadlines.Deadlines.Count);
+        Assert.All(new[] { morning, allDay, rent }, deadline => Assert.True(deadline.IsAutomatic));
+        Assert.Equal("Miete", rent.What);
+        Assert.Equal([5835, 5835, 5835, 5835, 5835], _log.EventIds);
+    }
+
+    [Fact]
     public async Task AMemberWhoOnlySeesTheDocument_IsForbidden_AndAnotherAccountsPrivateOneIsNotFound()
     {
         var shared = _documents.Add(Guid.CreateVersion7(), isPrivate: false);

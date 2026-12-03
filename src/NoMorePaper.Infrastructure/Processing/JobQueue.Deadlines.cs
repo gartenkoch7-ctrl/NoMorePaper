@@ -85,8 +85,9 @@ public sealed partial class JobQueue : IDeadlineQueue
     }
 
     // Only what this answer could have found again is replaced: a deadline found again unchanged keeps its row
-    // (its id is the calendar event's UID), and one too far in the past for the checks stays as it was. The caller
-    // holds the document's lock and saves.
+    // (its id is the calendar event's UID), and one too far in the past for the checks stays as it was. A finding
+    // is new only if no kept deadline matches it, also by the kind and day it had before an editor changed them
+    // (Deadline.Matches). The caller holds the document's lock and saves.
     private async Task ReplaceAutomaticDeadlinesAsync(Guid documentId, IReadOnlyList<Deadline> found, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var existing = await db.Deadlines.Where(deadline => deadline.DocumentId == documentId)
@@ -101,7 +102,7 @@ public sealed partial class JobQueue : IDeadlineQueue
         var kept = existing.Except(replaced).ToList();
         foreach (var deadline in own)
         {
-            if (!kept.Exists(other => other.Kind == deadline.Kind && other.DueDate == deadline.DueDate))
+            if (!kept.Exists(other => other.Matches(deadline.Kind, deadline.DueDate)))
             {
                 db.Deadlines.Add(deadline);
                 kept.Add(deadline);
