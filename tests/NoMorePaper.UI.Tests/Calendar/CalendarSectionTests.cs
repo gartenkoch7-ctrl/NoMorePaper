@@ -111,7 +111,6 @@ public sealed class CalendarSectionTests(ServerFixture server)
     }
 
     [Theory]
-    [InlineData(CalendarStatusDto.AuthFailed, "Letzter Abgleich fehlgeschlagen: Anmeldung abgelehnt")]
     [InlineData(CalendarStatusDto.Throttled, "iCloud bittet um eine Pause. Der Abgleich wird später fortgesetzt.")]
     [InlineData(CalendarStatusDto.Failing, "Letzter Abgleich fehlgeschlagen: Verbindung gestört. Es wird erneut versucht.")]
     public async Task Connected_ShowsTheFacts_AndAProblemInWords(CalendarStatusDto status, string problem)

@@ -12,7 +12,8 @@ namespace NoMorePaper.Web.Client.Calendar;
 
 /// <summary>
 /// "iCloud-Kalender" of the deadline settings (Stitch 18): loads the state, connects with Apple ID and
-/// app-specific password (checked by iCloud before anything is stored) and disconnects after a question. The
+/// app-specific password (checked by iCloud before anything is stored), connects again with a new password after
+/// a rejected sign-in and disconnects after a question. The
 /// password lives only in the field until it is sent; it is cleared after every attempt.
 /// </summary>
 public sealed partial class CalendarSection
@@ -43,9 +44,16 @@ public sealed partial class CalendarSection
 
     private bool Connected => _state is { Status: not CalendarStatusDto.NotConnected };
 
+    // After a refused sign-in only a new password helps: the form replaces the problem line.
+    private bool Rejected => _state?.Status == CalendarStatusDto.AuthFailed;
+
+    private string StatusKey => Rejected ? "CalStatusRejected" : Connected ? "CalStatusOk" : "CalStatusNone";
+
+    private string StatusIcon => Rejected ? Icons.Material.Outlined.WarningAmber
+        : Connected ? Icons.Material.Outlined.CheckCircle : Icons.Material.Outlined.LinkOff;
+
     private string? ProblemKey => _state?.Status switch
     {
-        CalendarStatusDto.AuthFailed => "CalProblemAuth",
         CalendarStatusDto.Throttled => "CalProblemThrottled",
         CalendarStatusDto.Failing => "CalProblemFailing",
         _ => null,
@@ -140,7 +148,14 @@ public sealed partial class CalendarSection
 
     private void AskDisconnect()
     {
+        if (_busy)
+        {
+            return;
+        }
+
         _error?.Clear();
+        _password = string.Empty;
+        _invalidField = null;
         _confirming = true;
     }
 
@@ -171,6 +186,7 @@ public sealed partial class CalendarSection
             }
 
             Logger.CalendarDisconnected();
+            _appleId = string.Empty;
             await ShowAsync("CalDisconnectedNote", AppleIdId);
         }
         finally

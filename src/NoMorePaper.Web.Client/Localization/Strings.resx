@@ -2790,8 +2790,14 @@
   <data name="CalEventCountOne" xml:space="preserve">
     <value>1 Termin im Kalender</value>
   </data>
-  <data name="CalProblemAuth" xml:space="preserve">
-    <value>Letzter Abgleich fehlgeschlagen: Anmeldung abgelehnt</value>
+  <data name="CalStatusRejected" xml:space="preserve">
+    <value>Anmeldung abgelehnt</value>
+  </data>
+  <data name="CalRejectedExplain" xml:space="preserve">
+    <value>Apple hat das App-spezifische Passwort abgelehnt. Gib ein neues ein, um die Verbindung zu erneuern.</value>
+  </data>
+  <data name="CalReconnect" xml:space="preserve">
+    <value>Neu verbinden</value>
   </data>
   <data name="CalProblemThrottled" xml:space="preserve">
     <value>iCloud bittet um eine Pause. Der Abgleich wird später fortgesetzt.</value>
