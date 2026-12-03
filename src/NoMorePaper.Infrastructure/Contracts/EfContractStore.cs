@@ -67,6 +67,9 @@ public sealed partial class EfContractStore(AppDbContext db) : IContractStore
         {
             foreach (var id in discarding)
             {
+                // The contract row first: a document linked by hand meanwhile waits here (its insert takes a share lock on
+                // the contract) and is then in the list the blocks are made from, or is refused by the foreign key.
+                await db.Database.ExecuteSqlAsync($"SELECT 1 FROM contracts WHERE id = {id} FOR UPDATE", cancellationToken).ConfigureAwait(false);
                 await db.Database.ExecuteSqlAsync(
                     $"INSERT INTO contract_link_blocks (document_id, blocked_at) SELECT document_id, now() FROM contract_documents WHERE contract_id = {id} ON CONFLICT (document_id) DO NOTHING",
                     cancellationToken).ConfigureAwait(false);

@@ -59,6 +59,15 @@ public sealed class ReviewContractValuesTests
     }
 
     [Fact]
+    public async Task AValueANewRunReplacedMeanwhile_IsNotFound_NotAServerError()
+    {
+        _store.SaveConflicts = true;
+
+        Assert.Equal(ChangeOutcome.NotFound, await _review.ConfirmTariffAsync(_contract.Id, _tariff.Id, Ct));
+        Assert.Equal(ChangeOutcome.NotFound, await _review.ConfirmReadingAsync(_contract.Id, _reading.Id, Ct));
+    }
+
+    [Fact]
     public async Task DismissPriceAlert_HidesIt_AndAnUnknownOneIsNotFound()
     {
         var alert = Guid.CreateVersion7();

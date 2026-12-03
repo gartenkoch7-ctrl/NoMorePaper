@@ -94,11 +94,11 @@ public sealed partial class JobQueue
 
             // A bill's row that still "needs review" is deleted by the next run of its document, so a weaker source's
             // value must never be turned into one (the old value would be lost). A bill that agrees with the stored value
-            // takes it over as checked: two sources agree. One that differs leaves the stored value in place, marked.
+            // confirms it (source stays): two sources agree. One that differs leaves the stored value in place, marked.
             var decision = ReadingConflict.Decide(old, ReadingSource.Invoice, value.Value, tolerance);
             if (decision.Replace && !decision.Conflict)
             {
-                old.Replace(value.Value, ReadingSource.Invoice, documentId, conflict: false, now);
+                // Source and document stay: the row is not the bill's, so a later discard of the bill must not take it along.
                 old.Confirm();
             }
             else if (decision.Conflict)

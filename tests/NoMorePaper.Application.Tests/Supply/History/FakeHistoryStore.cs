@@ -17,6 +17,9 @@ internal sealed class FakeHistoryStore(HistoryData data) : IContractStore
     public Task<IReadOnlyList<ContractDocumentView>> DocumentsAsync(Guid contractId, Guid viewerId, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
 
+    public Task<PriceAlertView?> LatestPriceAlertAsync(Guid contractId, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
     public Task<PriceAlertView?> OpenPriceAlertAsync(Guid contractId, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
 
@@ -38,7 +41,7 @@ internal sealed class FakeHistoryStore(HistoryData data) : IContractStore
     public Task<bool> UnlinkDocumentAsync(Guid contractId, Guid documentId, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
 
-    public Task<bool> ReleaseDocumentAsync(Guid documentId, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task<bool> ReleaseDocumentAsync(Guid documentId, bool documentIsShared, CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public Task<Tariff?> FindTariffAsync(Guid contractId, Guid tariffId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
@@ -50,4 +53,6 @@ internal sealed class FakeHistoryStore(HistoryData data) : IContractStore
     public Task ConfirmLinksAsync(Guid contractId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public Task SaveAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<bool> TrySaveAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 }

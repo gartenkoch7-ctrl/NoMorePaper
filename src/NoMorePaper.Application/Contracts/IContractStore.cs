@@ -22,6 +22,9 @@ public interface IContractStore
     /// <returns>The newest price increase of the contract that is not dismissed, or <c>null</c>.</returns>
     Task<PriceAlertView?> OpenPriceAlertAsync(Guid contractId, CancellationToken cancellationToken);
 
+    /// <returns>The newest price increase of the contract, dismissed or older than the display window too: the letter is about the increase, not the hint.</returns>
+    Task<PriceAlertView?> LatestPriceAlertAsync(Guid contractId, CancellationToken cancellationToken);
+
     /// <returns>The contract, tracked for <see cref="SaveAsync"/>, or <c>null</c> if it does not exist or the viewer may not see it.</returns>
     Task<UtilityContract?> FindAsync(Guid contractId, Guid viewerId, CancellationToken cancellationToken);
 
@@ -57,7 +60,7 @@ public interface IContractStore
     /// matched. Joins the caller's open transaction.
     /// </summary>
     /// <returns>Whether it was on a contract.</returns>
-    Task<bool> ReleaseDocumentAsync(Guid documentId, CancellationToken cancellationToken);
+    Task<bool> ReleaseDocumentAsync(Guid documentId, bool documentIsShared, CancellationToken cancellationToken);
 
     /// <returns>The tariff, tracked for <see cref="SaveAsync"/>, or <c>null</c> if it is not one of the contract.</returns>
     Task<Tariff?> FindTariffAsync(Guid contractId, Guid tariffId, CancellationToken cancellationToken);
@@ -74,4 +77,7 @@ public interface IContractStore
 
     /// <summary>Writes the tracked changes.</summary>
     Task SaveAsync(CancellationToken cancellationToken);
+
+    /// <summary>Writes the tracked changes of a check; <c>false</c> when a row was changed or deleted meanwhile (the next run of its document replaced it), nothing is written then.</summary>
+    Task<bool> TrySaveAsync(CancellationToken cancellationToken);
 }

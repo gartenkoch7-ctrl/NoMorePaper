@@ -47,6 +47,19 @@ public sealed class ContractDeadlineLookupTests
         Assert.Equal((_deadline.Id, 1), (detail!.CancellationDeadlineId, _deadlines.ForDocumentsCalls));
     }
 
+    [Theory]
+    [InlineData(90, true)]
+    [InlineData(91, false)]
+    public async Task GetContract_ShowsThePriceHint_UntilNinetyDaysAfterTheNewPricesApply(int daysSince, bool shown)
+    {
+        var effective = DateOnly.FromDateTime(s_now.UtcDateTime).AddDays(-daysSince);
+        _contracts.PriceAlert = new PriceAlertView(Guid.CreateVersion7(), _contract.Id, effective, 0.3m, 0.4m, null, null, null, "EUR", null, null);
+
+        var detail = await new GetContract(_contracts, _deadlines, _current, new FixedClock(s_now)).GetAsync(_contract.Id, Ct);
+
+        Assert.Equal(shown, detail!.PriceAlert is not null);
+    }
+
     [Fact]
     public async Task SetCancellationDeadline_AnswersWithTheOpenOne_AfterOneRead_AndAddsNothing()
     {

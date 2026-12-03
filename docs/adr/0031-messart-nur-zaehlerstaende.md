@@ -21,3 +21,10 @@ Alternative: eigene Verbrauchs-Zeilen je Rechnungszeitraum, verworfen wegen dopp
 ## Folgen
 Verbrauchsdiagramme rechnen aus Differenzen; ein Zähler ohne Stände zeigt keinen Verbrauch. Eine abweichende Entscheidung
 des Nutzers ersetzt dieses ADR, bevor er angenommen wird.
+
+## Ergänzung: Rangfolge bei Konflikt (M6-Review)
+ADR-0029 ordnet die Quellen Von Hand › Rechnung › Foto › Home Assistant. Die Umsetzung weicht in einem Punkt bewusst ab:
+Ein Rechnungswert **ersetzt** einen schwächeren Wert desselben Tages bei einem Konflikt nicht. Er würde als „zu prüfen“
+gespeichert und vom nächsten Lauf seiner Rechnung gelöscht, der ältere Wert ginge verloren. Stimmt er überein, bestätigt er
+den gespeicherten Wert (Quelle bleibt), weicht er ab, bleibt der gespeicherte Wert stehen und wird „zu prüfen“ markiert.
+Der Nutzer entscheidet in der Prüfung. Gilt zusammen mit der Entscheidung über die Messart.

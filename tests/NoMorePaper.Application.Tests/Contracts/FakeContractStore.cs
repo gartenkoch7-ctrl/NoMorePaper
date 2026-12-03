@@ -46,6 +46,11 @@ internal sealed class FakeContractStore : IContractStore
     public Task<IReadOnlyList<ContractDocumentView>> DocumentsAsync(Guid contractId, Guid viewerId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<ContractDocumentView>>([.. Documents]);
 
+    public PriceAlertView? DismissedPriceAlert { get; set; }
+
+    public Task<PriceAlertView?> LatestPriceAlertAsync(Guid contractId, CancellationToken cancellationToken) =>
+        Task.FromResult(PriceAlert ?? DismissedPriceAlert);
+
     public Task<PriceAlertView?> OpenPriceAlertAsync(Guid contractId, CancellationToken cancellationToken) =>
         Task.FromResult(PriceAlert);
 
@@ -86,8 +91,14 @@ internal sealed class FakeContractStore : IContractStore
     public Task<bool> UnlinkDocumentAsync(Guid contractId, Guid documentId, CancellationToken cancellationToken) =>
         Task.FromResult(Linked.RemoveAll(link => link == (contractId, documentId)) > 0);
 
-    public Task<bool> ReleaseDocumentAsync(Guid documentId, CancellationToken cancellationToken) =>
-        Task.FromResult(Linked.RemoveAll(link => link.Document == documentId) > 0);
+    /// <summary>What the last release was told about the document: whether it is shared after the hand-over.</summary>
+    public bool? ReleasedAsShared { get; private set; }
+
+    public Task<bool> ReleaseDocumentAsync(Guid documentId, bool documentIsShared, CancellationToken cancellationToken)
+    {
+        ReleasedAsShared = documentIsShared;
+        return Task.FromResult(Linked.RemoveAll(link => link.Document == documentId) > 0);
+    }
 
     public Task<Tariff?> FindTariffAsync(Guid contractId, Guid tariffId, CancellationToken cancellationToken) =>
         Task.FromResult(_bundles.Where(bundle => bundle.Contract.Id == contractId).SelectMany(bundle => bundle.Tariffs).FirstOrDefault(tariff => tariff.Id == tariffId));
@@ -115,6 +126,20 @@ internal sealed class FakeContractStore : IContractStore
     {
         ConfirmedLinks = true;
         return Task.CompletedTask;
+    }
+
+    /// <summary>Makes <see cref="TrySaveAsync"/> report a row lost to a newer run.</summary>
+    public bool SaveConflicts { get; set; }
+
+    public Task<bool> TrySaveAsync(CancellationToken cancellationToken)
+    {
+        if (SaveConflicts)
+        {
+            return Task.FromResult(false);
+        }
+
+        Saves++;
+        return Task.FromResult(true);
     }
 
     public Task SaveAsync(CancellationToken cancellationToken)

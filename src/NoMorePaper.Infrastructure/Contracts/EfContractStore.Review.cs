@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NoMorePaper.Domain.Contracts;
 using NoMorePaper.Domain.Supply;
 
 namespace NoMorePaper.Infrastructure.Contracts;
@@ -11,6 +12,8 @@ public sealed partial class EfContractStore
         var transaction = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
         await using (transaction.ConfigureAwait(false))
         {
+            // The document first, as the stage does: both delete the same unchecked values and deadlines.
+            await db.Database.ExecuteSqlAsync($"SELECT 1 FROM documents WHERE id = {documentId} FOR NO KEY UPDATE", cancellationToken).ConfigureAwait(false);
             var removed = await db.Set<ContractDocumentRow>().Where(link => link.ContractId == contractId && link.DocumentId == documentId)
                 .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false) > 0;
             if (!removed)
@@ -29,19 +32,43 @@ public sealed partial class EfContractStore
         }
     }
 
-    public async Task<bool> ReleaseDocumentAsync(Guid documentId, CancellationToken cancellationToken)
+    public async Task<bool> ReleaseDocumentAsync(Guid documentId, bool documentIsShared, CancellationToken cancellationToken)
     {
-        var unlinked = await db.Set<ContractDocumentRow>().Where(link => link.DocumentId == documentId)
-            .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false) > 0;
-        var unblocked = await db.Set<ContractLinkBlockRow>().Where(block => block.DocumentId == documentId)
-            .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false) > 0;
-        if (unlinked)
+        // A shared document on a shared contract stays visible to everybody who sees the contract: nothing to release.
+        if (documentIsShared && await db.Set<ContractDocumentRow>().AnyAsync(
+            link => link.DocumentId == documentId && db.Contracts.Any(contract => contract.Id == link.ContractId && !contract.IsPrivate), cancellationToken).ConfigureAwait(false))
         {
-            // The deadlines go with the next save of the caller.
-            await new ContractFindings(db).ForgetAsync(documentId, cancellationToken).ConfigureAwait(false);
+            return false;
         }
 
-        return unlinked || unblocked;
+        // The contract rows first, in the order of a discard (contract, then its links), so the two never wait for each other.
+        await db.Database.ExecuteSqlAsync(
+            $"SELECT id FROM contracts WHERE id IN (SELECT contract_id FROM contract_documents WHERE document_id = {documentId}) ORDER BY id FOR UPDATE",
+            cancellationToken).ConfigureAwait(false);
+        var contractIds = await db.Set<ContractDocumentRow>().Where(link => link.DocumentId == documentId).Select(link => link.ContractId)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        await db.Set<ContractDocumentRow>().Where(link => link.DocumentId == documentId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        var unblocked = await db.Set<ContractLinkBlockRow>().Where(block => block.DocumentId == documentId)
+            .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false) > 0;
+        if (contractIds.Count == 0)
+        {
+            return unblocked;
+        }
+
+        // The deadlines go with the next save of the caller. Checked values stay on the contract but no longer name a
+        // document the contract's owner may not see; a suggestion only this document made is dropped with its meter.
+        await new ContractFindings(db).ForgetAsync(documentId, cancellationToken).ConfigureAwait(false);
+        await db.Tariffs.Where(tariff => tariff.DocumentId == documentId).ExecuteUpdateAsync(set => set.SetProperty(tariff => tariff.DocumentId, (Guid?)null), cancellationToken).ConfigureAwait(false);
+        await db.Readings.Where(reading => reading.DocumentId == documentId).ExecuteUpdateAsync(set => set.SetProperty(reading => reading.DocumentId, (Guid?)null), cancellationToken).ConfigureAwait(false);
+        var orphans = db.Contracts.Where(contract => contractIds.Contains(contract.Id) && contract.State == ContractState.Suggested
+            && !db.Set<ContractDocumentRow>().Any(link => link.ContractId == contract.Id));
+        foreach (var id in await orphans.Select(contract => contract.Id).ToListAsync(cancellationToken).ConfigureAwait(false))
+        {
+            await new ContractFindings(db).RemoveAlertCancellationsAsync(id, cancellationToken).ConfigureAwait(false);
+        }
+
+        await orphans.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        return true;
     }
 
     public Task<Tariff?> FindTariffAsync(Guid contractId, Guid tariffId, CancellationToken cancellationToken) =>
@@ -63,9 +90,24 @@ public sealed partial class EfContractStore
         if (alert.DismissedAt is null)
         {
             alert.DismissedAt = at.ToUniversalTime();
-            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return await TrySaveAsync(cancellationToken).ConfigureAwait(false);
         }
 
         return true;
+    }
+
+    public async Task<bool> TrySaveAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // A new run of the document replaced the row meanwhile: what the person checked is gone, not a server error.
+            db.ChangeTracker.Clear();
+            return false;
+        }
     }
 }

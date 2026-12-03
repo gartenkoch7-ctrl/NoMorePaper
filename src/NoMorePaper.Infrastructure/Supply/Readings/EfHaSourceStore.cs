@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using NoMorePaper.Application.Supply.Readings;
 using NoMorePaper.Application.Supply.Readings.HomeAssistant;
 using NoMorePaper.Infrastructure.Persistence;
+using Npgsql;
 
 namespace NoMorePaper.Infrastructure.Supply.Readings;
 
@@ -39,7 +40,7 @@ public sealed class EfHaSourceStore(AppDbContext db) : IHaSourceStore
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             return true;
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation or PostgresErrorCodes.ForeignKeyViolation })
         {
             // The account was removed between the check and the insert (foreign key); nothing is kept.
             db.ChangeTracker.Clear();
@@ -102,7 +103,7 @@ public sealed class EfHaSourceStore(AppDbContext db) : IHaSourceStore
         {
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation or PostgresErrorCodes.ForeignKeyViolation })
         {
             // Two members assigned the meter at once (the contract is the key), or the account or contract is gone: the
             // one that lost is told as for a meter another member has, never as a server error.

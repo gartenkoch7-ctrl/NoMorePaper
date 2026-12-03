@@ -30,9 +30,9 @@ andere Spuren.
 | `DELETE /{id}` | 204; nur Vorschläge (sonst 409). Bestätigte Verträge werden beendet, nie gelöscht |
 | `POST /{id}/documents` | 204; ein Dokument gehört zu höchstens einem Vertrag (409), nicht sichtbares 404 |
 | `DELETE /{id}/documents/{documentId}` | 204 oder 404; löst das Dokument samt ungeprüfter Tarife, Rechnungswerte und Preishinweis, sperrt die erneute automatische Zuordnung (`contract_link_blocks`) |
-| `POST /{id}/tariffs/{tariffId}/confirm` | 204; prüft einen vorgeschlagenen Tarif des Vertrags (Besitzer; fremder Vertrag 404, sichtbar aber nicht Besitzer 403) |
-| `POST /{id}/readings/{readingId}/confirm` | 204; prüft einen Rechnungswert des Vertrags (gleiche Sichtbarkeit) |
-| `POST /{id}/price-alerts/{alertId}/dismiss` | 204; blendet den Preishinweis aus (ADR-0023 wie oben; Hinweis eines anderen Vertrags 404) |
+| `POST /{id}/tariffs/{tariffId}/confirm` | 204; prüft einen Tarif des Vertrags, der noch „zu prüfen“ ist (nur der Besitzer; unsichtbarer Vertrag oder fremder Tarif 404, sichtbar aber nicht Besitzer 403). Ersetzt ein Neulauf des Dokuments den Tarif währenddessen, 404 statt 500 |
+| `POST /{id}/readings/{readingId}/confirm` | 204; prüft einen Zählerstand des Vertrags (gleiche Sichtbarkeit und gleiche Antwort bei verlorenem Wert) |
+| `POST /{id}/price-alerts/{alertId}/dismiss` | 204; blendet den Preishinweis aus (ADR-0023 wie oben; Hinweis eines anderen Vertrags oder inzwischen ersetzter Hinweis 404) |
 | `POST /{id}/cancellation-deadline` | 201 mit `DeadlineDto` (Art Kündigung); gleiches Datum nochmal: dieselbe Frist |
 
 Statuscodes wie bei den Fristen: 400 ungültig oder fehlender Wert (strenger Leser `DeadlineRequestBody`), 403 gesehen, aber
