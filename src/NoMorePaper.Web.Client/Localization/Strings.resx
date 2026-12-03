@@ -2592,9 +2592,6 @@
   <data name="DlOverdueSinceOne" xml:space="preserve">
     <value>Überfällig seit 1 Tag</value>
   </data>
-  <data name="DlOverdue" xml:space="preserve">
-    <value>Überfällig</value>
-  </data>
   <data name="DlDone" xml:space="preserve">
     <value>Erledigt</value>
   </data>
@@ -2651,6 +2648,12 @@
   </data>
   <data name="DlErrorConflict" xml:space="preserve">
     <value>Das Dokument wurde gerade geändert. Die Liste wird neu geladen.</value>
+  </data>
+  <data name="DlErrorState" xml:space="preserve">
+    <value>Die Frist hat sich inzwischen geändert. Lade die Seite neu.</value>
+  </data>
+  <data name="DlLeadRange" xml:space="preserve">
+    <value>Der Vorlauf liegt zwischen 0 und 90 Tagen.</value>
   </data>
   <data name="DlAdd" xml:space="preserve">
     <value>Frist hinzufügen</value>

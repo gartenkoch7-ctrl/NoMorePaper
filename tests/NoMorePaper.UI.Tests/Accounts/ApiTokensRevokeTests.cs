@@ -123,6 +123,36 @@ public sealed class ApiTokensRevokeTests(ServerFixture server)
     }
 
     [Fact]
+    public async Task RevokingAnotherKey_BringsTheOneTimeKeyBack()
+    {
+        await using var session = await FakeApiTokens.Sample().OpenAsync(server);
+        var card = CardOf(session.Page);
+        await card.GetByRole(AriaRole.Textbox, new() { Name = "Name des Schlüssels" }).FillAsync("Flur");
+        await card.GetByRole(AriaRole.Button, new() { Name = "Neuen Schlüssel erstellen" }).ClickAsync();
+        await Assertions.Expect(card.GetByRole(AriaRole.Textbox, new() { Name = "Zugriffsschlüssel" })).ToBeVisibleAsync();
+
+        await card.GetByRole(AriaRole.Button, new() { Name = "Wohnzimmer-Tablet" }).ClickAsync();
+        await card.GetByRole(AriaRole.Group).GetByRole(AriaRole.Button, new() { Name = "Widerrufen", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(card.GetByRole(AriaRole.Textbox, new() { Name = "Zugriffsschlüssel" })).ToHaveValueAsync(FakeApiTokens.Secret);
+    }
+
+    [Fact]
+    public async Task RevokingTheNewKeyItself_DiscardsTheOneTimeKey()
+    {
+        await using var session = await FakeApiTokens.Sample().OpenAsync(server);
+        var card = CardOf(session.Page);
+        await card.GetByRole(AriaRole.Textbox, new() { Name = "Name des Schlüssels" }).FillAsync("Flur");
+        await card.GetByRole(AriaRole.Button, new() { Name = "Neuen Schlüssel erstellen" }).ClickAsync();
+        await Assertions.Expect(card.GetByRole(AriaRole.Textbox, new() { Name = "Zugriffsschlüssel" })).ToBeVisibleAsync();
+
+        await card.GetByRole(AriaRole.Button, new() { Name = "Flur" }).ClickAsync();
+        await card.GetByRole(AriaRole.Group).GetByRole(AriaRole.Button, new() { Name = "Widerrufen", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(card.GetByRole(AriaRole.Textbox, new() { Name = "Zugriffsschlüssel" })).ToHaveCountAsync(0);
+    }
+
+    [Fact]
     public async Task Revoke_OfAKeyThatIsGoneAlready_FailsLoudly_AndTheListIsReloaded()
     {
         var fake = FakeApiTokens.Sample();

@@ -40,7 +40,7 @@
     {
         @* Named with the date: several forms may be open, and each landmark needs its own name. *@
         <DeadlineEditForm Prefix="@DeadlineFocus.Form(Deadline.Id)" Kind="Deadline.Kind" DueDate="Deadline.DueDate"
-                          DueTime="Deadline.DueTime" What="@Deadline.What" Label="@($"{L["DlEdit"]}, {DateLong}")" AutoFocus="true" Busy="Busy"
+                          DueTime="Deadline.DueTime" What="@Deadline.What" Label="@($"{L["DlEdit"]}, {Sentence}, {DateLong}")" AutoFocus="true" Busy="Busy"
                           OnSave="values => OnSave.InvokeAsync(values)" OnCancel="() => Raise(DeadlineAction.CancelEdit)" />
     }
     else

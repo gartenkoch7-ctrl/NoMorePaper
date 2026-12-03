@@ -151,6 +151,23 @@ public sealed class CalendarSectionTests(ServerFixture server)
     }
 
     [Fact]
+    public async Task CancelWhileDisconnecting_ChangesNothing_TheCallFinishesAsAsked()
+    {
+        var fake = new FakeCalendar { State = FakeCalendar.Connected(), DisconnectDelay = TimeSpan.FromMilliseconds(4000) };
+        await using var session = await fake.OpenAsync(server);
+        var section = Section(session.Page);
+
+        await section.GetByRole(AriaRole.Button, new() { Name = "Trennen" }).ClickAsync();
+        var question = section.GetByRole(AriaRole.Group, new() { Name = "Kalender trennen?" });
+        await question.GetByRole(AriaRole.Button, new() { Name = "Trennen" }).ClickAsync();
+        await question.GetByRole(AriaRole.Button, new() { Name = "Abbrechen" }).ClickAsync();
+
+        await Assertions.Expect(question).ToBeVisibleAsync();
+        await Assertions.Expect(section.Locator(".cal-status")).ToHaveTextAsync("Nicht verbunden");
+        await Assertions.Expect(section.Locator(".live-region:not(.form-error)")).ToHaveTextAsync("Kalender getrennt.");
+    }
+
+    [Fact]
     public async Task DisconnectFailing_SaysSo_AndStaysConnected()
     {
         var fake = new FakeCalendar { State = FakeCalendar.Connected(), DisconnectStatus = 502 };
