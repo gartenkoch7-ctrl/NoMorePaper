@@ -1,0 +1,120 @@
+@using NoMorePaper.Contracts.Accounts
+@using NoMorePaper.Web.Client.Design
+
+@* "Home Assistant" of the account page (Stitch 21): the access keys that let Home Assistant read the deadlines.
+   A table of the keys, the form for a new one and, right after creating, the key once in a read-only field with
+   a copy button. Revoking asks inside the key's row. The key is only ever in this component's memory while it is
+   shown; it never reaches a log, a URL or an error text. The table roles are written out: the narrow layout
+   changes the display of the cells, which drops the native roles. *@
+<section class="account-card account-tokens" aria-labelledby="@ApiTokenFocus.Heading">
+    <MudText Typo="Typo.h3" HtmlTag="h2" id="@ApiTokenFocus.Heading" tabindex="-1">@L["TokHeading"]</MudText>
+    <p class="tok-intro">@L["TokIntro"]</p>
+    <LiveRegion @ref="_status" />
+    <LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+
+    @if (_loadError is not null)
+    {
+        <NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["TokLoadError", _loadError]">
+            <button type="button" id="@ApiTokenFocus.Retry" class="nmp-button" aria-disabled="@Disabled" @onclick="RetryAsync">@L["Retry"]</button>
+        </NoticeBox>
+    }
+    else if (_tokens is null)
+    {
+        <p role="status">@L["TokLoading"]</p>
+    }
+    else
+    {
+        @if (_tokens.Length == 0)
+        {
+            <p class="tok-empty">@L["TokEmpty"]</p>
+        }
+        else
+        {
+            <div class="tok-card">
+                <table class="tok-table" role="table">
+                    <caption>@L["TokCaption"]</caption>
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th scope="col" role="columnheader">@L["TokColName"]</th>
+                            <th scope="col" role="columnheader">@L["TokColCreated"]</th>
+                            <th scope="col" role="columnheader">@L["TokColLastUsed"]</th>
+                            <th scope="col" role="columnheader">@L["TokColPrivate"]</th>
+                            <th scope="col" role="columnheader">@L["TokColAction"]</th>
+                        </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                        @foreach (var token in _tokens)
+                        {
+                            <tr @key="token.Id" role="row">
+                                <th scope="row" role="rowheader">@token.Name</th>
+                                <td role="cell" data-label="@L["TokColCreated"]">@Day(token.CreatedAt)</td>
+                                <td role="cell" data-label="@L["TokColLastUsed"]">@(token.LastUsedAt is { } used ? Day(used) : L["TokNever"].Value)</td>
+                                <td role="cell" data-label="@L["TokColPrivate"]">
+                                    @if (token.IncludePrivate)
+                                    {
+                                        <span class="tok-private"><MudIcon Icon="@Icons.Material.Outlined.Lock" aria-hidden="true" />@L["TokYes"]</span>
+                                    }
+                                    else
+                                    {
+                                        @L["TokNo"]
+                                    }
+                                </td>
+                                <td role="cell">
+                                    <button type="button" id="@ApiTokenFocus.Revoke(token.Id)" class="nmp-button" aria-disabled="@Disabled"
+                                            aria-label="@L["TokRevokeFor", token.Name]" @onclick="() => AskRevoke(token)">@L["TokRevoke"]</button>
+                                </td>
+                            </tr>
+                            @if (_revoking?.Id == token.Id)
+                            {
+                                <tr @key="@("ask-" + token.Id)" role="row" class="tok-confirm-row">
+                                    <td role="cell" colspan="5">
+                                        <ConfirmBox Id="tok-revoke-confirm" HeadingLevel="3" Title="@L["TokRevokeQuestion", token.Name]"
+                                                    Text="@L["TokRevokeExplain"]" ConfirmLabel="@L["TokRevoke"]"
+                                                    OnConfirm="RevokeAsync" OnCancel="CancelRevoke" />
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <form class="tok-form" novalidate @onsubmit="CreateAsync">
+            <FormField Id="@ApiTokenFocus.NameField" Label="@L["TokNameLabel"]" Hint="@L["TokNameHint"]"
+                       Value="@_name" ValueChanged="NameChanged" Invalid="_nameInvalid" />
+            <div class="form-check">
+                <input id="tok-private" type="checkbox" @bind="_includePrivate" />
+                <label for="tok-private">@L["TokIncludePrivate"]</label>
+            </div>
+            <div class="tok-submit">
+                <button type="submit" class="nmp-button nmp-button-primary" aria-disabled="@Disabled">@L["TokCreate"]</button>
+            </div>
+        </form>
+    }
+
+    @* Outside the branches above: a failed reload of the list must never hide the one chance to copy the key. *@
+    @if (_secret is not null)
+    {
+        <div class="tok-created" role="group" aria-labelledby="@ApiTokenFocus.CreatedHeading">
+            <h3 id="@ApiTokenFocus.CreatedHeading" tabindex="-1">@L["TokCreatedHeading"]</h3>
+            <NoticeBox Kind="NoticeKind.Success" Icon="@Icons.Material.Outlined.Key" Message="@L["TokCreatedWarning"]">
+                <div class="form-field tok-secret">
+                    <label for="@ApiTokenFocus.Secret">@L["TokSecretLabel"]</label>
+                    <div class="form-field-row">
+                        <input id="@ApiTokenFocus.Secret" class="form-input" type="text" readonly value="@_secret"
+                               autocomplete="off" spellcheck="false" />
+                        <button type="button" id="@ApiTokenFocus.Copy" class="nmp-button nmp-button-primary" @onclick="CopyAsync">@L["TokCopy"]</button>
+                        <span class="tok-copied">
+                            @if (_copied)
+                            {
+                                <MudIcon Icon="@Icons.Material.Outlined.CheckCircle" aria-hidden="true" />
+                            }
+                            <LiveRegion @ref="_copyStatus" />
+                        </span>
+                    </div>
+                </div>
+            </NoticeBox>
+        </div>
+    }
+</section>

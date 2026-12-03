@@ -276,6 +276,13 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 4215 | Warning | `Web.Client/Viewer/ViewerLog` | Kopieren des erkannten Textes ging nicht: Ausnahmetyp |
 | 4216 | Information | `Web.Client/Viewer/ViewerLog` | Vollbild des Viewers umgeschaltet: `on` oder `off` |
 | 4217 | Warning | `Web.Client/Viewer/ViewerLog` | Vollbild des Viewers fehlgeschlagen: Fehlertyp |
+| 4250 | Information | `Web.Client/Accounts/ApiTokensLog` | Zugriffsschlüssel geladen: Anzahl |
+| 4251 | Information | `Web.Client/Accounts/ApiTokensLog` | Zugriffsschlüssel erstellt: mit privaten Fristen `true`/`false` (nie Schlüssel oder Name) |
+| 4252 | Information | `Web.Client/Accounts/ApiTokensLog` | Zugriffsschlüssel widerrufen |
+| 4253 | Warning | `Web.Client/Accounts/ApiTokensLog` | Aufruf an den Zugriffsschlüsseln fehlgeschlagen: Vorgang (`list`, `create`, `revoke`); Status steht in 4790 |
+| 4254 | Debug | `Web.Client/Accounts/ApiTokensLog` | Schlüssel in die Zwischenablage kopiert |
+| 4255 | Warning | `Web.Client/Accounts/ApiTokensLog` | Kopieren des Schlüssels fehlgeschlagen (Ausnahmetyp) |
+| 4256 | Debug | `Web.Client/Accounts/ApiTokensLog` | Einmalanzeige des Schlüssels verworfen, weil ein anderer Schlüssel erfolgreich widerrufen wurde |
 | 4300 | Information | `Web.Client/Editing/PageEditorLog` | Seiten bearbeiten geladen: Seitenzahl |
 | 4301 | Information | `Web.Client/Editing/PageEditorLog` | Seiten bearbeiten gespeichert: Schritte, Teile |
 | 4302 | Information | `Web.Client/Editing/PageEditorLog` | Anhängen eines Dokuments angefordert |
@@ -330,7 +337,7 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 4720 | Information | `Web.Client/Pages/MailSettingsLog` | Seite „Mail-Eingang“ geladen: ob ein Passwort gespeichert ist |
 | 4721 | Information | `Web.Client/Pages/MailSettingsLog` | Postfach gespeichert: ob ein neues Passwort dabei war |
 | 4722 | Information | `Web.Client/Pages/MailSettingsLog` | Verbindung getestet: ob die Anmeldung klappte |
-| 4790 | Warning | `Web.Client/Inputs/InputsLog` | Aufruf der Eingangs-/Einstellungs-API fehlgeschlagen: Vorgang (`preferences`, `save-preferences`, `inputs`, `owner-check`, `hand-over`, `mail-settings`, `save-mail-settings`, `test-mail-settings`; Fristen (`DeadlinesApi`): `deadlines`, `deadlines-upcoming`, `deadlines-document`, `deadline-add`, `deadline-confirm`, `deadline-dismiss`, `deadline-done`, `deadline-reopen`, `deadline-change`, `deadline-kinds`, `deadline-kinds-save`), HTTP-Status |
+| 4790 | Warning | `Web.Client/Inputs/InputsLog` | Aufruf der Eingangs-/Einstellungs-API fehlgeschlagen: Vorgang (`preferences`, `save-preferences`, `inputs`, `owner-check`, `hand-over`, `mail-settings`, `save-mail-settings`, `test-mail-settings`; Fristen (`DeadlinesApi`): `deadlines`, `deadlines-upcoming`, `deadlines-document`, `deadline-add`, `deadline-confirm`, `deadline-dismiss`, `deadline-done`, `deadline-reopen`, `deadline-change`, `deadline-kinds`, `deadline-kinds-save`; Zugriffsschlüssel (`ApiTokensApi`): `api-tokens`, `api-token-create`, `api-token-revoke`), HTTP-Status |
 | 4791 | Warning | `Web.Client/Inputs/InputsLog` | Eingangs-/Einstellungs-API nicht erreichbar: Vorgang, Ausnahmetyp |
 | 4800 | Debug | `Web.Client/Trash/TrashLog` | Papierkorb geladen: Anzahl Einträge |
 | 4801 | Information | `Web.Client/Trash/TrashLog` | Papierkorb-Eintrag wiederhergestellt |
