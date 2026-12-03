@@ -144,6 +144,8 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 2500 | Information | `Worker/Trash/TrashPurgerLog` | Endgültiges Löschen gestartet: Intervall in h |
 | 2501 | Information | `Worker/Trash/TrashPurgerLog` | Endgültiges Löschen gelaufen: Anzahl Einträge, Dauer in ms |
 | 2502 | Error | `Worker/Trash/TrashPurgerLog` | Endgültiges Löschen fehlgeschlagen: Ausnahmetyp; nächster Lauf zum nächsten Termin |
+| 2700 | Information | `Worker/Calendar/CalendarSyncLog` | Kalender-Abgleich gestartet: Intervall in min (5) |
+| 2702 | Error | `Worker/Calendar/CalendarSyncLog` | Lauf des Kalender-Abgleichs fehlgeschlagen (nur Ausnahmetyp, z. B. Datenbank nicht erreichbar); nächster Lauf im Takt, der Worker läuft weiter |
 | 2750 | Information | `Worker/Deadlines/DeadlineBacklogLog` | Fristen-Bestand eingereiht (einmal je Worker-Start): Anzahl Dokumente der letzten 12 Monate |
 | 2751 | Warning | `Worker/Deadlines/DeadlineBacklogLog` | Fristen-Bestand nicht einreihbar (nur Ausnahmetyp); nächster Versuch in s |
 | 3000 | Information | `Infrastructure/Persistence/PersistenceLog` | Migration beginnt, Anzahl bekannter Migrationen |
@@ -470,6 +472,20 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 5836 | Warning | `Application/Deadlines/DeadlineLog` | Friständerung abgelehnt: Konto-Id, Ergebnis (`NotFound`, `Invalid`, `Conflict`), Aktion, Frist-Id (leer beim Anlegen); ein unsichtbares oder nicht bearbeitbares Dokument meldet `DocumentChangeGuard` mit der Dokument-Id (Klassifizierungs-Ereignis) |
 | 5837 | Information | `Application/Deadlines/DeadlineLog` | Fristarten eines Kontos gespeichert: Konto-Id, Anzahl Arten |
 | 5838 | Warning | `Application/Deadlines/DeadlineLog` | Änderung der Fristarten abgelehnt: Konto-Id, Ergebnis |
+| 5900 | Debug | `Application/Calendar/CalendarSyncLog` | Abgleich eines Kontos beginnt: Konto-Id, ob die Versionen verglichen werden (täglich) |
+| 5901 | Information/Debug | `Application/Calendar/CalendarSyncLog` | Kalender eines Kontos abgeglichen: Konto-Id, geschrieben, gelöscht, unverändert, Dauer in ms (Information nur, wenn etwas geschrieben oder gelöscht wurde; der Abgleich läuft alle 5 min). Auch wenn Termine übersprungen wurden (dann folgt 5903) oder die Verbindung erst beim Festhalten des Ergebnisses als getrennt erkannt wird (dann folgt 5907); fällt die Trennung schon beim Schreiben oder vor dem Löschen auf, steht nur 5907; ein übersprungener Termin wird im nächsten Lauf wieder versucht. Wurde er beim täglichen Vergleich übersprungen, gilt der Vergleich als nicht erledigt: Dann vergleicht jeder Lauf die Versionen, bis alle Termine angenommen sind |
+| 5902 | Debug | `Application/Calendar/CalendarSyncLog` | Kalender nicht abgeglichen: Konto-Id, Status (`AuthFailed` bis zur neuen Eingabe, `Throttled` 30 min ab der letzten Meldung) |
+| 5903 | Warning | `Application/Calendar/CalendarSyncLog` | Abgleich eines Kontos fehlgeschlagen: Konto-Id, Problemwort (`auth`/`refused`/`conflict`/`throttled`/`no-calendar`/`network`/`protocol`/`secret`/`host`), neuer Status; ist die Verbindung inzwischen getrennt oder neu verbunden, statt dessen 5907 |
+| 5904 | Warning | `Application/Calendar/CalendarSyncLog` | Gespeicherte Kalender-Zugangsdaten nicht lesbar (Schlüssel verloren oder Daten beschädigt): Konto-Id; Status `AuthFailed`, Problem `secret` |
+| 5905 | Error | `Application/Calendar/CalendarSyncLog` | Host kann keine Termine schreiben (Zeitzone unbekannt): Ausnahmetyp; Status `Failing`, Problem `host`; nach dem Beheben den Worker neu starten (die Zeitzone wird nur einmal je Prozess gesucht) |
+| 5906 | Information | `Application/Calendar/CalendarSyncLog` | Kalender unter neuer Adresse gefunden: Konto-Id. Anderer Pfad (gelöscht und neu angelegt): die alten Termine werden, soweit möglich, aus dem alten Kalender genommen und alle neu geschrieben. Gleicher Pfad auf anderem iCloud-Host: die Termine bleiben, nur ihre Adressen wechseln den Host; der nächste Lauf vergleicht die Versionen |
+| 5907 | Information | `Application/Calendar/CalendarSyncLog` | Kalender während des Abgleichs getrennt oder ein anderer verbunden: Konto-Id; ein noch nicht geschriebener Termin wird nicht geschrieben, ein gerade geschriebener wieder gelöscht |
+| 5908 | Debug | `Application/Calendar/CalendarSyncLog` | Termin im Kalender nicht wie erwartet (412, oder 404 beim Ändern eines Termins, der auf einem Gerät gelöscht wurde): Konto-Id; er wird überschrieben |
+| 5909 | Debug | `Application/Calendar/CalendarSyncLog` | Abgleich aller Konten fertig: Konten, abgeglichen, fehlgeschlagen, Dauer in ms |
+| 5910 | Error | `Application/Calendar/CalendarSyncLog` | Abgleich eines Kontos mit Ausnahme abgebrochen: Konto-Id, Ausnahmetyp; die anderen Konten laufen weiter. Die Verbindung bekommt, wenn möglich, Status `Failing`, Problem `internal` (ein Konto mit `AuthFailed` wird gar nicht erst abgeglichen) |
+| 5911 | Information | `Application/Calendar/CalendarSyncLog` | Täglicher Vergleich: Anzahl im Kalender fehlender oder geänderter Termine, Konto-Id; sie werden neu geschrieben |
+| 5912 | Debug | `Application/Calendar/CalendarSyncLog` | Kalender hat einen Termin nicht angenommen oder den täglichen Versionsvergleich nicht beantwortet: Konto-Id, Aktion (`put`/`delete`/`report`; bei `report` laufen Schreiben und Löschen ohne Vergleich weiter, der Vergleich bleibt fällig), Problem (`CalendarProblem`: `Refused` = 403/507, `Protocol` = andere Antwort, `NoCalendar` = 404/409 eines Termins, während der Kalender antwortet); die anderen laufen weiter, am Ende 5903 mit dem ersten Problemwort (`refused`/`protocol`), der Termin wird im nächsten Lauf wieder versucht |
+| 5913 | Warning | `Application/Calendar/CalendarSyncLog` | Termin, der während des Trennens geschrieben wurde, nicht wieder löschbar: Konto-Id, Problem (`CalendarProblem`); er bleibt im alten Kalender |
 
 Web.Client: Die Ereignisse erscheinen nur in der Browser-Konsole und enthalten nur Sprachkürzel,
 Größen, Anzahlen, Statuscodes, Dauern und technische Fehlernamen – nie Dateinamen, Titel,
@@ -492,6 +508,7 @@ In WASM gibt es keine `ActivitySource` und kein `Meter` (kein Exporter).
 | `nomorepaper.recognition.document` | `NoMorePaper.Application` | ein Erkennungsversuch (Listen, Beispiele, LLM, Prüfungen, Zuordnung); Tag `nomorepaper.recognition.attempt` |
 | `nomorepaper.separation.document` | `NoMorePaper.Application` | ein Versuch der Stapel-Trennung (Seitenzeichen, LLM, Vorschlag speichern); Tag `nomorepaper.separation.attempt` |
 | `nomorepaper.deadlines.document` | `NoMorePaper.Application` | ein Versuch der Fristenstufe (Vorfilter, LLM, Prüfungen, Ersetzen); Tag `nomorepaper.deadlines.attempt` |
+| `nomorepaper.calendar.sync` | `NoMorePaper.Application` | Abgleich des Kalenders eines Kontos (`SyncCalendar`); Tag `nomorepaper.calendar.full` (Versionsvergleich ja/nein); Status `Error`, wenn der Abgleich fehlschlug oder abbrach |
 
 ### Messwerte
 
@@ -522,6 +539,8 @@ In WASM gibt es keine `ActivitySource` und kein `Meter` (kein Exporter).
 | `nomorepaper.deadlines.completed` | Counter | `NoMorePaper.Application` | beendete Fristenstufen, Tag `nomorepaper.deadlines.outcome` (`found`/`none`/`no-hints`/`skipped` = ohne Besitzer oder Text/`given_up` = nach dem letzten Fehlversuch) |
 | `nomorepaper.deadlines.duration` | Histogram (s) | `NoMorePaper.Application` | Dauer eines Fristenversuchs, Tag `nomorepaper.deadlines.outcome` (wie oben, dazu `retry` = Fehlversuch mit weiteren Versuchen) |
 | `nomorepaper.deadlines.rejected_values` | Counter | `NoMorePaper.Application` | von den Prüfungen verworfene Fristen oder Werte, Tag `nomorepaper.deadlines.field` (`kind`/`date`/`past`/`time`/`amount`) |
+| `nomorepaper.calendar.writes` | Counter | `NoMorePaper.Application` | in Kalender geschriebene oder dort gelöschte Termine, Tag `nomorepaper.calendar.operation` (`put`/`delete`) |
+| `nomorepaper.calendar.failed` | Counter | `NoMorePaper.Application` | fehlgeschlagene Abgleiche eines Kontos, Tag `nomorepaper.calendar.problem` (`auth`/`throttled`/`network`/`protocol`; `internal` = Abgleich mit unerwartetem Fehler abgebrochen, siehe 5910) |
 
 ## Health
 - **Server** `/health`: 200, wenn die Datenbank erreichbar ist, sonst 503.

@@ -100,7 +100,8 @@ public sealed partial class EfDeadlineStore(AppDbContext db) : IDeadlineStore
                        CanEdit = document.OwnerId != null
                            && (document.OwnerId == viewerId
                                || (!document.IsPrivate && document.Editors.Any(editor => editor.AccountId == viewerId))),
-                       InCalendar = db.Set<CalendarEventRow>().Any(entry => entry.AccountId == viewerId && entry.DeadlineId == deadline.Id),
+                       InCalendar = db.Set<CalendarEventRow>().Any(entry => entry.AccountId == viewerId && entry.DeadlineId == deadline.Id
+                           && entry.ContentHash != Application.Calendar.CalendarEventHash.Pending),
                    };
         var ordered = rows.OrderBy(row => row.Deadline.DueDate).ThenBy(row => row.Deadline.DueTime).ThenBy(row => row.Deadline.Id).AsQueryable();
         if (max is { } limit)
