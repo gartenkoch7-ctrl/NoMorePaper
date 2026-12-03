@@ -19,6 +19,7 @@ Thematisch aufgeteilt, damit Agents nur laden, was sie brauchen. Jede Datei blei
 | [erkennung.md](erkennung.md) | Lokales LLM ordnet Dokumente ein: Modell, Prompt, JSON-Schema, Kürzungsregel, Trefferquoten, Zeiten, Speicher, Vorgaben für den Worker |
 | [scan-bearbeitung.md](scan-bearbeitung.md) | Scan-Bearbeitung (M4b): Seiten bearbeiten, Zusammenfügen und Teilen, Fassungen, Papierkorb (30 Tage), Stapel-Trennung, Werkzeuge, Messwerte |
 | [eingaenge.md](eingaenge.md) | Eingänge (M4): Annahme mit Besitzer, Privat-Einstellung, Absender-Adressen, Herkunft unklar, Takt der Hintergrund-Eingänge, Geheimnisse, PDF, LLM-Zugang |
+| [check24.md](check24.md) | CHECK24-Weitergabe (M6): Adressregeln, Rückfall, Gas-Umrechnung, Dialog einbinden, Datenschutz; Spike: [check24-spike.md](check24-spike.md) |
 | [fristen.md](fristen.md) | Fristen, Kalender und Home Assistant (M5): Modell, Stufe `Deadlines`, Vorfilter, Prüfungen, Regel `DeadlineEligibility`, iCloud-Abgleich, API-Token und `/api/v1`, HA-Integration, Oberfläche, offene Punkte |
 | [vertraege.md](vertraege.md) | Verträge und Kosten (M6, Spur A): Aufbau, API, Rechte, Kostenregel, Kündigung als Frist, Oberfläche, Abweichungen |
 

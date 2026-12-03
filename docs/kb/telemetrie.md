@@ -84,7 +84,10 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 - Web.Client 4850–4899 (Verträge, Kündigung, CHECK24-Dialog), 4450–4499 (Messungen, Zählerfoto), 4550–4599
   (Verlauf, Diagramm).
 - Application 6000–6099 (Stufe `Contracts`, `ContractsStageLog`), 6100–6199 (Verträge), 6200–6299 (Messungen,
-  `ReadingIngest*`), 6300–6399 (Verlauf, Hinweise), 6400–6499 (Kündigung, `Check24Handoff*`).
+  `ReadingIngest*`), 6300–6399 (Verlauf, Hinweise), 6400–6499 (Kündigung).
+- Belegt durch Spur F (CHECK24): Server 1790–1799 (`Check24Log`), Web.Client 4890–4899 (`Check24Log`, darin
+  `Check24Handoff*`). Die CHECK24-Logik in Application ist rein (`Check24LinkBuilder`) und loggt nicht; darum liegen die
+  ursprünglich in 6400–6499 geplanten `Check24Handoff*` im Web.Client, 6400–6499 bleibt der Kündigung.
 
 ## Katalog
 
@@ -124,6 +127,8 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 1750 | Debug | `Server/Contracts/ContractsLog` | Verträge aufgelistet: Anzahl Verträge, Anzahl Kostenzeilen |
 | 1751 | Information | `Server/Contracts/ContractsLog` | Vertragsanfrage beantwortet: Aktion (`create`, `edit`, `confirm`, `end`, `discard`, `link`, `unlink`, `cancellation-deadline`), Vertrags-Id, Ergebnis |
 | 1752 | Debug | `Server/Contracts/ContractsLog` | Vertrag gelesen: Vertrags-Id, gefunden ja/nein |
+| 1790 | Debug | `Server/Check24/Check24Log` | CHECK24-Adresse gebaut (`POST /api/check24/link`): Sparte, Ergebnis (`Prefilled`, `Fallback`, `NoComparison`, `Invalid`) – nie Verbrauch, PLZ oder Adresse |
+| 1791 | Debug | `Server/Check24/Check24Log` | CHECK24-Anfrage abgelehnt (400): Body ist keine vollständige Anfrage |
 | 1800 | Debug | `Server/Deadlines/DeadlinesLog` | Fristen aufgelistet: Umfang (`open`, `with-done`, `upcoming`, `document`), Anzahl Einträge |
 | 1801 | Information | `Server/Deadlines/DeadlinesLog` | Fristenanfrage beantwortet: Aktion (`add`, `change`, `confirm`, `dismiss`, `done`, `reopen`), Frist- bzw. Dokument-Id, Ergebnis |
 | 1802 | Information | `Server/Deadlines/DeadlinesLog` | Anfrage zu den Fristarten beantwortet: Aktion, Ergebnis |
@@ -381,7 +386,7 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 4720 | Information | `Web.Client/Pages/MailSettingsLog` | Seite „Mail-Eingang“ geladen: ob ein Passwort gespeichert ist |
 | 4721 | Information | `Web.Client/Pages/MailSettingsLog` | Postfach gespeichert: ob ein neues Passwort dabei war |
 | 4722 | Information | `Web.Client/Pages/MailSettingsLog` | Verbindung getestet: ob die Anmeldung klappte |
-| 4790 | Warning | `Web.Client/Inputs/InputsLog` | Aufruf der Eingangs-/Einstellungs-API fehlgeschlagen: Vorgang (`preferences`, `save-preferences`, `inputs`, `owner-check`, `hand-over`, `mail-settings`, `save-mail-settings`, `test-mail-settings`; Fristen (`DeadlinesApi`): `deadlines`, `deadlines-upcoming`, `deadlines-document`, `deadline-add`, `deadline-confirm`, `deadline-dismiss`, `deadline-done`, `deadline-reopen`, `deadline-change`, `deadline-kinds`, `deadline-kinds-save`; Zugriffsschlüssel (`ApiTokensApi`): `api-tokens`, `api-token-create`, `api-token-revoke`), HTTP-Status |
+| 4790 | Warning | `Web.Client/Inputs/InputsLog` | Aufruf der Eingangs-/Einstellungs-API fehlgeschlagen: Vorgang (`preferences`, `save-preferences`, `inputs`, `owner-check`, `hand-over`, `mail-settings`, `save-mail-settings`, `test-mail-settings`; Fristen (`DeadlinesApi`): `deadlines`, `deadlines-upcoming`, `deadlines-document`, `deadline-add`, `deadline-confirm`, `deadline-dismiss`, `deadline-done`, `deadline-reopen`, `deadline-change`, `deadline-kinds`, `deadline-kinds-save`; Zugriffsschlüssel (`ApiTokensApi`): `api-tokens`, `api-token-create`, `api-token-revoke`; CHECK24 (`Check24Api`): `check24-link`), HTTP-Status |
 | 4791 | Warning | `Web.Client/Inputs/InputsLog` | Eingangs-/Einstellungs-API nicht erreichbar: Vorgang, Ausnahmetyp |
 | 4800 | Debug | `Web.Client/Trash/TrashLog` | Papierkorb geladen: Anzahl Einträge |
 | 4801 | Information | `Web.Client/Trash/TrashLog` | Papierkorb-Eintrag wiederhergestellt |
@@ -403,6 +408,12 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 4861 | Debug | `Web.Client/Contracts/ContractsLog` | Vertragsformular nicht abgeschickt: Feld als festes Wort |
 | 4862 | Debug | `Web.Client/Contracts/ContractsLog` | Verträge nach Sparte gefiltert: Anzahl angezeigte |
 | 4863 | Debug | `Web.Client/Contracts/ContractsLog` | Aktion einer anderen Spur vor ihrem Bau benutzt (Platzhalter): Aktion als festes Wort |
+| 4890 | Debug | `Web.Client/Check24/Check24Log` | CHECK24-Dialog geöffnet (`Check24HandoffShown`): Sparte |
+| 4891 | Information | `Web.Client/Check24/Check24Log` | CHECK24-Vergleich im Browser geöffnet (`Check24HandoffOpened`): Sparte, Ergebnis (`Prefilled`, `Fallback`) – nie Verbrauch, PLZ oder Adresse |
+| 4892 | Information | `Web.Client/Check24/Check24Log` | Kein Vergleich für die Sparte (`Check24HandoffRejected`, Wasser/Fernwärme): Sparte, einmal je Dialog und Sparte |
+| 4893 | Debug | `Web.Client/Check24/Check24Log` | CHECK24-Dialog ohne Öffnen geschlossen (`Check24HandoffCancelled`): Sparte |
+| 4894 | Warning | `Web.Client/Check24/Check24Log` | CHECK24-Adresse nicht erhalten (`Check24LinkFailed`): Sparte; Status im Ereignis des API-Clients (4790) |
+| 4895 | Warning | `Web.Client/Check24/Check24Log` | CHECK24-Dialog ließ sich nicht öffnen/schließen (JS): Ausnahmetyp |
 | 4900 | Debug | `Web.Client/Classification/SplitSuggestionLog` | Trennvorschlag angezeigt: Teile, leere Seiten |
 | 4901 | Information | `Web.Client/Classification/SplitSuggestionLog` | Trennvorschlag in „Zu prüfen“ angenommen |
 | 4902 | Information | `Web.Client/Classification/SplitSuggestionLog` | Trennvorschlag in „Zu prüfen“ verworfen |

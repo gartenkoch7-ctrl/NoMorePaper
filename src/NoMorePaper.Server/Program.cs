@@ -47,6 +47,7 @@ api.MapTrashEndpoints();
 api.MapEditingEndpoints();
 api.MapDeadlineEndpoints();
 api.MapContractEndpoints();
+NoMorePaper.Server.Check24.Check24Endpoints.MapCheck24Endpoints(api);
 NoMorePaper.Server.Calendar.CalendarEndpoints.MapCalendarEndpoints(api);
 
 // The token API /api/v1 is a group of its own beside /api: API token only, never the cookie (ADR-0028).
