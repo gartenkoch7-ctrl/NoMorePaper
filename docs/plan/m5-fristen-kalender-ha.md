@@ -205,3 +205,5 @@ genannten Pakete). P0 startet erst nach den Antworten (AGENTS §12.1).
 **Fristen-Live-Messung erledigt 2026-12-03** (Prompt nachgeschärft, bestanden; siehe erkennung.md).
 **Offen, nur mit dem Nutzer/echten Systemen:** iCloud-Live-Test, HA-Abnahme, NVDA-Prüfung, UI-Abnahme Schritt 8, erster CI-Lauf (Python-Job).
 **Folgeaufgaben (Stitch-Entwurf + Umsetzung 2026-12-03, Abnahme offen):** Wartezustand „Mitglieder“ beim Entfernen (`ConfirmBox.Busy`); Link „Fristen-Einstellungen“; Kalender-Etikett „Pausiert“/„Gestört“; Rückfrage bei ähnlicher Handfrist (`DeadlineDuplicates`).
+
+**Zurückgestellt (Nutzerwunsch 2026-12-03):** Home-Assistant-Integration (HACS-Installation, Sensoren, Erinnerungen, HA-Abnahme) wird erst **nach** den ersten Live-Tests des lokal installierten Systems gemacht. Steht damit als letzter offener Punkt.

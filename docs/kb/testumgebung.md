@@ -30,3 +30,9 @@ dem iPhone.
 - **PWA-Installation:** auf iOS und Android.
 
 Begründung: axe-core prüft nicht, ob Ansagen sinnvoll sind (siehe [AGENTS.md §2.5](../../AGENTS.md)).
+
+## Erster Live-Test mit dem Compose-Stack (2026-12-03, Rancher Desktop)
+- `docker compose up -d --build` mit eigenem Zertifikat (`scripts/new-keyring-certificate.ps1`) und `.env`; alle Container healthy, 13 Migrationen angewendet, fremder Hostname → 400. Der Worker lädt das Modell beim ersten Start selbst (6 GB, rund 10 Minuten); bis dahin bleiben Dokumente nach der OCR unerkannt und werden danach automatisch erkannt.
+- Skriptzugriff ohne Browser: Änderungen unter `/api` brauchen den Header `X-NoMorePaper-Request: 1` (Cross-Site-Schutz), Erstanmeldung `POST /api/setup`, Upload `POST /api/documents` (multipart `file`).
+- Erfundene Test-Rechnung (Stadtwerke, 84,20 EUR, zahlbar bis 15.12.2026): OCR + PDF/A in Sekunden, Erkennung ca. 58 s (Absender, Art „Rechnung“, Datum, Betrag), Fristenstufe ca. 40 s → Frist „Zahlung, 15.12.2026, Rechnungsbetrag überweisen“, automatisch erkannt (zu bestätigen). Seiten `/`, `/fristen`, `/fristen/einstellungen`, `/konto` antworten 200; Kalender „nicht verbunden“.
+- Offen: Sichtprüfung der Seiten, iCloud, Home Assistant.
