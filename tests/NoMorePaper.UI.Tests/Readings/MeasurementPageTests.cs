@@ -122,6 +122,23 @@ public sealed class MeasurementPageTests(ServerFixture server)
     }
 
     [Fact]
+    public async Task ASecondFailedLoad_IsInsertedAgain_SoItIsAnnouncedAgain()
+    {
+        var fake = new FakeReadings { ReadStatus = 500 };
+        await using var session = await fake.OpenAsync(server);
+        var page = session.Page;
+        var alert = page.Locator("main [role=alert]").Filter(new() { HasText = "konnte nicht geladen" });
+        await Assertions.Expect(alert).ToBeVisibleAsync();
+        await alert.EvaluateAsync("element => element.setAttribute('data-first', 'true')");
+
+        await page.Locator("#read-retry").ClickAsync();
+
+        // The same words again, but a new element: screen readers announce an inserted alert, not an unchanged one.
+        await Assertions.Expect(alert).ToBeVisibleAsync();
+        await Assertions.Expect(alert).Not.ToHaveAttributeAsync("data-first", "true");
+    }
+
+    [Fact]
     public async Task AnUnusualValue_AsksFirst_AndStoresOnlyAfterConfirming()
     {
         var fake = new FakeReadings();

@@ -65,8 +65,10 @@ Grundlage: [ADR-0029](../adr/0029-versorger-verbrauch-preise-check24.md) (Ausnah
   `GET /api/addresses` (`CancellationApi.GetAddressesAsync`): erst `SupplyPoint`, sonst `Sender`; fehlt sie oder schlägt
   der Aufruf fehl, bleibt das Feld leer und der Dialog fragt danach (kein Fehlertext).
 - **Eingebunden** in `Contracts/ContractDetail` (Abschnitt „Aktionen“; bei angekündigter Preiserhöhung zusätzlich ein
-  Knopf im Hinweis im Abschnitt „Preis aktuell“): Jahresverbrauch = jüngstes Jahr mit bekanntem Verbrauch, Einheit und
-  Gasfaktor vom Zähler des Vertrags.
+  Knopf im Hinweis im Abschnitt „Preis aktuell“): Jahresverbrauch = jüngstes **volles Kalenderjahr** mit bekanntem
+  Verbrauch (vor dem laufenden Jahr, Vertrag das ganze Jahr über laufend); gibt es keins, bleibt das Feld leer und der Dialog
+  bittet, den Verbrauch von Hand einzutragen. Einheit und Gasfaktor kommen vom Zähler des Vertrags. Die PLZ geht beim Klick
+  direkt an `Check24Dialog.OpenAsync(postalCode)`; ein zweiter Klick währenddessen wird ignoriert.
 - Der Dialog ist ein natives `<dialog>` mit `showModal()` (`wwwroot/js/check24/check24-dialog.js`): Seite dahinter
   inert, Tab bleibt im Dialog, Escape schließt; Fokus beim Öffnen auf die Überschrift, beim Schließen zurück zum
   Element, das ihn geöffnet hat (also den Knopf).

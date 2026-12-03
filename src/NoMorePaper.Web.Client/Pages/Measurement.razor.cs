@@ -15,6 +15,8 @@ public sealed partial class Measurement
 {
     private ReadingForm? _form;
     private PendingFocus? _focus;
+    private int _version;
+    private int _attempt;
     private ContractReadingsDto? _data;
     private string? _loadError;
     private bool _loading = true;
@@ -41,10 +43,19 @@ public sealed partial class Measurement
 
     private async Task ReloadAsync()
     {
+        // Several loads can overlap (a save, a retry, another contract); only the newest answer may be shown.
+        var version = ++_version;
         var result = await Api.GetAsync(ContractId);
+        if (version != _version)
+        {
+            return;
+        }
+
         _loading = false;
         if (!result.IsSuccess || result.Value is null)
         {
+            // A new key per failure, so a second failure is inserted (and announced) again.
+            _attempt++;
             // After a save the layout stays (the value is stored); only the list could not be refreshed.
             _loadError = result.Error ?? L["ErrorUnreachable"];
             Logger.ReadingsCallFailed("load");

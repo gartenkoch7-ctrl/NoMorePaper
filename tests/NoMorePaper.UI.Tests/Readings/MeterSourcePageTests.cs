@@ -64,6 +64,19 @@ public sealed class MeterSourcePageTests(ServerFixture server)
     }
 
     [Fact]
+    public async Task AssigningWithoutAChange_SendsNothing_AndSaysTheSensorIsUnchanged()
+    {
+        var fake = new FakeHomeAssistant();
+        await using var session = await fake.OpenAsync(server);
+        var page = session.Page;
+
+        await AssignButton(page, FakeHomeAssistant.ElectricityId).ClickAsync();
+
+        await Assertions.Expect(page.Locator(".read-note")).ToContainTextAsync("Sensor unverändert.");
+        Assert.DoesNotContain(fake.Calls, call => call.Contains("/mappings/", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task ARefusedSensor_IsSaid_ShowsWhatIsStored_AndFocusGoesBackToTheSelect()
     {
         var fake = new FakeHomeAssistant { MappingStatus = 400 };

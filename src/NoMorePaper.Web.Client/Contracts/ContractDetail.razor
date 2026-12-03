@@ -230,9 +230,8 @@ else
             }
         </div>
         <Check24Dialog @ref="_check24" Id="contract-check24" Commodity="@contract.Commodity" YearlyConsumption="@YearlyConsumption"
-                       ConsumptionUnit="@(contract.Meter?.Unit ?? UnitDto.KilowattHour)" KilowattHoursPerCubicMetre="@contract.Meter?.KilowattHoursPerCubicMetre"
-                       PostalCode="@_postalCode" />
-        @if (_ending)
+                       ConsumptionUnit="@(contract.Meter?.Unit ?? UnitDto.KilowattHour)" KilowattHoursPerCubicMetre="@contract.Meter?.KilowattHoursPerCubicMetre" />
+        @if (_ending && contract is { State: ContractStateDto.Active, CanEdit: true })
         {
             <ConfirmBox Id="ct-end-box" HeadingLevel="3" Title="@L["CtEndQuestion"]" Text="@L["CtEndExplain"]" ConfirmLabel="@L["CtEnd"]"
                         InitialFocusId="ct-end-day" Busy="_busy" BusyText="@L["CtBusy"]" OnConfirm="EndAsync" OnCancel="StopEnd">
