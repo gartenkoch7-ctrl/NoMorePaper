@@ -23,6 +23,7 @@ Thematisch aufgeteilt, damit Agents nur laden, was sie brauchen. Jede Datei blei
 | [fristen.md](fristen.md) | Fristen, Kalender und Home Assistant (M5): Modell, Stufe `Deadlines`, Vorfilter, Prüfungen, Regel `DeadlineEligibility`, iCloud-Abgleich, API-Token und `/api/v1`, HA-Integration, Oberfläche, offene Punkte |
 | [vertraege.md](vertraege.md) | Verträge und Kosten (M6, Spur A): Aufbau, API, Rechte, Kostenregel, Kündigung als Frist, Oberfläche, Abweichungen |
 | [messungen.md](messungen.md) | Messungen (M6 C): ein Wert je Tag und Zähler, Plausibilität, Status, `POST /api/v1/readings` mit Token-Bereich, HA-Abholer und Zuordnung, Zählerfoto-Vorschlag, Oberfläche, offene Punkte |
+| [kuendigung.md](kuendigung.md) | Kündigungsschreiben (M6, Spur E): Vorlagen, Platzhalter, Absender je Konto (verschlüsselt), PDF, Ablage am Vertrag, Lieferstellen-PLZ |
 
 Architekturentscheidungen: [../adr/](../adr/) · Roadmap & Meilensteine: [../plan/](../plan/README.md)
 

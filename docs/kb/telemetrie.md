@@ -127,6 +127,9 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 1750 | Debug | `Server/Contracts/ContractsLog` | Verträge aufgelistet: Anzahl Verträge, Anzahl Kostenzeilen |
 | 1751 | Information | `Server/Contracts/ContractsLog` | Vertragsanfrage beantwortet: Aktion (`create`, `edit`, `confirm`, `end`, `discard`, `link`, `unlink`, `cancellation-deadline`), Vertrags-Id, Ergebnis |
 | 1752 | Debug | `Server/Contracts/ContractsLog` | Vertrag gelesen: Vertrags-Id, gefunden ja/nein |
+| 1770 | Information | `Server/Cancellation/CancellationLog` | Kündigungsanfrage beantwortet (`preview`, `create`): Vertrags-Id, Ergebnis, Anzahl fehlender Pflichtangaben – nie Absender, Anschrift oder Text |
+| 1771 | Debug | `Server/Cancellation/CancellationLog` | Kündigungsanfrage abgelehnt (400): Body ist keine vollständige Anfrage |
+| 1772 | Debug | `Server/Cancellation/CancellationLog` | Anschriften-Anfrage (`get`, `put`) beantwortet: Ergebnis – nie Inhalte oder PLZ |
 | 1790 | Debug | `Server/Check24/Check24Log` | CHECK24-Adresse gebaut (`POST /api/check24/link`): Sparte, Ergebnis (`Prefilled`, `Fallback`, `NoComparison`, `Invalid`) – nie Verbrauch, PLZ oder Adresse |
 | 1791 | Debug | `Server/Check24/Check24Log` | CHECK24-Anfrage abgelehnt (400): Body ist keine vollständige Anfrage |
 | 1800 | Debug | `Server/Deadlines/DeadlinesLog` | Fristen aufgelistet: Umfang (`open`, `with-done`, `upcoming`, `document`), Anzahl Einträge |
@@ -421,6 +424,14 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 4861 | Debug | `Web.Client/Contracts/ContractsLog` | Vertragsformular nicht abgeschickt: Feld als festes Wort |
 | 4862 | Debug | `Web.Client/Contracts/ContractsLog` | Verträge nach Sparte gefiltert: Anzahl angezeigte |
 | 4863 | Debug | `Web.Client/Contracts/ContractsLog` | Aktion einer anderen Spur vor ihrem Bau benutzt (Platzhalter): Aktion als festes Wort |
+| 4870 | Debug | `Web.Client/Cancellation/CancellationLog` | Seite „Kündigung vorbereiten“ geladen: Absender vorhanden ja/nein |
+| 4871 | Debug | `Web.Client/Cancellation/CancellationLog` | Schreiben in der Vorschau: Art, Anzahl fehlender Pflichtangaben |
+| 4872 | Information | `Web.Client/Cancellation/CancellationLog` | Schreiben als PDF am Vertrag abgelegt: Art |
+| 4873 | Debug | `Web.Client/Cancellation/CancellationLog` | PDF auf der Seite abgelehnt, Pflichtangabe fehlt: Anzahl |
+| 4874 | Warning | `Web.Client/Cancellation/CancellationLog` | Aufruf der Kündigungsseite fehlgeschlagen: Aktion als festes Wort (`preview`, `create`) |
+| 4875 | Information | `Web.Client/Cancellation/CancellationLog` | Absender für Kündigungen gespeichert: gesetzt ja/nein |
+| 4876 | Warning | `Web.Client/Cancellation/CancellationLog` | Aufruf der Absender-Einstellungen fehlgeschlagen: Aktion (`load`, `save`) |
+| 4877 | Debug | `Web.Client/Cancellation/CancellationLog` | Absender-Einstellungen geladen: Absender vorhanden ja/nein |
 | 4890 | Debug | `Web.Client/Check24/Check24Log` | CHECK24-Dialog geöffnet (`Check24HandoffShown`): Sparte |
 | 4891 | Information | `Web.Client/Check24/Check24Log` | CHECK24-Vergleich im Browser geöffnet (`Check24HandoffOpened`): Sparte, Ergebnis (`Prefilled`, `Fallback`) – nie Verbrauch, PLZ oder Adresse |
 | 4892 | Information | `Web.Client/Check24/Check24Log` | Kein Vergleich für die Sparte (`Check24HandoffRejected`, Wasser/Fernwärme): Sparte, einmal je Dialog und Sparte |
@@ -628,6 +639,13 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 6227 | Warning | `Application/Supply/Readings/HomeAssistant/HaLog` | Sensor lieferte keinen Wert: Vertrags-Id, Status |
 | 6228 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | HA-Abholung beendet: Anzahl gespeicherter Werte, Anzahl fehlgeschlagener Sensoren |
 | 6229 | Warning | `Application/Supply/Readings/HomeAssistant/HaLog` | HA-Abholung für ein Konto oder einen Sensor fehlgeschlagen (nur Ausnahmetyp; Konto-Id oder leer bei Sensor); die anderen laufen weiter |
+| 6400 | Debug | `Application/Cancellation/CancellationLog` | Schreiben in der Vorschau: Konto-, Vertrags-Id, Art, Anzahl fehlender Pflichtangaben |
+| 6401 | Information | `Application/Cancellation/CancellationLog` | Kündigungsschreiben als PDF erzeugt und am Vertrag abgelegt: Konto-, Vertrags-, Dokument-Id, Art |
+| 6402 | Information | `Application/Cancellation/CancellationLog` | PDF abgelehnt, Pflichtangaben fehlen: Konto-, Vertrags-Id, Art, Anzahl |
+| 6403 | Warning | `Application/Cancellation/CancellationLog` | Schreiben nicht abgelegt: Konto-, Vertrags-Id, Grund als festes Wort (Intake-/Verknüpfungsergebnis) |
+| 6404 | Information | `Application/Cancellation/CancellationLog` | Anschriften des Kontos gespeichert: Konto-Id, Absender gesetzt, Lieferstelle gesetzt – nie Inhalte |
+| 6405 | Debug | `Application/Cancellation/CancellationLog` | Anschriften des Kontos gelesen: Konto-Id |
+| 6406 | Warning | `Application/Cancellation/CancellationLog` | Speichern der Anschriften abgelehnt, ein Wert zu lang: Konto-Id |
 
 Web.Client: Die Ereignisse erscheinen nur in der Browser-Konsole und enthalten nur Sprachkürzel,
 Größen, Anzahlen, Statuscodes, Dauern und technische Fehlernamen – nie Dateinamen, Titel,
@@ -660,6 +678,7 @@ In WASM gibt es keine `ActivitySource` und kein `Meter` (kein Exporter).
 | `nomorepaper.upload.rejected` | Counter | `NoMorePaper.Server` | abgelehnte Uploads, Tag `nomorepaper.upload.reason` (siehe Ereignis 1101) |
 | `nomorepaper.request_guard.rejected` | Counter | `NoMorePaper.Server` | abgelehnte ändernde API-Anfragen, Tag `nomorepaper.request_guard.fetch_site` (siehe Ereignis 1200) |
 | `nomorepaper.auth.sign_ins` | Counter | `NoMorePaper.Server` | Anmeldeversuche, Tag `nomorepaper.auth.outcome` (`succeeded`/`failed`/`locked`) |
+| `nomorepaper.cancellation.letters` | Counter | `NoMorePaper.Application` | als PDF erzeugte Kündigungsschreiben, Tag `nomorepaper.cancellation.kind` (`Ordinary`, `PriceIncrease`, `Relocation`, seit M6) |
 | `nomorepaper.documents.received` | Counter | `NoMorePaper.Application` | angenommene Dokumente, Tag `nomorepaper.inputs.source` (Quelle, seit M4) |
 | `nomorepaper.inputs.skipped` | Counter | `NoMorePaper.Application` | nicht angenommene Dateien, Tags `nomorepaper.inputs.source`, `nomorepaper.inputs.reason` (`duplicate`, `owner-gone`, `no-administrator`) |
 | `nomorepaper.inputs.received` | Counter | `NoMorePaper.Worker` | von Hintergrund-Eingängen angenommene Dokumente, Tag `nomorepaper.inputs.source` (`ScannerFolder`, `Mail`, `ICloud`) |

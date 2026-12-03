@@ -3516,4 +3516,49 @@
   <data name="ReadPhotoBusy" xml:space="preserve">
     <value>Ein Foto wird gerade gelesen. Bitte kurz warten und dann das nächste wählen.</value>
   </data>
+  <data name="KdTitle" xml:space="preserve"><value>Kündigung vorbereiten</value></data>
+  <data name="KdLoading" xml:space="preserve"><value>Die Seite wird geladen.</value></data>
+  <data name="KdLoadError" xml:space="preserve"><value>Die Seite konnte nicht geladen werden: {0}</value></data>
+  <data name="KdSubtitle" xml:space="preserve"><value>{0} · Vertragsnummer {1}</value></data>
+  <data name="KdKindLegend" xml:space="preserve"><value>Art der Kündigung</value></data>
+  <data name="KdKindOrdinary" xml:space="preserve"><value>Ordentliche Kündigung</value></data>
+  <data name="KdKindPrice" xml:space="preserve"><value>Sonderkündigung nach Preiserhöhung</value></data>
+  <data name="KdKindMove" xml:space="preserve"><value>Kündigung wegen Umzug</value></data>
+  <data name="KdOrdinaryHint" xml:space="preserve"><value>zum {0}, spätestens bis {1}</value></data>
+  <data name="KdOrdinaryUnknown" xml:space="preserve"><value>Der nächste Kündigungstermin ist nicht bekannt. Das Schreiben kündigt zum nächstmöglichen Zeitpunkt.</value></data>
+  <data name="KdPriceHint" xml:space="preserve"><value>Zum nächstmöglichen Zeitpunkt, wegen der Preiserhöhung ab {0}</value></data>
+  <data name="KdPriceUnknown" xml:space="preserve"><value>Zum nächstmöglichen Zeitpunkt, wegen einer Preiserhöhung</value></data>
+  <data name="KdMoveHint" xml:space="preserve"><value>Zum nächstmöglichen Zeitpunkt, wegen Ihres Umzugs</value></data>
+  <data name="KdSender" xml:space="preserve"><value>Absender</value></data>
+  <data name="KdSenderHint" xml:space="preserve"><value>Fehlende Angaben sind markiert. Änderungen gelten nur für dieses Schreiben.</value></data>
+  <data name="KdSenderSettingsLink" xml:space="preserve"><value>Absender dauerhaft in den Einstellungen ändern</value></data>
+  <data name="KdName" xml:space="preserve"><value>Name</value></data>
+  <data name="KdNamePlaceholder" xml:space="preserve"><value>Vor- und Nachname</value></data>
+  <data name="KdStreet" xml:space="preserve"><value>Straße und Hausnummer</value></data>
+  <data name="KdPostalCode" xml:space="preserve"><value>PLZ</value></data>
+  <data name="KdCity" xml:space="preserve"><value>Ort</value></data>
+  <data name="KdCustomerNumber" xml:space="preserve"><value>Kundennummer</value></data>
+  <data name="KdCustomerNumberHint" xml:space="preserve"><value>Freiwillig; steht im Schreiben, wenn Sie sie eintragen.</value></data>
+  <data name="KdMissing" xml:space="preserve"><value>Pflichtangabe fehlt</value></data>
+  <data name="KdPreview" xml:space="preserve"><value>Vorschau</value></data>
+  <data name="KdDraft" xml:space="preserve"><value>Entwurf</value></data>
+  <data name="KdPreviewError" xml:space="preserve"><value>Die Vorschau konnte nicht geladen werden: {0}</value></data>
+  <data name="KdCreate" xml:space="preserve"><value>PDF erzeugen</value></data>
+  <data name="KdBack" xml:space="preserve"><value>Zurück</value></data>
+  <data name="KdBlocked" xml:space="preserve"><value>Das PDF kann noch nicht erzeugt werden. Bitte ergänzen Sie: {0}.</value></data>
+  <data name="KdDone" xml:space="preserve"><value>Fertig</value></data>
+  <data name="KdCreated" xml:space="preserve"><value>Das Schreiben wurde als PDF am Vertrag abgelegt.</value></data>
+  <data name="KdCreatedAnnounce" xml:space="preserve"><value>Fertig. Das Schreiben wurde als PDF am Vertrag abgelegt. Sie finden es unter „Schreiben öffnen“.</value></data>
+  <data name="KdOpenLetter" xml:space="preserve"><value>Schreiben öffnen</value></data>
+  <data name="KdToContract" xml:space="preserve"><value>Zum Vertrag</value></data>
+  <data name="KdNoSend" xml:space="preserve"><value>NoMorePaper versendet nichts. Bitte schicken Sie das Schreiben selbst ab.</value></data>
+  <data name="KdNoLegal" xml:space="preserve"><value>Das Schreiben ist eine Vorlage und keine Rechtsberatung. Bitte prüfen Sie Inhalt und Fristen, bevor Sie es absenden.</value></data>
+  <data name="KdErrorNotOwner" xml:space="preserve"><value>Nur die Besitzerin oder der Besitzer des Vertrags kann eine Kündigung vorbereiten.</value></data>
+  <data name="KdErrorConflict" xml:space="preserve"><value>Das Schreiben konnte nicht am Vertrag abgelegt werden.</value></data>
+  <data name="KdSetTitle" xml:space="preserve"><value>Absender für Kündigungen</value></data>
+  <data name="KdSetLoading" xml:space="preserve"><value>Der Absender wird geladen.</value></data>
+  <data name="KdSetLoadError" xml:space="preserve"><value>Der Absender konnte nicht geladen werden: {0}</value></data>
+  <data name="KdSetEncrypted" xml:space="preserve"><value>Die Anschrift wird verschlüsselt gespeichert.</value></data>
+  <data name="KdSetSave" xml:space="preserve"><value>Absender speichern</value></data>
+  <data name="KdSetSaved" xml:space="preserve"><value>Absender gespeichert.</value></data>
 </root>

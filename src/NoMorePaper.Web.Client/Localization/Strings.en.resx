@@ -3516,4 +3516,49 @@
   <data name="ReadPhotoBusy" xml:space="preserve">
     <value>A photo is being read right now. Please wait a moment, then choose the next one.</value>
   </data>
+  <data name="KdTitle" xml:space="preserve"><value>Prepare cancellation</value></data>
+  <data name="KdLoading" xml:space="preserve"><value>The page is loading.</value></data>
+  <data name="KdLoadError" xml:space="preserve"><value>The page could not be loaded: {0}</value></data>
+  <data name="KdSubtitle" xml:space="preserve"><value>{0} · contract number {1}</value></data>
+  <data name="KdKindLegend" xml:space="preserve"><value>Kind of cancellation</value></data>
+  <data name="KdKindOrdinary" xml:space="preserve"><value>Ordinary cancellation</value></data>
+  <data name="KdKindPrice" xml:space="preserve"><value>Special cancellation after a price increase</value></data>
+  <data name="KdKindMove" xml:space="preserve"><value>Cancellation because of moving house</value></data>
+  <data name="KdOrdinaryHint" xml:space="preserve"><value>effective {0}, at the latest by {1}</value></data>
+  <data name="KdOrdinaryUnknown" xml:space="preserve"><value>The next cancellation date is not known. The letter cancels at the earliest possible date.</value></data>
+  <data name="KdPriceHint" xml:space="preserve"><value>At the earliest possible date, because of the price increase from {0}</value></data>
+  <data name="KdPriceUnknown" xml:space="preserve"><value>At the earliest possible date, because of a price increase</value></data>
+  <data name="KdMoveHint" xml:space="preserve"><value>At the earliest possible date, because you are moving</value></data>
+  <data name="KdSender" xml:space="preserve"><value>Sender</value></data>
+  <data name="KdSenderHint" xml:space="preserve"><value>Missing details are marked. Changes apply to this letter only.</value></data>
+  <data name="KdSenderSettingsLink" xml:space="preserve"><value>Change the sender for good in the settings</value></data>
+  <data name="KdName" xml:space="preserve"><value>Name</value></data>
+  <data name="KdNamePlaceholder" xml:space="preserve"><value>First and last name</value></data>
+  <data name="KdStreet" xml:space="preserve"><value>Street and house number</value></data>
+  <data name="KdPostalCode" xml:space="preserve"><value>Postcode</value></data>
+  <data name="KdCity" xml:space="preserve"><value>City</value></data>
+  <data name="KdCustomerNumber" xml:space="preserve"><value>Customer number</value></data>
+  <data name="KdCustomerNumberHint" xml:space="preserve"><value>Optional; it appears in the letter if you enter it.</value></data>
+  <data name="KdMissing" xml:space="preserve"><value>Required detail missing</value></data>
+  <data name="KdPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="KdDraft" xml:space="preserve"><value>Draft</value></data>
+  <data name="KdPreviewError" xml:space="preserve"><value>The preview could not be loaded: {0}</value></data>
+  <data name="KdCreate" xml:space="preserve"><value>Create PDF</value></data>
+  <data name="KdBack" xml:space="preserve"><value>Back</value></data>
+  <data name="KdBlocked" xml:space="preserve"><value>The PDF cannot be created yet. Please fill in: {0}.</value></data>
+  <data name="KdDone" xml:space="preserve"><value>Done</value></data>
+  <data name="KdCreated" xml:space="preserve"><value>The letter was stored as a PDF on the contract.</value></data>
+  <data name="KdCreatedAnnounce" xml:space="preserve"><value>Done. The letter was stored as a PDF on the contract. Find it under “Open letter”.</value></data>
+  <data name="KdOpenLetter" xml:space="preserve"><value>Open letter</value></data>
+  <data name="KdToContract" xml:space="preserve"><value>Back to the contract</value></data>
+  <data name="KdNoSend" xml:space="preserve"><value>NoMorePaper sends nothing. Please post the letter yourself.</value></data>
+  <data name="KdNoLegal" xml:space="preserve"><value>The letter is a template, not legal advice. Please check its content and deadlines before you send it.</value></data>
+  <data name="KdErrorNotOwner" xml:space="preserve"><value>Only the owner of the contract can prepare a cancellation.</value></data>
+  <data name="KdErrorConflict" xml:space="preserve"><value>The letter could not be stored on the contract.</value></data>
+  <data name="KdSetTitle" xml:space="preserve"><value>Sender for cancellations</value></data>
+  <data name="KdSetLoading" xml:space="preserve"><value>The sender is loading.</value></data>
+  <data name="KdSetLoadError" xml:space="preserve"><value>The sender could not be loaded: {0}</value></data>
+  <data name="KdSetEncrypted" xml:space="preserve"><value>The address is stored encrypted.</value></data>
+  <data name="KdSetSave" xml:space="preserve"><value>Save sender</value></data>
+  <data name="KdSetSaved" xml:space="preserve"><value>Sender saved.</value></data>
 </root>

@@ -45,6 +45,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddClassification();
         services.AddDeadlines();
         services.AddContracts();
+        Cancellation.CancellationRegistration.AddCancellation(services);
         services.AddIntegration();
         Calendar.CalendarUseCases.AddCalendarSettings(services);
         Supply.Readings.ReadingUseCases.AddReadings(services);

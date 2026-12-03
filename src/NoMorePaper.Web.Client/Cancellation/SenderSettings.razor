@@ -1,0 +1,88 @@
+@using NoMorePaper.Contracts.Contracts
+@inject IStringLocalizer<Strings> L
+@inject CancellationApi Api
+@inject ILogger<SenderSettings> Logger
+
+@* "Absender für Kündigungen" in the settings (Stitch 22h): the sender of cancellation letters of this account. A section of
+   its own with its own form and save button, so it works beside the other sections of the page. The address is kept
+   encrypted on the server (ADR-0015) and says so. Saving keeps the account's supply point as it is. *@
+<section class="kd-card kd-settings" aria-labelledby="kd-settings-heading">
+    <MudText Typo="Typo.h2" HtmlTag="h2" id="kd-settings-heading" tabindex="-1">@L["KdSetTitle"]</MudText>
+    <LiveRegion @ref="_status" />
+    <LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+    @if (_loading)
+    {
+        <p role="status">@L["KdSetLoading"]</p>
+    }
+    else if (_loadError is not null)
+    {
+        <NoticeBox Kind="NoticeKind.Error" Message="@L["KdSetLoadError", _loadError]" />
+        <button type="button" class="nmp-button" @onclick="LoadAsync">@L["Retry"]</button>
+    }
+    else
+    {
+        <form novalidate aria-labelledby="kd-settings-heading" @onsubmit="SaveAsync">
+            <SenderFields Prefix="kd-set" Form="_form" />
+            <p class="kd-encrypted"><MudIcon Icon="@Icons.Material.Outlined.Lock" aria-hidden="true" /><span>@L["KdSetEncrypted"]</span></p>
+            <button type="submit" id="kd-set-save" class="nmp-button nmp-button-primary" aria-disabled="@(_busy ? "true" : null)">@L["KdSetSave"]</button>
+        </form>
+    }
+</section>
+
+@code {
+    private readonly SenderForm _form = new();
+    private LiveRegion? _status;
+    private LiveRegion? _error;
+    private AccountAddressesDto? _addresses;
+    private string? _loadError;
+    private bool _loading = true;
+    private bool _busy;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _loadError = null;
+        var result = await Api.GetAddressesAsync();
+        _loading = false;
+        if (!result.IsSuccess)
+        {
+            _loadError = result.Error;
+            Logger.SenderSettingsFailed("load");
+            return;
+        }
+
+        _addresses = result.Value!;
+        var sender = _addresses.Sender;
+        _form.Name = sender?.Name ?? string.Empty;
+        _form.Street = sender?.Street ?? string.Empty;
+        _form.PostalCode = sender?.PostalCode ?? string.Empty;
+        _form.City = sender?.City ?? string.Empty;
+        Logger.SenderSettingsLoaded(sender is not null);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy || _addresses is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        _error?.Clear();
+        var setting = _form.ToSetting();
+        var result = await Api.SaveAddressesAsync(_addresses with { Sender = setting });
+        _busy = false;
+        if (!result.IsSuccess)
+        {
+            Logger.SenderSettingsFailed("save");
+            await _error!.Announce(result.Error!);
+            return;
+        }
+
+        _addresses = _addresses with { Sender = setting };
+        Logger.SenderSettingsSaved(setting is not null);
+        await _status!.Announce(L["KdSetSaved"]);
+    }
+}

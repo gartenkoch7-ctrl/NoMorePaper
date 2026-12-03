@@ -1,0 +1,20 @@
+{{SenderName}}
+{{SenderStreet}}
+{{SenderPostalCode}} {{SenderCity}}
+{{CustomerNumberLine?}}
+
+{{Provider}}
+
+{{SenderCity}}, {{LetterDate}}
+
+Kündigung meines {{CommodityName}}vertrags{{ContractNumberClause?}} wegen Umzugs
+
+Sehr geehrte Damen und Herren,
+
+wegen meines Umzugs kündige ich meinen {{CommodityName}}vertrag{{ContractNumberClause?}} hiermit zum nächstmöglichen Zeitpunkt.
+
+Bitte senden Sie mir eine schriftliche Bestätigung des Kündigungstermins zu. Die Schlussrechnung und meine neue Anschrift teile ich Ihnen gesondert mit.
+
+Mit freundlichen Grüßen
+
+{{SenderName}}

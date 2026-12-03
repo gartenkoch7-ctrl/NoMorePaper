@@ -48,6 +48,7 @@ api.MapEditingEndpoints();
 api.MapDeadlineEndpoints();
 api.MapContractEndpoints();
 NoMorePaper.Server.Check24.Check24Endpoints.MapCheck24Endpoints(api);
+NoMorePaper.Server.Cancellation.CancellationEndpoints.MapCancellationEndpoints(api);
 NoMorePaper.Server.Calendar.CalendarEndpoints.MapCalendarEndpoints(api);
 NoMorePaper.Server.Supply.Readings.ReadingsEndpoints.MapReadingEndpoints(api);
 
