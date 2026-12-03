@@ -34,3 +34,16 @@ Erzeugt 2026-12-03 im Stitch-Projekt „NoMorePaper“ mit Design-System „Obsi
 ## Nachtrag 2026-12-03: CHECK24-Dialog, weitere Zustände (Spur F)
 - Stitch-Screen `9c4c64ab94a34e969e65ef4ce192f656` (Nachtrag zu 22g): „Ohne Vorbelegung“, „Gas von der Rechnung“ (Faktor kWh je m³), „Feldfehler“ (PLZ, Knopf nicht verfügbar).
 - Spur F hat diese Zustände schon umgesetzt (Commit 95b1612 auf `feat/m06-f-check24`); **Freigabe des Nachtrags durch den Nutzer offen** (Abnahme).
+
+## Nachtrag 2026-12-03: Verlauf 22d v2 (Spur D)
+- Stitch-Screen `4c41d15d58534ea2b432b32a18ddefe8` („nomorepaper – Verlauf: Strom (Desktop)“), Bild `screen-22d-v2.png`.
+  Erfundene Beispieldaten. Ergänzt gegenüber 22d, was die Umsetzung braucht:
+  - Vergleichssätze unter der Zusammenfassung (Wunschpreis, voriger und erster Tarif; Plan D „Lokaler Vergleich“).
+  - Tabelle mit allen Zahlen je Monat: Arbeitspreis, Grundpreis je Monat, effektiver Preis, Verbrauch, Kosten, Änderung;
+    fehlende Werte „–“ (Screenreader: „keine Angabe“), erste Zeile „Erster Wert“, Pille „zu prüfen“ am Monat.
+  - Zeile unter dem Diagramm mit dem Punkt im Fokus bzw. unter dem Mauszeiger (Überlagerung aus dem Plan) und die
+    Tastatur-Hinweiszeile als Beschriftung des Diagramms.
+  - Zustand „zu wenige Werte“ mit klarer Aussage und Link „Messung erfassen“.
+- Im Code (nicht im Bild): Überschriften „Zusammenfassung“ und „Vergleich“ nur für Screenreader; Hinweiszeile ist
+  `aria-hidden` und dient als Beschreibung des Diagramms (`aria-describedby`); Seitenleiste „Verträge“ aktuell.
+- **Freigabe des Nachtrags durch den Nutzer offen** (Abnahme, Bild groß ansehen).

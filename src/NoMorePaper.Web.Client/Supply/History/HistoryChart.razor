@@ -1,0 +1,55 @@
+@using System.Globalization
+
+@* The history chart (Stitch 22d): an own SVG, no chart package. A white line on the dark card, the value written over
+   every point, grid and axis labels in theme colours. Grid, axes, line and value labels are decoration for screen
+   readers (aria-hidden); the points are what they reach: one tab stop (roving tabindex), arrow keys step from point to
+   point, Home and End jump to the ends, each point is a graphic with its own name ("Januar 2025, 31,2 ct/kWh,
+   Arbeitspreis"). The browser draws the focus (no ring of our own, ADR-0026). The table below has the same numbers. *@
+<div class="hist-chart-scroll">
+<svg class="hist-chart" role="group" aria-label="@Name" aria-describedby="@HintId" width="@Px(Layout.Width)" height="@Px(Layout.Height)"
+     viewBox="0 0 @Px(Layout.Width) @Px(Layout.Height)" @onfocusout="FocusOut">
+    <g aria-hidden="true">
+        <text class="hist-axis-unit" x="@Px(Layout.PlotLeft - 8)" y="20" text-anchor="end">@Format.UnitOf(View)</text>
+        @* Each loop body is wrapped in <g>: inside a code block Razor would read a bare SVG <text> as its own tag. *@
+        @foreach (var tick in Layout.Ticks)
+        {
+            <g>
+                <line class="hist-grid" x1="@Px(Layout.PlotLeft)" x2="@Px(Layout.PlotRight)" y1="@Px(tick.Y)" y2="@Px(tick.Y)" />
+                <text class="hist-axis-label" x="@Px(Layout.PlotLeft - 12)" y="@Px(tick.Y + 4)" text-anchor="end">@Format.Figure(View, tick.Value)</text>
+            </g>
+        }
+        <line class="hist-axis" x1="@Px(Layout.PlotLeft)" x2="@Px(Layout.PlotLeft)" y1="@Px(Layout.PlotTop - 8)" y2="@Px(Layout.PlotBottom)" />
+        <line class="hist-axis" x1="@Px(Layout.PlotLeft)" x2="@Px(Layout.PlotRight)" y1="@Px(Layout.PlotBottom)" y2="@Px(Layout.PlotBottom)" />
+        @for (var i = 0; i < Points.Count; i++)
+        {
+            <g>
+                <text class="hist-axis-label" x="@Px(Layout.Spots[i].X)" y="@Px(Layout.PlotBottom + 28)" text-anchor="middle">@Points[i].Axis</text>
+            </g>
+        }
+        <text class="hist-axis-unit" x="@Px(Layout.PlotRight)" y="@Px(Layout.PlotBottom + 60)" text-anchor="end">@AxisTitle</text>
+        <path class="hist-line" d="@Layout.Path" />
+    </g>
+    @for (var i = 0; i < Points.Count; i++)
+    {
+        var index = i;
+        var point = Points[index];
+        var spot = Layout.Spots[index];
+        <g @key="point.Row" class="hist-point" role="img" aria-roledescription="@RoleName" aria-label="@point.Name" data-chart-point
+           tabindex="@(index == _active ? 0 : -1)" @ref="_refs[index]" @onkeydown="e => OnKey(e, index)" @onfocus="() => Focused(index)"
+           @onmouseenter="() => Hover(index)" @onmouseleave="() => Hover(null)">
+            <circle class="hist-dot" cx="@Px(spot.X)" cy="@Px(spot.Y)" r="6" />
+            <text class="hist-value" x="@Px(spot.X)" y="@Px(spot.Y - 14)" text-anchor="middle">@point.Value</text>
+        </g>
+    }
+</svg>
+</div>
+@if (Shown is { } shown)
+{
+    @* Data overlay for the eyes (magnifier, mouse): the whole row of the point in focus or under the pointer. Screen
+       readers already hear the point's name and have the table, so it is hidden from them. *@
+    <p class="hist-overlay" aria-hidden="true">@Overlay(shown)</p>
+}
+
+@code {
+    private static string Px(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+}

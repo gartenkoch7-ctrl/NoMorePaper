@@ -84,10 +84,10 @@ Daraus abgeleitet (Planer, vor der Umsetzung gegen den M5-Stand prüfen):
 - [x] Abweichungs-Markierung zwischen Quellen
 
 ### D. Verlauf (nach A und C)
-- [ ] Tabelle (Hauptinformation) + Textzusammenfassung („Preis seit 2024 um 12 % gestiegen“)
-- [ ] Diagramm: eigenes SVG in Blazor, Pfeiltasten springen von Punkt zu Punkt, jeder Punkt hat zugänglichen Namen,
-      Überlagerung, schwarzer Hintergrund/hoher Kontrast, Lupe-tauglich; Tabelle immer erreichbar
-- [ ] Lokaler Vergleich: Wunschpreis, Anstieg gegen frühere Tarife
+- [x] Tabelle (Hauptinformation) + Textzusammenfassung („Preis seit 2024 um 12 % gestiegen“) — [verlauf.md](../kb/verlauf.md)
+- [x] Diagramm: eigenes SVG in Blazor, Pfeiltasten springen von Punkt zu Punkt, jeder Punkt hat zugänglichen Namen,
+      Überlagerung, schwarzer Hintergrund/hoher Kontrast, Lupe-tauglich; Tabelle immer erreichbar — NVDA/VoiceOver durch den Nutzer offen (Abschluss)
+- [x] Lokaler Vergleich: Wunschpreis, Anstieg gegen frühere Tarife
 
 ### E. Kündigung (nach A)
 - [ ] Vorlagen (ordentlich, Sonderkündigung, Umzug) als Dateien mit Platzhaltern; Absender je Konto

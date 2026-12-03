@@ -1,0 +1,184 @@
+/* Verlauf (Stitch 22d), M6 Spur D. Cards, chart and table use the tokens of the design system: white line and points on
+   the dark card, grid and labels in the text colours. Status is symbol and word, never colour alone. No outline rules
+   (ADR-0026): the browser draws the focus of the chart's points. */
+
+.hist-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nmp-space-sm) var(--nmp-space-md);
+}
+
+.hist-head h1 {
+    margin: 0;
+}
+
+.hist-head .nmp-button {
+    text-decoration: none;
+}
+
+.hist-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nmp-space-md);
+    margin: var(--nmp-space-lg) 0;
+}
+
+.hist-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-xs);
+}
+
+.hist-field label {
+    color: var(--nmp-text-variant);
+    font: 400 0.6875rem/1rem var(--nmp-font-mono);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.hist-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-lg);
+}
+
+.hist-card {
+    padding: var(--nmp-space-lg);
+    background: var(--nmp-surface-container);
+    border-radius: var(--nmp-radius-lg);
+}
+
+.hist-card > h2 {
+    margin: 0 0 var(--nmp-space-md);
+}
+
+.hist-summary-text {
+    margin: var(--nmp-space-sm) 0 0;
+    font-size: 1.125rem;
+}
+
+.hist-compare {
+    margin: var(--nmp-space-sm) 0 0;
+    color: var(--nmp-text-variant);
+}
+
+/* The chart is as wide as its points need and scrolls sideways inside the card. */
+.hist-chart-scroll {
+    overflow-x: auto;
+}
+
+.hist-chart {
+    display: block;
+}
+
+.hist-grid {
+    stroke: var(--nmp-border-strong);
+    stroke-width: 1;
+}
+
+.hist-axis {
+    stroke: var(--nmp-outline);
+    stroke-width: 1;
+}
+
+.hist-axis-label,
+.hist-axis-unit {
+    fill: var(--nmp-text-variant);
+    font: 400 13px var(--nmp-font-mono);
+}
+
+.hist-line {
+    fill: none;
+    stroke: var(--nmp-primary);
+    stroke-width: 3;
+    stroke-linejoin: round;
+}
+
+.hist-dot {
+    fill: var(--nmp-primary);
+    stroke: var(--nmp-surface-container);
+    stroke-width: 2;
+}
+
+.hist-value {
+    fill: var(--nmp-text);
+    font: 600 14px var(--nmp-font-mono);
+}
+
+.hist-point {
+    cursor: default;
+}
+
+.hist-overlay,
+.hist-hint {
+    margin: var(--nmp-space-sm) 0 0;
+    color: var(--nmp-text-variant);
+}
+
+.hist-overlay {
+    color: var(--nmp-text);
+}
+
+.hist-table-scroll {
+    overflow-x: auto;
+}
+
+.hist-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.hist-table caption {
+    padding-bottom: var(--nmp-space-sm);
+    color: var(--nmp-text-variant);
+    text-align: start;
+}
+
+.hist-table :is(th, td) {
+    padding: 0.75rem 1rem;
+    text-align: start;
+    vertical-align: middle;
+}
+
+.hist-table thead th {
+    color: var(--nmp-text-variant);
+    font: 600 0.6875rem/1rem var(--nmp-font-mono);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.hist-table tbody tr {
+    border-top: 1px solid var(--nmp-border-strong);
+}
+
+.hist-table tbody th {
+    font-weight: 400;
+}
+
+/* Numbers right-aligned under their head, so digits line up (Stitch 22d v2). */
+.hist-table .hist-num {
+    text-align: end;
+}
+
+.hist-table td.hist-num {
+    font-family: var(--nmp-font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.hist-change,
+.hist-review {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nmp-space-xs);
+}
+
+.hist-review {
+    margin-inline-start: var(--nmp-space-sm);
+    padding: 0.125rem 0.625rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+}

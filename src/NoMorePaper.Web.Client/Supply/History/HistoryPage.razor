@@ -1,0 +1,75 @@
+@page "/vertraege/{ContractId:guid}/verlauf"
+@using NoMorePaper.Web.Client.Contracts
+
+@* Sub page of "Verträge" (Stitch 22d, M6 track D): history of a contract's prices and consumption. Order as in the
+   design: range and view, text summary with comparison, chart, table. Summary and table are the main information; the
+   chart shows the same numbers. Choosing a range or view reloads and says so in the live region; the focus stays on
+   the select. *@
+<PageTitle>@Title</PageTitle>
+
+<Breadcrumb Items="_path" />
+<LiveRegion @ref="_status" />
+
+<div class="hist-head">
+    <MudText Typo="Typo.h2" HtmlTag="h1" id="hist-heading">@Heading</MudText>
+    <a class="nmp-button nmp-button-primary" href="@ContractLinks.Reading(ContractId)">
+        <MudIcon Icon="@Icons.Material.Filled.Add" aria-hidden="true" />
+        <span>@L["HistAddReading"]</span>
+    </a>
+</div>
+
+<div class="hist-tools">
+    <div class="hist-field">
+        <label for="hist-range">@L["HistRange"]</label>
+        <select id="hist-range" class="form-input" @onchange="RangeChangedAsync">
+            @foreach (var range in Enum.GetValues<HistoryRangeDto>())
+            {
+                <option value="@range" selected="@(_range == range)">@L["HistRange" + range]</option>
+            }
+        </select>
+    </div>
+    <div class="hist-field">
+        <label for="hist-view">@L["HistView"]</label>
+        <select id="hist-view" class="form-input" @onchange="ViewChangedAsync">
+            @foreach (var view in Enum.GetValues<HistoryViewDto>())
+            {
+                <option value="@view" selected="@(_view == view)">@L["HistView" + view]</option>
+            }
+        </select>
+    </div>
+</div>
+
+@if (_loading)
+{
+    <p role="status">@L["HistLoading"]</p>
+}
+else if (_loadError is not null)
+{
+    <div data-ready><NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["HistLoadError", _loadError]" /></div>
+    <button type="button" id="hist-retry" class="nmp-button" @onclick="() => LoadAsync()">@L["Retry"]</button>
+}
+else if (_data is { } data && _model is { } model && _texts is { } texts && _format is { } format)
+{
+    <div class="hist-body" data-ready>
+        <HistorySummaryCard History="data" Model="model" Texts="texts" />
+
+        @if (model.HasChart)
+        {
+            <section class="hist-card" aria-labelledby="hist-chart-heading">
+                <MudText Typo="Typo.h3" HtmlTag="h2" id="hist-chart-heading">@L["HistChartHeading"]</MudText>
+                <HistoryChart Model="model" Format="format" View="data.View" Step="data.Step" HintId="hist-chart-hint"
+                              Name="@texts.ChartName(model.Points.Count, data.Points[model.Points[0].Row].From, data.Points[model.Points[^1].Row].From)" />
+                @* The design shows the hint as a line; screen readers get it once, as the chart's description. *@
+                <p id="hist-chart-hint" class="hist-hint" aria-hidden="true">@L["HistChartHint"]</p>
+            </section>
+        }
+
+        @if (model.Rows.Count > 0)
+        {
+            <section class="hist-card" aria-labelledby="hist-table-heading">
+                <MudText Typo="Typo.h3" HtmlTag="h2" id="hist-table-heading">@L["HistTableHeading"]</MudText>
+                <HistoryTable Model="model" Format="format" Step="data.Step" ViewName="@texts.ViewName(data.View)" />
+            </section>
+        }
+    </div>
+}
