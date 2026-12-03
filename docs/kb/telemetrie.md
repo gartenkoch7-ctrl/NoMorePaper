@@ -230,6 +230,8 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 3490 | Warning | `Infrastructure/HomeAssistant/ReadingHaLog` | Home Assistant antwortet nicht: Grund (Wort, nie die Adresse) |
 | 3491 | Warning | `Infrastructure/HomeAssistant/ReadingHaLog` | Home Assistant antwortet mit unerwartetem Statuscode: Statuscode |
 | 3492 | Warning | `Infrastructure/HomeAssistant/ReadingHaLog` | Home Assistant liefert eine Antwort, die keine Zustandsliste ist |
+| 3451 | Information | `Infrastructure/Processing/DeadlineQueueLog` | Eine Bearbeitung hat die Fristenstufe des Dokuments übernommen (Id); ein laufender Versuch verliert seinen Anspruch. Seit M6 auch für die Vertragsstufe, die auf die Fristen folgt |
+| 3470 | Information | `Infrastructure/Contracts/Recognition/ContractAssessorLog` | Modell hat die Ausschnitte nach Versorger-Angaben gelesen: Länge der Ausschnitte (Zeichen), Prompt-Tokens, Dauer in ms, Dokumentart (`Other`/`Bill`/`PriceChange`/`Contract`), Zahl der Zählerstände, ob Preise da sind; nie Namen, Nummern, Preise oder Werte. Fehler der Anfrage selbst melden die Ereignisse von `OllamaLog` (3520 ff.) |
 | 3520 | Information | `Infrastructure/Recognition/OllamaLog` | Modell hat geantwortet: Dauer in ms, Tokens der Anfrage und der Antwort, Ladezeit des Modells in ms |
 | 3521 | Warning | `Infrastructure/Recognition/OllamaLog` | Antwort des Modells unbrauchbar: Grund (`done-reason-length`, `done-reason-other`, `no-content`, `invalid-response`) |
 | 3522 | Warning | `Infrastructure/Recognition/OllamaLog` | LLM-Dienst antwortete mit HTTP-Status (nur der Statuscode, nie der Text) |
@@ -621,6 +623,17 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 5954 | Debug | `Application/Integration/IntegrationLog` | Schlüssel benutzt, Zeit der letzten Benutzung (auf die Stunde) geschrieben: Schlüssel-Id, Konto-Id, Stunde |
 | 5955 | Debug | `Application/Integration/IntegrationLog` | `/api/v1/summary` beantwortet: Konto-Id, Zu prüfen, Neue (7 Tage), Offene, Überfällige |
 | 5956 | Debug | `Application/Integration/IntegrationLog` | `/api/v1/deadlines` beantwortet: Konto-Id, Anzahl gelieferte von Anzahl offener Fristen |
+| 6000 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Vertragsstufe beginnt: Dokument-Id, Versuch |
+| 6001 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Dokument einem Vertrag zugeordnet: Dokument-, Vertrags-Id, wodurch (`linked`/`contract-number`/`meter-number`/`provider`/`new`), ob neuer Vorschlag, Zahl der Tarife (0/1) und Zählerstände, ob Preiserhöhung, Dauer in ms, Zahl verworfener Werte |
+| 6002 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Vertragsstufe hat nichts übernommen: Dokument-Id, Grund (`no-hints`, `no-owner`, `no-text`, `no-utility-document`, `none` = ohne Anbieter oder verknüpfter Vertrag nicht sichtbar, `ambiguous` = mehrere gleich gute Verträge, `linked` = verknüpfter Vertrag anderer Sparte, `new` = Vorschlag nicht anlegbar) |
+| 6003 | Debug | `Application/Contracts/Recognition/ContractsStageLog` | Ein gelesener Wert steht so nicht im Text und wurde verworfen: Feld als festes Wort (`provider`, `contract-number`, `meter-number`, `period`, `consumption`, `meter-value`, `working-price`, `base-price`, `prices-from`, `old-price`, `cancel-by`, `vat`), Dokument-Id; nie der Wert |
+| 6004 | Warning | `Application/Contracts/Recognition/ContractsStageLog` | LLM blieb belegt: Dokument-Id, ob der Auftrag zurückgegeben wurde; der Versuch zählt nicht |
+| 6005 | Warning | `Application/Contracts/Recognition/ContractsStageLog` | Versuch fehlgeschlagen: Versuch, Dokument-Id, Grund (Ausnahmetyp oder fester Grund), nächster Versuch |
+| 6006 | Warning | `Application/Contracts/Recognition/ContractsStageLog` | Vertragsstufe nach dem letzten Versuch aufgegeben: Dokument-Id, Versuch, Grund; das Dokument bleibt fertig, frühere Werte bleiben |
+| 6007 | Warning | `Application/Contracts/Recognition/ContractsStageLog` | Versuch hat seinen Anspruch verloren (Bearbeitung, Erkennung neu, Papierkorb): Versuch, Dokument-Id; das Ergebnis wird verworfen |
+| 6008 | Error | `Application/Contracts/Recognition/ContractsStageLog` | Ergebnis nicht speicherbar: Dokument-Id, Ausnahmetyp; der Auftrag läuft nach Ablauf der Sperre wieder |
+| 6009 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Besitzer, Privat-Schalter oder Vertrag des Dokuments änderte sich während der Stufe: Dokument-Id; nichts übernommen, der Auftrag ist sofort wieder fällig |
+| 6010 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Preiserhöhung angekündigt: Dokument-, Vertrags-Id, ob eine Sonderkündigungs-Frist geplant ist |
 | 6100 | Information | `Application/Contracts/ContractLog` | Vertrag angelegt: Konto-Id, Vertrags-Id, Sparte |
 | 6101 | Information | `Application/Contracts/ContractLog` | Vertrag bestätigt: Konto-Id, Vertrags-Id |
 | 6102 | Information | `Application/Contracts/ContractLog` | Vertrag geändert: Konto-Id, Vertrags-Id |
@@ -676,6 +689,7 @@ In WASM gibt es keine `ActivitySource` und kein `Meter` (kein Exporter).
 | `nomorepaper.recognition.document` | `NoMorePaper.Application` | ein Erkennungsversuch (Listen, Beispiele, LLM, Prüfungen, Zuordnung); Tag `nomorepaper.recognition.attempt` |
 | `nomorepaper.separation.document` | `NoMorePaper.Application` | ein Versuch der Stapel-Trennung (Seitenzeichen, LLM, Vorschlag speichern); Tag `nomorepaper.separation.attempt` |
 | `nomorepaper.deadlines.document` | `NoMorePaper.Application` | ein Versuch der Fristenstufe (Vorfilter, LLM, Prüfungen, Ersetzen); Tag `nomorepaper.deadlines.attempt` |
+| `nomorepaper.contracts.document` | `NoMorePaper.Application` | ein Versuch der Vertragsstufe (Vorfilter, LLM, Prüfungen, Zuordnung, Schreiben); Tag `nomorepaper.contracts.attempt` |
 | `nomorepaper.calendar.sync` | `NoMorePaper.Application` | Abgleich des Kalenders eines Kontos (`SyncCalendar`); Tag `nomorepaper.calendar.full` (Versionsvergleich ja/nein); Status `Error`, wenn der Abgleich fehlschlug oder abbrach |
 
 ### Messwerte
@@ -708,6 +722,10 @@ In WASM gibt es keine `ActivitySource` und kein `Meter` (kein Exporter).
 | `nomorepaper.deadlines.completed` | Counter | `NoMorePaper.Application` | beendete Fristenstufen, Tag `nomorepaper.deadlines.outcome` (`found`/`none`/`no-hints`/`skipped` = ohne Besitzer oder Text/`given_up` = nach dem letzten Fehlversuch) |
 | `nomorepaper.deadlines.duration` | Histogram (s) | `NoMorePaper.Application` | Dauer eines Fristenversuchs, Tag `nomorepaper.deadlines.outcome` (wie oben, dazu `retry` = Fehlversuch mit weiteren Versuchen) |
 | `nomorepaper.deadlines.rejected_values` | Counter | `NoMorePaper.Application` | von den Prüfungen verworfene Fristen oder Werte, Tag `nomorepaper.deadlines.field` (`kind`/`date`/`past`/`time`/`amount`) |
+| `nomorepaper.contracts.completed` | Counter | `NoMorePaper.Application` | beendete Vertragsstufen, Tag `nomorepaper.contracts.outcome` (`matched`/`suggested`/`none`/`no-hints`/`skipped`/`given_up`) |
+| `nomorepaper.contracts.duration` | Histogram (s) | `NoMorePaper.Application` | Dauer eines Versuchs der Vertragsstufe, Tag `nomorepaper.contracts.outcome` (wie oben, dazu `retry`) |
+| `nomorepaper.contracts.rejected_values` | Counter | `NoMorePaper.Application` | von den Prüfungen verworfene Werte, Tag `nomorepaper.contracts.field` (Feldnamen wie bei 6003) |
+| `nomorepaper.contracts.price_increases` | Counter | `NoMorePaper.Application` | gefundene Preiserhöhungen (je gespeichertem Ergebnis, ein Wiederholungslauf zählt erneut) |
 | `nomorepaper.calendar.writes` | Counter | `NoMorePaper.Application` | in Kalender geschriebene oder dort gelöschte Termine, Tag `nomorepaper.calendar.operation` (`put`/`delete`) |
 | `nomorepaper.calendar.failed` | Counter | `NoMorePaper.Application` | fehlgeschlagene Abgleiche eines Kontos, Tag `nomorepaper.calendar.problem` (`auth`/`throttled`/`network`/`protocol`; `internal` = Abgleich mit unerwartetem Fehler abgebrochen, siehe 5910) |
 | `nomorepaper.api_tokens.rejected` | Counter | `NoMorePaper.Server` | abgelehnte Anfragen an `/api/v1`, Tag `nomorepaper.api_tokens.reason` (`missing`/`other-scheme`/`malformed`/`unknown`) |

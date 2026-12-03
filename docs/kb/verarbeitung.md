@@ -54,11 +54,15 @@ schreibt die Verarbeitung Fehler 5000 (`StageRunnerMissing`), und der Versuch z�
   betritt oder neuen Text bekommt (OCR, Bearbeitung), verliert `deadline_scan_at`: Eine aufgegebene Stufe holt so
   der Rückstand beim nächsten Start nach. Ohne Text oder Besitzer gibt es keinen Auftrag; ohne Text gehen die offenen
   automatischen Fristen gleich mit (der Text, aus dem sie stammen, ist weg), ohne auf das Modell zu warten. Scheitert
-  der letzte Versuch der Stufe, wird nur der Auftrag entfernt.
-- `Contracts` (M6, ADR-0029): Vertrag, Zählerstand und Tarif aus Rechnungen und Vertragsschreiben, hinter `Deadlines`.
-  Seit Schritt 0 nur als Wert vorhanden (Name ≤ 16 Zeichen, `JobStageTests`); den Ausführer und die Weiche bringt
-  Spur B. Bis dahin kommt kein Auftrag in diese Stufe, und `WorkerCompositionTests` nimmt sie von der Prüfung
-  „jede Stufe hat einen Ausführer“ aus. Spur B entfernt diese Ausnahme.
+  der letzte Versuch der Stufe, geht der Auftrag zur Vertragsstufe weiter (oder endet), das Dokument bleibt ungescannt.
+- `Contracts` (`ContractsStageRunner`, M6, ADR-0029; Ablauf und Messung: [erkennung.md](erkennung.md#vertragsstufe-m6)):
+  Vertrag, Zählerstand und Tarif aus Rechnungen, Preisänderungen und Vertragsschreiben, per lokalem LLM. Folgt
+  `Deadlines` nur, wenn der Text eine Sparte und einen Versorgerbegriff nennt (`ContractHints`, Weiche in
+  `JobQueue.EndOrLookForContractsAsync`, auch nach aufgegebenen Fristen) und das Dokument einen Besitzer hat und nicht
+  im Papierkorb liegt; sonst endet der Auftrag nach den Fristen wie bisher, und ungeprüfte Werte aus einem früheren
+  Lauf gehen (der Text nennt keinen Versorger mehr). Eine Bearbeitung übernimmt auch einen Vertragsauftrag (wie den Fristenauftrag,
+  3451), eine neue Erkennung setzt ihn zurück. Scheitert der letzte Versuch, wird nur der Auftrag entfernt. Ein
+  Rückstand für alte Dokumente fehlt (keine Markierung „Verträge gelesen“ in `documents`).
 - Eine Bearbeitung übernimmt einen wartenden Erkennungs- oder Trennauftrag des Dokuments (3976): die Erkennung folgt
   der Bearbeitung. Einen Fristenauftrag übernimmt sie auch, wenn ein Worker ihn hält (3451); dessen Versuch verliert
   den Anspruch, die Fristen folgen der Bearbeitung. Läuft ein anderer Auftrag des Dokuments oder wartet einer, wird

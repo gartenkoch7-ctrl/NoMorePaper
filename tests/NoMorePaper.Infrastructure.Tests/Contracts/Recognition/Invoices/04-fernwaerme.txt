@@ -1,0 +1,24 @@
+Wärmenetz Nordhafen GmbH | Kaistraße 9 | 20000 Nordhafen
+
+Heizkostenabrechnung Fernwärme
+Abrechnungsjahr 2025/26
+Vertragsnummer FW-30418
+
+Wohnung: Hafenblick 2, 3. OG links
+Datum: 03.08.2026
+
+Abrechnungszeitraum: 01.07.2025 bis 30.06.2026
+Wärmemengenzähler 4WMZ-8801-17
+  Anfangsstand 01.07.2025:  61.240 kWh
+  Endstand 30.06.2026:      68.915 kWh
+  Wärmeverbrauch:            7.675 kWh
+
+Preisblatt Fernwärme (inkl. 19 % MwSt.)
+  Arbeitspreis:        14,87 ct/kWh
+  Grundpreis:         312,00 €/Jahr
+  Messpreis:           48,00 €/Jahr
+
+Kosten Arbeitspreis    1.141,27 €
+Kosten Grundpreis        312,00 €
+Kosten Messpreis          48,00 €
+Summe                  1.501,27 €

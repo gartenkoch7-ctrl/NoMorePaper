@@ -1,0 +1,38 @@
+Stadtwerke Musterstadt GmbH · Beispielweg 1 · 12345 Musterstadt
+
+Frau
+Erika Beispiel
+Lindenallee 7
+12345 Musterstadt
+                                              Musterstadt, 18.11.2026
+
+Kundennummer: 200 433 918
+Vertragsnummer: VK-7741-2209
+Ihre Jahresabrechnung Strom 2025/2026
+
+Sehr geehrte Frau Beispiel,
+nachfolgend erhalten Sie Ihre Jahresabrechnung für die Lieferstelle Lindenallee 7.
+
+Abrechnungszeitraum: 01.10.2025 bis 30.09.2026
+Zählernummer: 1EMH0012345678
+
+Zählerstände
+  Ablesedatum    Zählerstand    Art
+  01.10.2025     23.418 kWh     Ablesung durch Kunden
+  30.09.2026     26.102 kWh     Ablesung durch Netzbetreiber
+Verbrauch                        2.684 kWh
+
+Ihr Tarif: MusterStrom Basis
+  Arbeitspreis    32,48 ct/kWh   brutto
+  Grundpreis      13,90 €/Monat  brutto
+
+Rechnungsbetrag
+  Arbeitspreis 2.684 kWh × 32,48 ct/kWh      871,76 €
+  Grundpreis 12 Monate × 13,90 €             166,80 €
+  Summe (brutto)                           1.038,56 €
+  darin enthalten 19 % MwSt.                 165,82 €
+  abzüglich geleistete Abschläge          1.020,00 €
+  Nachzahlung                                 18,56 €
+
+Ihr neuer Abschlag ab 15.12.2026: 88,00 € monatlich.
+Der Betrag wird von Ihrem Konto abgebucht.

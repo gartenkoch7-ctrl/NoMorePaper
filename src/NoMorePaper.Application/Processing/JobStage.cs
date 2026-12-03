@@ -27,14 +27,15 @@ public enum JobStage
 
     /// <summary>
     /// Looks for deadlines with the local LLM, after recognition (M5, ADR-0028); also when the fields are
-    /// confirmed. A failure for good only removes the job, the document stays done.
+    /// confirmed. After it, and after a failure for good, the job moves on to <see cref="Contracts"/> for a text that
+    /// names a utility, else it is removed; the document stays done.
     /// </summary>
     Deadlines,
 
     /// <summary>
     /// Assigns a bill or price letter to a utility contract with the local LLM, after <see cref="Deadlines"/> (M6,
     /// ADR-0029): suggests a contract, reads prices and meter values "to be checked". Never gives up the document; a
-    /// failure for good only removes the job. Its runner comes with track B of M6; until then no job is moved here.
+    /// failure for good only removes the job. Only texts that name a commodity and a utility term come here.
     /// </summary>
     Contracts,
 }

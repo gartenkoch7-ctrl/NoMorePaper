@@ -71,10 +71,12 @@ Daraus abgeleitet (Planer, vor der Umsetzung gegen den M5-Stand prüfen):
 - [x] Kündigungsfrist aus Laufzeit/Frist → Frist „Kündigung“ (M5)
 
 ### B. Erkennung (nach A.1)
-- [ ] Stufe `Contracts`: Vorfilter, Prompt + Schema, Zuordnung (Vertragsnummer/Absender), Vorschlag „neuer Vertrag / zu
-      Vertrag X“; Preis- und Verbrauchswerte als `Reading`/`Tariff` „zu prüfen“
-- [ ] Preiserhöhung erkennen → `contract_price_alerts`, Sonderkündigungs-Frist (M5), Hinweis
-- [ ] Messkorpus erfundener Rechnungen; Messung echter Rechnungen lokal; Trefferquote in die KB
+- [x] Stufe `Contracts`: Vorfilter, Prompt + Schema, Zuordnung (Vertragsnummer/Absender), Vorschlag „neuer Vertrag / zu
+      Vertrag X“; Preis- und Verbrauchswerte als `Reading`/`Tariff` „zu prüfen“ — nur Zählerstände als `Reading`
+      (Entscheidung „Messart“); kein Rückstand für alte Dokumente, siehe [erkennung.md](../kb/erkennung.md#vertragsstufe-m6)
+- [x] Preiserhöhung erkennen → `contract_price_alerts`, Sonderkündigungs-Frist (M5), Hinweis
+- [ ] Messkorpus erfundener Rechnungen; Messung echter Rechnungen lokal; Trefferquote in die KB — Korpus (11 erfundene
+      Dokumente) und Live-Messung erledigt (99 % der Werte), **echte Rechnungen** misst der Nutzer lokal (offen)
 
 ### C. Messungen (parallel zu B)
 - [x] Handeingabe (barrierefreies Formular), Plausibilität, Quelle „Hand“
@@ -147,5 +149,10 @@ Spur G ändert die HA-Integration von M5; vorher M5 in `develop` haben.
   unterschiedlich → NVDA-/VoiceOver-Abnahme, Tabelle als sichere Alternative.
 - **Zählerfoto** (Rollenzähler, Spiegelungen) fehleranfällig → nur Vorschlag mit Bestätigung.
 - **Sonderkündigungsrecht** hängt vom Vertrag ab (Frist, Grundversorgung); die Vorlagen sind keine Rechtsberatung.
-- LLM-Qualität bei Rechnungen verschiedener Anbieter: Messung vor dem Merge, Ergebnis hier eintragen.
+- LLM-Qualität bei Rechnungen verschiedener Anbieter: Messung vor dem Merge, Ergebnis hier eintragen. — Spur B,
+  2026-12-03: erfundener Korpus 116 von 117 Werten richtig (ministral-3:8b), Einzelheiten in
+  [erkennung.md](../kb/erkennung.md#vertragsstufe-m6); echte Rechnungen offen.
+- **Entscheidung offen (Spur B):** Wird ein geteiltes Dokument später privat, bleiben die daraus gelesenen Tarife,
+  Zählerstände und Preishinweise an einem geteilten Vertrag sichtbar (ADR-0023). Vorschlag: beim Privat-Schalten
+  ungeprüfte Werte und offene Hinweise an nicht privaten Verträgen entfernen; für geprüfte Werte entscheidet der Nutzer.
 - Abhängigkeit von M5: API-Token-Schema und HA-Integration müssen in `develop` stehen, bevor G beginnt.

@@ -88,7 +88,7 @@ public sealed partial class JobQueue
         var edit = nameof(JobStage.Edit);
         var done = nameof(ProcessingState.Done);
         var now = time.GetUtcNow();
-        // {0} stage, {1} now, {2} document, {3} Done, {4} edit, {5} deadlines.
+        // {0} stage, {1} now, {2} document, {3} Done, {4} edit, {5} deadlines, {6} contracts (follow the deadlines).
         var changed = await db.Database.ExecuteSqlAsync(
             FormattableStringFactory.Create(
                 $$"""
@@ -98,7 +98,7 @@ public sealed partial class JobQueue
                 ON CONFLICT (document_id) DO UPDATE SET
                     stage = {0}, priority = 0, attempt = 0, next_attempt_at = EXCLUDED.next_attempt_at,
                     claim_id = NULL, locked_until = NULL, last_error = NULL
-                WHERE processing_jobs.stage IN ({0}, {5})
+                WHERE processing_jobs.stage IN ({0}, {5}, {6})
                    OR (processing_jobs.stage = {4}
                        AND NOT EXISTS (SELECT 1 FROM document_edits e WHERE e.document_id = processing_jobs.document_id))
                 """,
@@ -107,7 +107,8 @@ public sealed partial class JobQueue
                 documentId,
                 done,
                 edit,
-                nameof(JobStage.Deadlines)),
+                nameof(JobStage.Deadlines),
+                nameof(JobStage.Contracts)),
             cancellationToken).ConfigureAwait(false);
         if (changed > 0)
         {

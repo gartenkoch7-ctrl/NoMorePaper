@@ -16,8 +16,8 @@ namespace NoMorePaper.Application.Deadlines;
 /// queue replaces the deadlines nobody confirmed yet.
 /// </summary>
 /// <remarks>
-/// Deadlines are an extra: a failed attempt is retried like recognition, and after the last one the job is
-/// removed and the document stays done. A busy LLM hands the job back without counting the attempt.
+/// Deadlines are an extra: a failed attempt is retried like recognition, and after the last one the document stays
+/// done and the job is removed or moves on to the contracts (<see cref="IJobQueue.FailAsync"/>). A busy LLM hands the job back without counting the attempt.
 /// Exceptions while the Worker stops are passed on, so the caller hands the job back.
 /// </remarks>
 internal sealed class DeadlineStageRunner(
