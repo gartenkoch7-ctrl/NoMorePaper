@@ -42,12 +42,14 @@ public sealed class CancellationCreateGuardsTests(ServerFixture server)
         await using var owner = session;
         var page = session.Page;
         await Assertions.Expect(page.Locator("#kd-preview")).ToContainTextAsync("Anna Beispiel");
-        fake.AllPreviewsDelayMs = 1000;
         var from = fake.PreviewCount;
 
         // Each try of the page makes one change on the page, which asks for one more preview: the try is always stale.
-        // The request that such a change causes is told apart by the flag and causes no further change.
+        // The request that such a change causes is told apart by the flag and causes no further change. The answer of a
+        // preview is held until its change has gone out, so the change never races the answer.
         var changePending = 0;
+        var changesSent = new System.Collections.Concurrent.ConcurrentDictionary<int, TaskCompletionSource>();
+        fake.PreviewGate = number => changesSent.TryGetValue(number, out var sent) ? sent.Task : Task.CompletedTask;
         fake.OnPreview = (number, current) =>
         {
             if (Interlocked.Exchange(ref changePending, 1) == 1 || number - from > 20)
@@ -56,6 +58,7 @@ public sealed class CancellationCreateGuardsTests(ServerFixture server)
                 return;
             }
 
+            var sent = changesSent.GetOrAdd(number, _ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
             _ = Task.Run(async () =>
             {
                 try
@@ -68,12 +71,17 @@ public sealed class CancellationCreateGuardsTests(ServerFixture server)
                 {
                     // The page is gone at the end of the test.
                 }
+                finally
+                {
+                    sent.TrySetResult();
+                }
             });
         };
         await page.GetByRole(AriaRole.Button, new() { Name = "PDF erzeugen" }).ClickAsync();
 
         await Assertions.Expect(page.Locator("#main-content .live-region[role=alert]")).ToContainTextAsync("Die Angaben haben sich geändert.", new() { Timeout = 30000 });
         fake.OnPreview = null;
+        fake.PreviewGate = null;
         Assert.Equal(0, fake.CreateCount);
         await Assertions.Expect(page.Locator("#kd-done-heading")).ToHaveCountAsync(0);
     }

@@ -29,6 +29,9 @@ public sealed partial class ApiTokensCard
     private bool _copied;
     private bool _busy;
 
+    /// <summary>Resource key of the card heading; the meter-source page names the card after its purpose (Stitch 22h).</summary>
+    [Parameter] public string HeadingKey { get; set; } = "TokHeading";
+
     [Inject] private IStringLocalizer<Strings> L { get; set; } = default!;
 
     [Inject] private ApiTokensApi Api { get; set; } = default!;

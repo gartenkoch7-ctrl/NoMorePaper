@@ -2859,6 +2859,8 @@
   <data name="CalDisconnectedNote" xml:space="preserve">
     <value>Calendar disconnected.</value>
   </data>
+  <data name="TokMeterHeading" xml:space="preserve"><value>Access tokens for readings</value></data>
+  <data name="SettingsContractsGroup" xml:space="preserve"><value>Contracts and consumption</value></data>
   <data name="TokHeading" xml:space="preserve">
     <value>Home Assistant</value>
   </data>
