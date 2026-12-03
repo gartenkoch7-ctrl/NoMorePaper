@@ -78,6 +78,44 @@ public sealed class EfContractStoreReleaseTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Release_KeepsASuggestionWithACheckedValue_AndLetsGoOfTheDocument()
+    {
+        var data = await QueueDatabase.CreateAsync(postgres, "store_release_checked");
+        var setup = await ContractFindingsSetup.CreateAsync(data);
+        await using (var db = data.Context())
+        {
+            await db.Database.ExecuteSqlAsync($"UPDATE contracts SET state = 'Suggested' WHERE id = {setup.Contract.Id}", Ct);
+            await db.Database.ExecuteSqlAsync($"UPDATE tariffs SET needs_review = false", Ct);
+            var store = new EfContractStore(db);
+            Assert.True(await store.ReleaseDocumentAsync(setup.DocumentId, documentIsShared: false, Ct));
+            await store.SaveAsync(Ct);
+        }
+
+        await using var check = data.Context();
+        Assert.True(await check.Contracts.AnyAsync(Ct));
+        Assert.Null((await check.Tariffs.AsNoTracking().SingleAsync(Ct)).DocumentId);
+        Assert.False((await setup.CountsAsync(data)).Linked);
+    }
+
+    [Fact]
+    public async Task ALinkThatFails_KeepsTheBlock_AndASaveAfterADiscardNeedsSaveAsync()
+    {
+        var data = await QueueDatabase.CreateAsync(postgres, "store_link_fails");
+        var setup = await ContractFindingsSetup.CreateAsync(data, linked: false);
+        await using var db = data.Context();
+        await db.Database.ExecuteSqlAsync($"INSERT INTO contract_link_blocks (document_id, blocked_at) VALUES ({setup.DocumentId}, now())", Ct);
+        var store = new EfContractStore(db);
+
+        // The contract does not exist (as when it is discarded at that moment): the foreign key refuses the link.
+        await store.LinkDocumentAsync(Guid.CreateVersion7(), setup.DocumentId, QueueDatabase.Owner, Start, Ct);
+
+        Assert.True((await setup.CountsAsync(data)).Blocked);
+        var contract = (await store.FindAsync(setup.Contract.Id, QueueDatabase.Owner, Ct))!;
+        await store.RemoveAsync(contract, Ct);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.TrySaveAsync(Ct));
+    }
+
+    [Fact]
     public async Task Release_KeepsASuggestionAnotherDocumentStillBelongsTo()
     {
         var data = await QueueDatabase.CreateAsync(postgres, "store_release_other_document");
