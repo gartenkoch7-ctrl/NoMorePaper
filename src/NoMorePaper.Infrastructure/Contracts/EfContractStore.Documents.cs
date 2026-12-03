@@ -16,10 +16,16 @@ public sealed partial class EfContractStore
                select new ContractDocumentView(document.Id, document.Title, document.ReceivedAt, link.Suggested))
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
-    public async Task<PriceAlertView?> OpenPriceAlertAsync(Guid contractId, CancellationToken cancellationToken)
+    public Task<PriceAlertView?> OpenPriceAlertAsync(Guid contractId, CancellationToken cancellationToken) =>
+        NewestAlertAsync(contractId, openOnly: true, cancellationToken);
+
+    public Task<PriceAlertView?> LatestPriceAlertAsync(Guid contractId, CancellationToken cancellationToken) =>
+        NewestAlertAsync(contractId, openOnly: false, cancellationToken);
+
+    private async Task<PriceAlertView?> NewestAlertAsync(Guid contractId, bool openOnly, CancellationToken cancellationToken)
     {
         var row = await db.Set<ContractPriceAlertRow>().AsNoTracking()
-            .Where(alert => alert.ContractId == contractId && alert.DismissedAt == null)
+            .Where(alert => alert.ContractId == contractId && (!openOnly || alert.DismissedAt == null))
             .OrderByDescending(alert => alert.CreatedAt).ThenByDescending(alert => alert.Id)
             .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         return row is null ? null : new PriceAlertView(
@@ -69,22 +75,45 @@ public sealed partial class EfContractStore
         // A person puts it on a contract: the recognition may match it again.
         var row = new ContractDocumentRow { DocumentId = documentId, ContractId = contractId, Suggested = false, LinkedAt = at.ToUniversalTime() };
         links.Add(row);
+        if (await TryInsertLinkAsync(documentId, cancellationToken).ConfigureAwait(false))
+        {
+            return DocumentLinkResult.Linked;
+        }
+
+        // Two requests put the same document somewhere at once: the key (the document) lets one win.
+        db.Entry(row).State = EntityState.Detached;
+        var winner = await links.AsNoTracking().Where(link => link.DocumentId == documentId).Select(link => (Guid?)link.ContractId)
+            .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return winner is { } other ? await ElsewhereAsync(other, viewerId, cancellationToken).ConfigureAwait(false) : DocumentLinkResult.LinkedElsewhere;
+    }
+
+    // The link and the lifting of the block in one transaction: a lost race must not lift the block, and a discard of the
+    // contract in between (it keeps the block) must not see the link without the block still being there.
+    private async Task<bool> TryInsertLinkAsync(Guid documentId, CancellationToken cancellationToken)
+    {
+        var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false) : null;
         try
         {
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (DbUpdateException)
-        {
-            // Two requests put the same document somewhere at once: the key (the document) lets one win.
-            db.Entry(row).State = EntityState.Detached;
-            var winner = await links.AsNoTracking().Where(link => link.DocumentId == documentId).Select(link => (Guid?)link.ContractId)
-                .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-            return winner is { } other ? await ElsewhereAsync(other, viewerId, cancellationToken).ConfigureAwait(false) : DocumentLinkResult.LinkedElsewhere;
-        }
+            await db.Set<ContractLinkBlockRow>().Where(block => block.DocumentId == documentId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            if (own is not null)
+            {
+                await own.CommitAsync(cancellationToken).ConfigureAwait(false);
+            }
 
-        // Only after the link stuck: a lost race must not lift the block.
-        await db.Set<ContractLinkBlockRow>().Where(block => block.DocumentId == documentId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
-        return DocumentLinkResult.Linked;
+            return true;
+        }
+        catch (DbUpdateException) when (own is not null)
+        {
+            return false;
+        }
+        finally
+        {
+            if (own is not null)
+            {
+                await own.DisposeAsync().ConfigureAwait(false);
+            }
+        }
     }
 
     // The document is on another contract. One the viewer may not see is not told about (ADR-0023): the answer is the

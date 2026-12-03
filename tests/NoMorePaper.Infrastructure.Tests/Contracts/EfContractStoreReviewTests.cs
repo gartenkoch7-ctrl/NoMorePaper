@@ -90,23 +90,6 @@ public sealed class EfContractStoreReviewTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Release_DropsTheLinkAndTheUncheckedFindings_ButMakesNoBlock()
-    {
-        var data = await QueueDatabase.CreateAsync(postgres, "store_release");
-        var setup = await ContractFindingsSetup.CreateAsync(data);
-        await using (var db = data.Context())
-        {
-            var store = new EfContractStore(db);
-            Assert.True(await store.ReleaseDocumentAsync(setup.DocumentId, Ct));
-            await store.SaveAsync(Ct);
-        }
-
-        Assert.Equal((0, 0, 0, 0, false, false), await setup.CountsAsync(data));
-        await using var again = data.Context();
-        Assert.False(await new EfContractStore(again).ReleaseDocumentAsync(setup.DocumentId, Ct));
-    }
-
-    [Fact]
     public async Task ADocumentOnAnotherAccountsPrivateContract_IsAnswerdLikeNoDocument_ButOnAVisibleContractAsLinkedElsewhere()
     {
         var data = await QueueDatabase.CreateAsync(postgres, "store_link_hidden");

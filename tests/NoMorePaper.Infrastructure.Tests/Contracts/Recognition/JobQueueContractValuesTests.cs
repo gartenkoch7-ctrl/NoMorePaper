@@ -33,7 +33,7 @@ public sealed class JobQueueContractValuesTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task ABillThatAgreesWithAWeakerValue_TakesItOverAsChecked_SoARunAgainKeepsIt()
+    public async Task ABillThatAgreesWithAWeakerValue_ConfirmsItAndLeavesItsSource_SoARunAgainKeepsIt()
     {
         var data = await QueueDatabase.CreateAsync(postgres, "queue_values_agree");
         var id = await ContractJobAsync(data, isPrivate: false);
@@ -47,7 +47,7 @@ public sealed class JobQueueContractValuesTests(PostgresFixture postgres)
 
         await using var check = data.Context();
         var taken = await check.Readings.AsNoTracking().SingleAsync(reading => reading.Day == end, Ct);
-        Assert.Equal((ReadingSource.Invoice, false, (Guid?)id), (taken.Source, taken.NeedsReview, taken.DocumentId));
+        Assert.Equal((ReadingSource.HomeAssistant, false, (Guid?)null), (taken.Source, taken.NeedsReview, taken.DocumentId));
     }
 
     private static async Task AddReadingAsync(QueueDatabase data, Guid contractId, DateOnly day, decimal value)

@@ -106,7 +106,7 @@ public sealed class CancellationLetters(
 
         var today = DeadlineClock.Today(time.GetUtcNow());
         var alert = kind == CancellationKind.PriceIncrease
-            ? await contracts.OpenPriceAlertAsync(contractId, cancellationToken).ConfigureAwait(false)
+            ? await contracts.LatestPriceAlertAsync(contractId, cancellationToken).ConfigureAwait(false)
             : null;
         var input = new LetterInput(
             sender,

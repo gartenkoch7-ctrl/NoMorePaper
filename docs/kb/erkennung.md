@@ -384,7 +384,7 @@ Stufe `Contracts` hinter `Deadlines` (ADR-0029, [verarbeitung.md](verarbeitung.m
   Verknüpfung und Vertragsvorschlag bleiben dann stehen (der Nutzer verwirft sie).
   **Rechnung gegen schwächeren Wert (Review):** Eine Rechnungszeile „zu prüfen“ löscht der nächste Lauf ihrer Rechnung,
   ein Foto- oder Home-Assistant-Wert darf also nie zu einer solchen werden (er ginge verloren). Stimmt der Rechnungswert
-  mit dem gespeicherten überein (innerhalb `ReadingConflict`), übernimmt die Rechnung ihn **als geprüft** (zwei Quellen
+  mit dem gespeicherten überein (innerhalb `ReadingConflict`), bestätigt die Rechnung ihn (**geprüft**, Quelle und Dokument des Werts bleiben; zwei Quellen
   stimmen überein). Weicht er stark ab, bleibt der gespeicherte Wert stehen und wird „zu prüfen“ markiert; der
   Rechnungswert entfällt (Abweichung von der reinen Rangfolge in ADR-0029, bewusst). `RecordReading` markiert ebenso
   einen auffälligen Home-Assistant-Wert, der den Tageswert ersetzt, und markiert nie die geprüfte Rechnungszeile.
@@ -394,10 +394,10 @@ Stufe `Contracts` hinter `Deadlines` (ADR-0029, [verarbeitung.md](verarbeitung.m
   der Preishinweis und dessen automatische Sonderkündigung des Dokuments mit (`ContractFindings`); beim Verwerfen auch
   die Sonderkündigungen aller Hinweise. Bei der Übergabe (`HandOverDocument`) wird die Verknüpfung samt ungeprüfter
   Werte gelöst (ohne Sperre) und die Erkennung neu angestoßen, auch bei bestätigten Feldern: der neue Besitzer bekommt
-  seinen eigenen Vorschlag.
+  seinen eigenen Vorschlag. Bleibt das Dokument geteilt und der Vertrag auch, bleibt die Verknüpfung stehen (alle sehen beides). Sonst verlieren geprüfte Werte ihren Dokumentbezug (`document_id` leer), und ein Vorschlag, den nur dieses Dokument gemacht hat, wird samt Zähler gelöscht.
 - **Preishinweis:** Er verschwindet von selbst 90 Tage nach dem Tag, ab dem die neuen Preise gelten
   (`PriceAlertView.ShownDaysAfterEffective`), oder wenn der Besitzer ihn ausblendet. Die Frist eines ausgeblendeten
-  Hinweises ersetzt die Fristenstufe nicht mehr (sonst bekäme jeder Lauf einen neuen Kalendereintrag).
+  Hinweises ersetzt die Fristenstufe nicht mehr (sonst bekäme jeder Lauf einen neuen Kalendereintrag). Das Kündigungsschreiben (Sonderkündigung) nennt dagegen den neuesten Hinweis auch dann, wenn er ausgeblendet oder älter als 90 Tage ist (`LatestPriceAlertAsync`).
 - **Gleichzeitiges Verknüpfen von Hand:** Die Stufe sperrt die Verknüpfungszeile des Dokuments bis zum Ende ihrer
   Transaktion; eine nach der Prüfung von Hand angelegte Verknüpfung trifft den eindeutigen Schlüssel. Der Versuch
   scheitert dann wie jeder andere (nichts geschrieben, Wiederholung nach `RetryPolicy`, plant neu).

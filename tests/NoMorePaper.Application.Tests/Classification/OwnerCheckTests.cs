@@ -49,6 +49,19 @@ public sealed class OwnerCheckTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    public async Task HandOver_TellsTheContractStore_WhetherTheDocumentIsSharedAfterwards(bool memberWantsPrivate)
+    {
+        var document = Unknown();
+        _preferences.Saved[s_member] = new AccountPreferences(memberWantsPrivate, []);
+
+        await HandOver().HandOverAsync(document.Id, s_member, Ct);
+
+        Assert.Equal(!memberWantsPrivate, _contracts.ReleasedAsShared);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     public async Task HandOver_GivesItToTheMember_WithTheMembersPreference(bool memberWantsPrivate)
     {
         var document = Unknown();

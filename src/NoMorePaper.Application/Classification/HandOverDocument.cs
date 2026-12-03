@@ -60,7 +60,7 @@ public sealed class HandOverDocument(
         // The contract of the previous owner is none of the new owner's, nor are the unchecked values read from the
         // document for it: they go, and the contract stage runs again for the new owner, also when the fields stay
         // (recognition then keeps them and the stages after it follow).
-        var released = await contracts.ReleaseDocumentAsync(id, cancellationToken).ConfigureAwait(false);
+        var released = await contracts.ReleaseDocumentAsync(id, !document.IsPrivate, cancellationToken).ConfigureAwait(false);
 
         // Same transaction as the hand-over (the store's, still open): a Worker sees the new owner and
         // the new job together, or neither.

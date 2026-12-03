@@ -30,7 +30,11 @@ public sealed class ReviewContractValues(
         }
 
         tariff.Confirm(time.GetUtcNow());
-        await contracts.SaveAsync(cancellationToken).ConfigureAwait(false);
+        if (!await contracts.TrySaveAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return Refused(action, contractId);
+        }
+
         logger.TariffConfirmed(tariffId, contractId, current.Id);
         return ChangeOutcome.Changed;
     }
@@ -51,7 +55,11 @@ public sealed class ReviewContractValues(
         }
 
         reading.Confirm();
-        await contracts.SaveAsync(cancellationToken).ConfigureAwait(false);
+        if (!await contracts.TrySaveAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return Refused(action, contractId);
+        }
+
         logger.ReadingConfirmed(readingId, contractId, current.Id);
         return ChangeOutcome.Changed;
     }
