@@ -47,3 +47,6 @@ Erzeugt 2026-12-03 im Stitch-Projekt „NoMorePaper“ mit Design-System „Obsi
 - Im Code (nicht im Bild): Überschriften „Zusammenfassung“ und „Vergleich“ nur für Screenreader; Hinweiszeile ist
   `aria-hidden` und dient als Beschreibung des Diagramms (`aria-describedby`); Seitenleiste „Verträge“ aktuell.
 - **Freigabe des Nachtrags durch den Nutzer offen** (Abnahme, Bild groß ansehen).
+
+## Nachtrag 2026-12-03: Diagramm mit Lücken (Spur D, Review-Fix)
+- Fehlt für eine Periode ein Wert, bekommt sie einen eigenen Platz im Diagramm und die Linie bricht dort ab (statt Nachbarmonate zusammenzuschieben). Sichtbare Änderung gegenüber 22d, **Abnahme durch den Nutzer offen**.
