@@ -119,7 +119,9 @@ internal sealed class FakeCalendarStore : ICalendarStore
     }
 
     public Task<int> CountEventsAsync(Guid accountId, CancellationToken cancellationToken) =>
-        Task.FromResult(Events.Count(entry => entry.Key.Account == accountId && entry.Value.ContentHash != CalendarEventHash.Pending));
+        Broken.Contains(accountId)
+            ? throw new InvalidOperationException("Database down.")
+            : Task.FromResult(Events.Count(entry => entry.Key.Account == accountId && entry.Value.ContentHash != CalendarEventHash.Pending));
 
     public Task<bool> SaveEventAsync(CalendarConnection basis, SyncedCalendarEvent calendarEvent, DateTimeOffset at, CancellationToken cancellationToken)
     {

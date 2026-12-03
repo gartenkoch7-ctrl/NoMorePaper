@@ -1,3 +1,6 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using NoMorePaper.Application.Accounts;
 using NoMorePaper.Application.Calendar;
 using NoMorePaper.Application.Links;
 using NoMorePaper.Domain.Deadlines;
@@ -90,6 +93,10 @@ internal sealed class CalendarHarness
     }
 
     public CalendarConnection Connection(Guid accountId) => Store.Connections[accountId];
+
+    /// <summary>Disconnecting with this calendar and store while <paramref name="current"/> is signed in.</summary>
+    public DisconnectCalendar Disconnect(ICurrentAccount current, ILogger<DisconnectCalendar>? log = null) =>
+        new(Client, Store, new CalendarSecrets(Secrets), current, log ?? NullLogger<DisconnectCalendar>.Instance);
 
     /// <summary>A clock the test moves; its local time zone is UTC.</summary>
     internal sealed class MovableClock(DateTimeOffset now) : TimeProvider

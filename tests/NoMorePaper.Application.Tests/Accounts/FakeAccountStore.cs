@@ -62,9 +62,13 @@ internal sealed class FakeAccountStore : IAccountStore
         return Task.FromResult<IReadOnlyList<Account>>([.. Members]);
     }
 
+    /// <summary>Runs when an account is removed, e.g. to let the database cascade.</summary>
+    public Action<Guid>? OnRemove { get; set; }
+
     public Task<bool> RemoveAsync(Guid id, CancellationToken cancellationToken)
     {
         Calls.Add(nameof(RemoveAsync));
+        OnRemove?.Invoke(id);
         return Task.FromResult(KnownAccount);
     }
 
