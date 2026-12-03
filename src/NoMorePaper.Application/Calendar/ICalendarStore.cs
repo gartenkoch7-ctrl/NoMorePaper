@@ -41,6 +41,18 @@ public interface ICalendarStore
     /// <returns><c>false</c> when nothing was connected.</returns>
     Task<bool> DisconnectAsync(Guid accountId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Removes the connection read as <paramref name="basis"/> (same credentials; the sync may have moved the
+    /// calendar meanwhile), but only while every remembered event is one of <paramref name="remaining"/> (those that
+    /// could not be taken out of the calendar), or <paramref name="anyway"/>. A sync that remembers an event
+    /// afterwards waits for this and then finds the account disconnected, so it takes its event out itself.
+    /// </summary>
+    /// <returns>The other remembered events (a sync wrote them meanwhile); the connection is gone when there are none
+    /// or <paramref name="anyway"/>, otherwise nothing was changed. <c>null</c> when the connection is gone already or
+    /// was replaced by a new connect; nothing was changed.</returns>
+    Task<IReadOnlyList<SyncedCalendarEvent>?> DisconnectIfOnlyAsync(
+        CalendarConnection basis, IReadOnlyCollection<SyncedCalendarEvent> remaining, bool anyway, CancellationToken cancellationToken);
+
     /// <summary>The events written into the account's calendar.</summary>
     Task<IReadOnlyList<SyncedCalendarEvent>> EventsAsync(Guid accountId, CancellationToken cancellationToken);
 
@@ -54,6 +66,13 @@ public interface ICalendarStore
     Task<bool> SaveEventAsync(CalendarConnection basis, SyncedCalendarEvent calendarEvent, DateTimeOffset at, CancellationToken cancellationToken);
 
     Task RemoveEventAsync(Guid accountId, Guid deadlineId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Forgets the event, but only while it is still remembered as <paramref name="calendarEvent"/> (version and
+    /// content): one a sync wrote again meanwhile stays, so it can be taken out too.
+    /// </summary>
+    /// <returns><c>false</c> when it was no longer remembered so; nothing was forgotten.</returns>
+    Task<bool> ForgetEventAsync(Guid accountId, SyncedCalendarEvent calendarEvent, CancellationToken cancellationToken);
 
     /// <summary>
     /// The open deadlines of the documents the account sees: shared ones and its own private ones, never another

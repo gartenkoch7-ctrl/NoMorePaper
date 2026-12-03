@@ -1,6 +1,65 @@
-@inject IStringLocalizer<Strings> L
 
-@* Stub from the UI basics (P0u): only the heading. Track B (P2c) fills in connecting and disconnecting. *@
-<section aria-labelledby="cal-heading">
+@* "iCloud-Kalender" of the deadline settings (Stitch 18): only one state at a time. Not connected: what the
+   calendar gets (title and link only), Apple ID and app-specific password, "Verbinden". Connected: state as symbol
+   and word, last sync, number of events, a problem line with symbol and text, "Trennen" after a neutral question.
+   The password is never shown again and never sent back; every result is said in words in a live region. *@
+<section class="cal-section" aria-labelledby="cal-heading">
     <MudText Typo="Typo.h3" HtmlTag="h2" id="cal-heading">@L["CalHeading"]</MudText>
+
+    @if (_loading)
+    {
+        <p role="status">@L["CalLoading"]</p>
+    }
+    else if (_loadError is not null)
+    {
+        <div data-ready><NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["CalLoadError", _loadError]" /></div>
+        <button type="button" id="cal-retry" class="nmp-button" @onclick="ReloadAsync">@L["Retry"]</button>
+    }
+    else
+    {
+        <div class="cal-card" data-ready>
+            <p class="cal-status">
+                <MudIcon Icon="@(Connected ? Icons.Material.Outlined.CheckCircle : Icons.Material.Outlined.LinkOff)" aria-hidden="true" />
+                <span>@(Connected ? L["CalStatusOk"] : L["CalStatusNone"])</span>
+            </p>
+            @if (!Connected)
+            {
+                <p class="cal-intro">@L["CalIntro"]</p>
+                <form class="account-form cal-form" novalidate @onsubmit="ConnectAsync">
+                    <FormField Id="@AppleIdId" Label="@L["CalAppleId"]" Autocomplete="off" @bind-Value="_appleId"
+                               Invalid="_invalidField == AppleIdId" />
+                    <FormField Id="@PasswordId" Label="@L["CalPassword"]" Hint="@L["CalPasswordHint"]" Password="true"
+                               Autocomplete="off" @bind-Value="_password" Invalid="_invalidField == PasswordId" />
+                    <LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+                    <div class="button-row">
+                        <button type="submit" class="nmp-button nmp-button-primary" aria-disabled="@(_busy ? "true" : null)">@L["CalConnect"]</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="cal-facts">
+                    <p>@(_state!.LastSyncAt is { } at ? L["CalLastSync", SyncTime(at)] : L["CalNeverSynced"])</p>
+                    <p>@(_state.EventCount == 1 ? L["CalEventCountOne"] : L["CalEventCount", _state.EventCount])</p>
+                </div>
+                @if (ProblemKey is { } problem)
+                {
+                    <NoticeBox Kind="NoticeKind.Error" Icon="@ProblemIcon" Message="@L[problem]" />
+                }
+                @if (_confirming)
+                {
+                    <ConfirmBox Id="cal-confirm" HeadingLevel="3" Title="@L["CalDisconnectQuestion"]" Text="@L["CalDisconnectExplain"]"
+                                ConfirmLabel="@L["CalDisconnect"]" OnConfirm="DisconnectAsync" OnCancel="CancelDisconnect" />
+                }
+                else
+                {
+                    <div class="button-row">
+                        <button type="button" id="@DisconnectId" class="nmp-button" @onclick="AskDisconnect">@L["CalDisconnect"]</button>
+                    </div>
+                }
+                <LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+            }
+        </div>
+    }
+    <LiveRegion @ref="_status" />
 </section>

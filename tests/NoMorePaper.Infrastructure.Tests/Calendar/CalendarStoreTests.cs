@@ -137,6 +137,44 @@ public sealed class CalendarStoreTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task DisconnectIfOnly_RemovesTheConnection_OnlyWhileNoOtherEventIsRemembered()
+    {
+        await using var database = await AccountDatabase.CreateAsync(postgres, "calendar_disconnect_if");
+        var anna = await database.AddAdminAsync();
+        await Store(database).ConnectAsync(anna.Id, s_calendar, [1], s_now, Ct);
+        var basis = (await Store(database).GetAsync(anna.Id, Ct))!;
+        var refused = Event(Guid.CreateVersion7(), "\"v1\"");
+        var written = Event(Guid.CreateVersion7(), "\"v1\"");
+        await Store(database).SaveEventAsync(basis, refused, s_now, Ct);
+        await Store(database).SaveEventAsync(basis, written, s_now, Ct);
+
+        Assert.Equal([written], await Store(database).DisconnectIfOnlyAsync(basis, [refused], anyway: false, Ct));
+        Assert.Equal([written], await Store(database).DisconnectIfOnlyAsync(basis, [refused, written with { ETag = "\"v2\"" }], anyway: false, Ct));
+        Assert.Null(await Store(database).DisconnectIfOnlyAsync(basis with { Secret = [9] }, [refused, written], anyway: true, Ct));
+        Assert.NotNull(await Store(database).GetAsync(anna.Id, Ct));
+
+        // Forgetting a taken-out event leaves a newer version a sync remembered meanwhile.
+        Assert.False(await Store(database).ForgetEventAsync(anna.Id, written with { ETag = "\"v0\"" }, Ct));
+        Assert.Equal(2, (await Store(database).EventsAsync(anna.Id, Ct)).Count);
+        Assert.True(await Store(database).ForgetEventAsync(anna.Id, written, Ct));
+        Assert.Equal([refused], await Store(database).EventsAsync(anna.Id, Ct));
+
+        var disconnected = await Store(database).DisconnectIfOnlyAsync(basis, [refused], anyway: false, Ct);
+        Assert.NotNull(disconnected);
+        Assert.Empty(disconnected);
+        Assert.Null(await Store(database).GetAsync(anna.Id, Ct));
+        Assert.Empty(await Store(database).EventsAsync(anna.Id, Ct));
+        Assert.Null(await Store(database).DisconnectIfOnlyAsync(basis, [refused], anyway: false, Ct));
+
+        // Anyway: what a sync remembered meanwhile goes with the connection, and is said.
+        await Store(database).ConnectAsync(anna.Id, s_calendar, [2], s_now, Ct);
+        var again = (await Store(database).GetAsync(anna.Id, Ct))!;
+        await Store(database).SaveEventAsync(again, written, s_now, Ct);
+        Assert.Equal([written], await Store(database).DisconnectIfOnlyAsync(again, [], anyway: true, Ct));
+        Assert.Null(await Store(database).GetAsync(anna.Id, Ct));
+    }
+
+    [Fact]
     public async Task AnEventRememberedBeforeItIsWritten_DoesNotCountAsInTheCalendar()
     {
         await using var database = await AccountDatabase.CreateAsync(postgres, "calendar_pending");

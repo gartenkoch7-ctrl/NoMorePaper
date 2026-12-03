@@ -113,6 +113,9 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 1800 | Debug | `Server/Deadlines/DeadlinesLog` | Fristen aufgelistet: Umfang (`open`, `with-done`, `upcoming`, `document`), Anzahl Einträge |
 | 1801 | Information | `Server/Deadlines/DeadlinesLog` | Fristenanfrage beantwortet: Aktion (`add`, `change`, `confirm`, `dismiss`, `done`, `reopen`), Frist- bzw. Dokument-Id, Ergebnis |
 | 1802 | Information | `Server/Deadlines/DeadlinesLog` | Anfrage zu den Fristarten beantwortet: Aktion, Ergebnis |
+| 1850 | Debug | `Server/Calendar/CalendarLog` | Kalender verbinden beantwortet: Ergebnis (`Connected`, `InvalidAppleId`, `InvalidPassword`, `AuthRefused`, `Unreachable`, `AccountGone`); nie Apple-ID oder Passwort |
+| 1851 | Debug | `Server/Calendar/CalendarLog` | Kalender trennen beantwortet: Ergebnis (`Disconnected`, `NotConnected`, `Unreachable` = 502, `AccountGone`) |
+| 1852 | Debug | `Server/Calendar/CalendarLog` | Kalender verbinden abgelehnt: Inhalt der Anfrage leer (`null`); unlesbares JSON lehnt schon das Framework mit 400 ab, ohne dieses Ereignis |
 | 2000 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat gestartet, Intervall in s |
 | 2001 | Warning | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nicht geschrieben (nur der erste Fehler eines Ausfalls) |
 | 2002 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nach einem Ausfall wieder geschrieben |
@@ -260,6 +263,12 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 4110 | Debug | `Web.Client/Documents/DocumentsLog` | Zähler der Dokumentliste geladen (Treffer, Anzahl Arten; Fehler: 4103/4104 mit Vorgang `counts`) |
 | 4111 | Debug | `Web.Client/Documents/DocumentsLog` | Dokumentliste blättert (Seite, Zeilen pro Seite) |
 | 4112 | Information | `Web.Client/Documents/DocumentsLog` | Dokumentliste auf Tabelle oder Kacheln umgeschaltet (`table`/`tiles`) |
+| 4150 | Debug | `Web.Client/Calendar/CalendarSectionLog` | Abschnitt „iCloud-Kalender“ geladen: Status (`NotConnected`, `Ok`, `AuthFailed`, `Throttled`, `Failing`); Fehler: 4790/4791 mit Vorgang `calendar` |
+| 4151 | Information | `Web.Client/Calendar/CalendarSectionLog` | Kalender verbunden |
+| 4152 | Debug | `Web.Client/Calendar/CalendarSectionLog` | Kalender nicht verbunden: abgelehntes Feld (`appleId`, `appPassword`, `none`); Status steht in 4790/4791 mit Vorgang `calendar-connect` |
+| 4153 | Debug | `Web.Client/Calendar/CalendarSectionLog` | Kalender nicht verbunden, Pflichtfeld leer: Feld (`apple-id`, `password`); nichts gesendet |
+| 4154 | Information | `Web.Client/Calendar/CalendarSectionLog` | Kalender getrennt |
+| 4155 | Debug | `Web.Client/Calendar/CalendarSectionLog` | Kalender nicht getrennt; Status steht in 4790/4791 mit Vorgang `calendar-disconnect` |
 | 4200 | Information | `Web.Client/Viewer/ViewerLog` | Viewer hat ein Dokument geöffnet (Seitenzahl, Renderer `webgl2`/`fallback`) |
 | 4201 | Warning | `Web.Client/Viewer/ViewerLog` | WebGL2 nicht nutzbar, Rückfall auf den CSS-Filter (Grund: `no-webgl2`, `shader-error`, `context-lost`, `restore-failed`) |
 | 4202 | Debug | `Web.Client/Viewer/ViewerLog` | sichtbarer Ausschnitt einer Seite gerendert (Dauer in ms, gerundet) |
@@ -486,6 +495,12 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 5911 | Information | `Application/Calendar/CalendarSyncLog` | Täglicher Vergleich: Anzahl im Kalender fehlender oder geänderter Termine, Konto-Id; sie werden neu geschrieben |
 | 5912 | Debug | `Application/Calendar/CalendarSyncLog` | Kalender hat einen Termin nicht angenommen oder den täglichen Versionsvergleich nicht beantwortet: Konto-Id, Aktion (`put`/`delete`/`report`; bei `report` laufen Schreiben und Löschen ohne Vergleich weiter, der Vergleich bleibt fällig), Problem (`CalendarProblem`: `Refused` = 403/507, `Protocol` = andere Antwort, `NoCalendar` = 404/409 eines Termins, während der Kalender antwortet); die anderen laufen weiter, am Ende 5903 mit dem ersten Problemwort (`refused`/`protocol`), der Termin wird im nächsten Lauf wieder versucht |
 | 5913 | Warning | `Application/Calendar/CalendarSyncLog` | Termin, der während des Trennens geschrieben wurde, nicht wieder löschbar: Konto-Id, Problem (`CalendarProblem`); er bleibt im alten Kalender |
+| 5916 | Information | `Application/Calendar/CalendarConnectLog` | Kalender verbunden (iCloud hat die Zugangsdaten angenommen, beide verschlüsselt gespeichert): Konto-Id; nie Apple-ID, Passwort oder Kalenderadresse |
+| 5917 | Information | `Application/Calendar/CalendarConnectLog` | Kalender verbinden fehlgeschlagen, nichts gespeichert: Konto-Id, Problem (`CalendarProblem`; `Auth` → Feld Passwort, alles andere → „nicht erreichbar“ am Feld Apple-ID) |
+| 5918 | Debug | `Application/Calendar/CalendarConnectLog` | Kalender verbinden abgelehnt, ohne iCloud zu fragen: Apple-ID oder Passwort leer oder zu lang (254/128 Zeichen); Konto-Id, Ergebnis (`InvalidAppleId`/`InvalidPassword`) |
+| 5919 | Information/Warning | `Application/Calendar/CalendarConnectLog` | Kalender getrennt, Verbindung und gemerkte Termine entfernt: Konto-Id, Anzahl gelöschter Termine, Anzahl im Kalender gebliebener (Warning, wenn > 0; auch Termine, die ein laufender Abgleich nach drei Durchgängen noch schrieb). Vorgemerkte, nie geschriebene Termine zählen nicht. Die Verbindung geht erst, wenn kein neu gemerkter Termin mehr da ist (Zeilensperre gegen den Abgleich); wurde inzwischen neu verbunden (anderer Tab), bleibt die neue Verbindung und es gibt kein 5919 |
+| 5920 | Warning | `Application/Calendar/CalendarConnectLog` | Trennen verschoben, iCloud nicht erreichbar (`Network`/`Throttled`): Konto-Id, Problem; die Verbindung bleibt, damit die Termine später noch gelöscht werden können; auch die in diesem Durchgang schon gelöschten bleiben gemerkt (der nächste Versuch findet sie mit 404; der tägliche Vergleich 5911 kann sie bis dahin wieder anlegen) |
+| 5921 | Warning | `Application/Calendar/CalendarConnectLog` | Termine beim Trennen nicht löschbar: Konto-Id, erstes Problemwort (`auth`/`refused`/`protocol`/…/`secret` = Zugangsdaten nicht lesbar); sie bleiben im Kalender, die Verbindung wird trotzdem entfernt |
 
 Web.Client: Die Ereignisse erscheinen nur in der Browser-Konsole und enthalten nur Sprachkürzel,
 Größen, Anzahlen, Statuscodes, Dauern und technische Fehlernamen – nie Dateinamen, Titel,

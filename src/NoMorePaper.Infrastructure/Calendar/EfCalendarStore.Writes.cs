@@ -121,6 +121,39 @@ public sealed partial class EfCalendarStore
         return stored > 0;
     }
 
+    public async Task<IReadOnlyList<SyncedCalendarEvent>?> DisconnectIfOnlyAsync(
+        CalendarConnection basis, IReadOnlyCollection<SyncedCalendarEvent> remaining, bool anyway, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(basis);
+        ArgumentNullException.ThrowIfNull(remaining);
+        var accountId = basis.AccountId;
+        var secret = basis.Secret;
+        var transaction = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await using (transaction.ConfigureAwait(false))
+        {
+            // The row first: SaveEventAsync (FOR SHARE) of a running sync waits until the connection is gone.
+            await db.Database.ExecuteSqlAsync(
+                    $"SELECT 1 FROM calendar_connections WHERE account_id = {accountId} FOR UPDATE", cancellationToken)
+                .ConfigureAwait(false);
+            if (!await Connections().AnyAsync(row => row.AccountId == accountId && row.Secret == secret, cancellationToken).ConfigureAwait(false))
+            {
+                return null;
+            }
+
+            var others = (await EventsAsync(accountId, cancellationToken).ConfigureAwait(false))
+                .Where(calendarEvent => !remaining.Contains(calendarEvent))
+                .ToList();
+            if (others.Count > 0 && !anyway)
+            {
+                return others;
+            }
+
+            await DisconnectAsync(accountId, cancellationToken).ConfigureAwait(false);
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            return others;
+        }
+    }
+
     // Every remembered event to the host of the calendar, also one a redirect left on a third host.
     private async Task MoveEventsAsync(Guid accountId, Uri calendar, CancellationToken cancellationToken)
     {

@@ -24,6 +24,9 @@ internal sealed class FakeCalendarStore : ICalendarStore
     /// <summary>Runs before the remembered events are read, e.g. to let the database fail.</summary>
     public Action? BeforeEvents { get; set; }
 
+    /// <summary>Runs before a taken-out event is forgotten, e.g. to let a sync write it again meanwhile.</summary>
+    public Action? BeforeForget { get; set; }
+
     public Task<IReadOnlyList<Guid>> ConnectedAccountsAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Guid>>([.. Connections.Keys.Concat(Broken).Distinct().Order()]);
 
@@ -92,6 +95,23 @@ internal sealed class FakeCalendarStore : ICalendarStore
         return Task.FromResult(Connections.Remove(accountId));
     }
 
+    public async Task<IReadOnlyList<SyncedCalendarEvent>?> DisconnectIfOnlyAsync(
+        CalendarConnection basis, IReadOnlyCollection<SyncedCalendarEvent> remaining, bool anyway, CancellationToken cancellationToken)
+    {
+        if (!Connections.TryGetValue(basis.AccountId, out var connection) || !connection.Secret.SequenceEqual(basis.Secret))
+        {
+            return null;
+        }
+
+        var others = (await EventsAsync(basis.AccountId, cancellationToken)).Where(calendarEvent => !remaining.Contains(calendarEvent)).ToList();
+        if (others.Count == 0 || anyway)
+        {
+            await DisconnectAsync(basis.AccountId, cancellationToken);
+        }
+
+        return others;
+    }
+
     public Task<IReadOnlyList<SyncedCalendarEvent>> EventsAsync(Guid accountId, CancellationToken cancellationToken)
     {
         BeforeEvents?.Invoke();
@@ -117,6 +137,14 @@ internal sealed class FakeCalendarStore : ICalendarStore
     {
         Events.Remove((accountId, deadlineId));
         return Task.CompletedTask;
+    }
+
+    public Task<bool> ForgetEventAsync(Guid accountId, SyncedCalendarEvent calendarEvent, CancellationToken cancellationToken)
+    {
+        BeforeForget?.Invoke();
+        var same = Events.TryGetValue((accountId, calendarEvent.DeadlineId), out var stored)
+            && (stored.ETag, stored.ContentHash) == (calendarEvent.ETag, calendarEvent.ContentHash);
+        return Task.FromResult(same && Events.Remove((accountId, calendarEvent.DeadlineId)));
     }
 
     public Task<IReadOnlyList<CalendarCandidate>> CandidatesAsync(Guid accountId, CancellationToken cancellationToken) =>

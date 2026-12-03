@@ -15,4 +15,15 @@ public static class CalendarUseCases
         services.AddScoped<SyncAllCalendars>();
         return services;
     }
+
+    /// <summary>Connecting, disconnecting and the state for the settings (Server).</summary>
+    public static IServiceCollection AddCalendarSettings(this IServiceCollection services)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddScoped<CalendarSecrets>();
+        services.AddScoped<GetCalendarStatus>();
+        services.AddScoped<ConnectCalendar>();
+        services.AddScoped<DisconnectCalendar>();
+        return services;
+    }
 }

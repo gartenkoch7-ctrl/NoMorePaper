@@ -70,6 +70,17 @@ public sealed partial class EfCalendarStore(AppDbContext db) : ICalendarStore
     public Task RemoveEventAsync(Guid accountId, Guid deadlineId, CancellationToken cancellationToken) =>
         Events().Where(row => row.AccountId == accountId && row.DeadlineId == deadlineId).ExecuteDeleteAsync(cancellationToken);
 
+    public async Task<bool> ForgetEventAsync(Guid accountId, SyncedCalendarEvent calendarEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(calendarEvent);
+        // Version and content tell a rewrite apart (every write gets a new ETag); the address may be spelled
+        // differently after a host move, so it is not compared.
+        var (deadlineId, etag, hash) = (calendarEvent.DeadlineId, calendarEvent.ETag, calendarEvent.ContentHash);
+        return await Events()
+            .Where(row => row.AccountId == accountId && row.DeadlineId == deadlineId && row.ETag == etag && row.ContentHash == hash)
+            .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false) > 0;
+    }
+
     public async Task<IReadOnlyList<CalendarCandidate>> CandidatesAsync(Guid accountId, CancellationToken cancellationToken)
     {
         // Shared documents and the account's own private ones; a document without owner (M1) is never private.

@@ -45,6 +45,7 @@ api.MapSplitSuggestionEndpoints();
 api.MapTrashEndpoints();
 api.MapEditingEndpoints();
 api.MapDeadlineEndpoints();
+NoMorePaper.Server.Calendar.CalendarEndpoints.MapCalendarEndpoints(api);
 
 // The token API /api/v1 is a group of its own beside /api: API token only, never the cookie (ADR-0028).
 app.MapApiTokens(api);

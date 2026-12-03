@@ -110,6 +110,76 @@
     font-size: 1.125rem;
 }
 
+/* ---- iCloud-Kalender (P2c) ----------------------------------------------------------------------- */
+
+.cal-section {
+    max-width: 40rem;
+    margin: var(--nmp-space-xl) 0;
+}
+
+.cal-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-lg);
+    margin-top: var(--nmp-space-md);
+    padding: var(--nmp-space-lg);
+    background: var(--nmp-surface-container);
+    border-radius: var(--nmp-radius-lg);
+}
+
+/* State as symbol and word in a pill, like the design; the word carries the meaning. */
+.cal-status {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: var(--nmp-space-xs);
+    margin: 0;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background: var(--nmp-elevated-high);
+    color: var(--nmp-text);
+    font: 500 0.75rem/1rem var(--nmp-font-mono);
+}
+
+.cal-status .mud-icon-root {
+    font-size: 1rem;
+}
+
+.cal-intro {
+    margin: 0;
+    color: var(--nmp-text-variant);
+}
+
+.cal-facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-xs);
+    padding: var(--nmp-space-md);
+    background: var(--nmp-paper-low);
+    border-radius: var(--nmp-radius-lg);
+}
+
+.cal-facts p {
+    margin: 0;
+}
+
+.cal-facts p + p {
+    color: var(--nmp-text-variant);
+}
+
+.cal-card .button-row,
+.cal-card .live-region:empty {
+    margin: 0;
+}
+
+/* While connecting or disconnecting (aria-disabled keeps focus), as for the kinds above. */
+.cal-card .nmp-button[aria-disabled="true"] {
+    border-color: var(--nmp-elevated-high);
+    background: var(--nmp-elevated-high);
+    color: var(--nmp-text-muted);
+    cursor: not-allowed;
+}
+
 /* Narrow screens (from 375 px): one block per kind, each field with its visible label above it. */
 @media (max-width: 47.99rem) {
     .dl-kinds-card {
