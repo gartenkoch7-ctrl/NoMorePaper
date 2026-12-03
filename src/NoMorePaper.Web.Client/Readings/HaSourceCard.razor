@@ -76,14 +76,17 @@
                             <tr @key="mapping.ContractId">
                                 <th scope="row">@name</th>
                                 <td>
-                                    <select id="@SensorId(mapping.ContractId)" class="form-input" value="@(mapping.Sensor ?? string.Empty)" @key="(mapping.ContractId, _selectVersion)" aria-label="@L["HaSensorFor", name]"
-                                            @onchange="args => AssignAsync(mapping, args.Value?.ToString())">
+                                    <select id="@SensorId(mapping.ContractId)" class="form-input" value="@Chosen(mapping)" @key="(mapping.ContractId, _selectVersion)" aria-label="@L["HaSensorFor", name]"
+                                            @onchange="args => Choose(mapping, args.Value?.ToString())">
                                         <option value="">@L["HaNoSensor"]</option>
                                         @foreach (var sensor in SensorsFor(mapping))
                                         {
                                             <option value="@sensor">@sensor</option>
                                         }
                                     </select>
+                                    @* Own button: a change event fires per arrow key in a closed select, so choosing must not store. *@
+                                    <button type="button" id="@AssignId(mapping.ContractId)" class="nmp-button" aria-disabled="@Disabled"
+                                            aria-label="@L["HaAssignFor", name]" @onclick="() => AssignAsync(mapping)">@L["HaAssign"]</button>
                                 </td>
                                 <td>
                                     <span class="read-status">

@@ -16,7 +16,7 @@ andere Spuren.
 - **Server** `Contracts/ContractsEndpoints`, `ContractMapping`, `ContractsLog` 1750–1752.
 - **Web.Client** `Contracts/`: Seiten `ContractList` (`/vertraege`), `ContractDetail` (`/vertraege/{id}`), `ContractCreate`
   (`/vertraege/neu`), gemeinsames Formular `ContractForm`, Kostentabelle `ContractCostsTable`; reine Logik in
-  `ContractFormValues`, `ContractCostTable`, `ContractLabels`, `ContractFocus`, `ContractLinks`. Log `ContractsLog` 4850–4863.
+  `ContractFormValues`, `ContractCostTable`, `ContractLabels`, `ContractFocus`, `ContractLinks`. Log `ContractsLog` 4850–4862.
 
 ## API (alle unter `/api/contracts`, Anmeldung nötig)
 | Aufruf | Antwort |
@@ -64,7 +64,7 @@ nicht Besitzer, 404 unbekannt **oder** privat eines anderen (ADR-0023), 409 Zust
   Das Formular hat darum nur Anbieter, Nummer, Laufzeit, Frist, Abschlag, Zielpreis, Sichtbarkeit.
 - **Nicht in den Stitch-Entwürfen gestaltet** und deshalb nachzuziehen: die Dokument-Auswahlliste („Dokument verknüpfen“, die
   neuesten 50 Dokumente als einfache Auswahl), der Dialog „Vertrag beenden“ (Datumsfeld), der Hinweis-Text für „Tarife
-  vergleichen“ (Platzhalter bis Spur F).
+  vergleichen“ (öffnet den CHECK24-Dialog, siehe check24.md).
 - Aktionen anderer Spuren sind Verweise auf feste Pfade (`ContractLinks`); die Zielseiten bauen die Spuren C, D, E.
 - **Erkennung (Spur B):** Die Vertragsstufe legt Vorschläge (`Suggested`) mit Zähler an, hängt Dokumente als
   vorgeschlagene Verknüpfung an (`contract_documents.suggested`), schreibt Tarife und Zählerstände „zu prüfen“ und

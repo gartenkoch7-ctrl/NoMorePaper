@@ -20,13 +20,21 @@
                 <p id="read-value-hint" class="form-hint">@L["ReadValueHint"]</p>
                 <input id="read-value" class="form-input" type="text" inputmode="decimal" autocomplete="off"
                        value="@_valueText" @oninput="OnValueInput" aria-required="true"
-                       aria-invalid="@(_valueInvalid ? "true" : null)" aria-describedby="read-value-hint" />
+                       aria-invalid="@(_valueInvalid ? "true" : null)" aria-describedby="@(_valueInvalid ? "read-value-hint read-value-error" : "read-value-hint")" />
+                @if (_valueInvalid && _valueError is not null)
+                {
+                    <p id="read-value-error" class="form-error"><MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" aria-hidden="true" /><span>@_valueError</span></p>
+                }
             </div>
             <div class="form-field">
                 <label for="read-day">@L["ReadDayLabel"]</label>
                 <input id="read-day" class="form-input" type="date" @bind="_day" @bind:after="OnDayChanged"
                        max="@Today.ToString("yyyy-MM-dd")" aria-required="true"
-                       aria-invalid="@(_dayInvalid ? "true" : null)" />
+                       aria-invalid="@(_dayInvalid ? "true" : null)" aria-describedby="@(_dayInvalid ? "read-day-error" : null)" />
+                @if (_dayInvalid && _dayError is not null)
+                {
+                    <p id="read-day-error" class="form-error"><MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" aria-hidden="true" /><span>@_dayError</span></p>
+                }
             </div>
             <p class="read-source">
                 <MudIcon Icon="@ReadingLabels.SourceIcon(ReadingSourceDto.Manual)" aria-hidden="true" />

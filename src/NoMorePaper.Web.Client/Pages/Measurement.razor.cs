@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using Microsoft.JSInterop;
 using NoMorePaper.Contracts.Supply;
+using NoMorePaper.Web.Client.Classification;
+using NoMorePaper.Web.Client.Contracts;
 using NoMorePaper.Web.Client.Localization;
 using NoMorePaper.Web.Client.Readings;
 
@@ -11,6 +14,7 @@ namespace NoMorePaper.Web.Client.Pages;
 public sealed partial class Measurement
 {
     private ReadingForm? _form;
+    private PendingFocus? _focus;
     private ContractReadingsDto? _data;
     private string? _loadError;
     private bool _loading = true;
@@ -22,11 +26,16 @@ public sealed partial class Measurement
 
     [Inject] private ReadingsApi Api { get; set; } = default!;
 
+    [Inject] private IJSRuntime Js { get; set; } = default!;
+
     [Inject] private ILogger<Measurement> Logger { get; set; } = default!;
 
     protected override async Task OnParametersSetAsync()
     {
-        _path = [new Design.BreadcrumbItem(L["NavContracts"], "vertraege"), new Design.BreadcrumbItem(L["ReadTitle"], null)];
+        // Another contract must not show the previous one's values while it loads.
+        _data = null;
+        _loading = true;
+        SetPath();
         await ReloadAsync();
     }
 
@@ -36,6 +45,7 @@ public sealed partial class Measurement
         _loading = false;
         if (!result.IsSuccess || result.Value is null)
         {
+            // After a save the layout stays (the value is stored); only the list could not be refreshed.
             _loadError = result.Error ?? L["ErrorUnreachable"];
             Logger.ReadingsCallFailed("load");
             return;
@@ -43,7 +53,27 @@ public sealed partial class Measurement
 
         _loadError = null;
         _data = result.Value;
+        SetPath();
         Logger.ReadingsLoaded(_data.Recent.Length);
+    }
+
+    // Retry of the notice above the table: on success focus returns to the value field, else to the button.
+    protected override Task OnAfterRenderAsync(bool firstRender) => _focus?.ApplyAsync() ?? Task.CompletedTask;
+
+    private async Task RetryAsync()
+    {
+        await ReloadAsync();
+        _focus ??= new PendingFocus(Js);
+        _focus.On(_loadError is null ? "read-value" : "read-retry");
+    }
+
+    private void SetPath()
+    {
+        var contracts = new Design.BreadcrumbItem(L["NavContracts"], ContractLinks.List);
+        var here = new Design.BreadcrumbItem(L["ReadTitle"], null);
+        _path = _data is null
+            ? [contracts, here]
+            : [contracts, new Design.BreadcrumbItem($"{_data.Provider} – {L[ReadingLabels.CommodityKey(_data.Commodity)]}", ContractLinks.Of(ContractId)), here];
     }
 
     private Task CorrectAsync(decimal value)

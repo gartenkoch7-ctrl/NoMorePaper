@@ -3101,7 +3101,6 @@
   <data name="CtReading" xml:space="preserve"><value>Messung erfassen</value></data>
   <data name="CtCancellation" xml:space="preserve"><value>Kündigung vorbereiten</value></data>
   <data name="CtCompare" xml:space="preserve"><value>Tarife vergleichen</value></data>
-  <data name="CtPlaceholderNote" xml:space="preserve"><value>Diese Funktion kommt später.</value></data>
   <data name="CtEdit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="CtEnd" xml:space="preserve"><value>Vertrag beenden</value></data>
   <data name="CtEndQuestion" xml:space="preserve"><value>Vertrag beenden?</value></data>
@@ -3453,6 +3452,8 @@
   <data name="HaNoSensor" xml:space="preserve">
     <value>Kein Sensor</value>
   </data>
+  <data name="HaAssign" xml:space="preserve"><value>Zuordnen</value></data>
+  <data name="HaAssignFor" xml:space="preserve"><value>Zuordnen: {0}</value></data>
   <data name="HaSensorsHint" xml:space="preserve">
     <value>Mit „Verbindung testen“ holst du die Sensoren aus Home Assistant.</value>
   </data>

@@ -148,7 +148,15 @@ public sealed partial class ContractList
         }
         else if (_error is not null && result.Error is not null)
         {
-            _focus.On(_loadError is null ? ContractFocus.Card(suggestion.Contract.Id) : ContractFocus.Retry);
+            // The card may be gone after the reload (another member decided meanwhile): then focus goes to the next one.
+            var ids = _suggestions.Select(row => row.Contract.Id).ToList();
+            var stillThere = ids.Contains(suggestion.Contract.Id);
+            if (!stillThere)
+            {
+                _asking = null;
+            }
+
+            _focus.On(stillThere && _loadError is null ? ContractFocus.Card(suggestion.Contract.Id) : ContractFocus.AfterSuggestion(ids, index, confirmed: false, _loadError is not null));
             await _error.Announce(result.Error);
         }
     }

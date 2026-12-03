@@ -16,8 +16,8 @@
     }
     else if (_loadError is not null)
     {
-        <NoticeBox Kind="NoticeKind.Error" Message="@L["KdSetLoadError", _loadError]" />
-        <button type="button" class="nmp-button" @onclick="LoadAsync">@L["Retry"]</button>
+        <NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["KdSetLoadError", _loadError]" />
+        <button type="button" id="kd-set-retry" class="nmp-button" @onclick="RetryAsync">@L["Retry"]</button>
     }
     else
     {
@@ -38,7 +38,21 @@
     private bool _loading = true;
     private bool _busy;
 
+    [Inject] private IJSRuntime Js { get; set; } = null!;
+
+    private PendingFocus? _focus;
+
     protected override Task OnInitializedAsync() => LoadAsync();
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => _focus?.ApplyAsync() ?? Task.CompletedTask;
+
+    // The retry button disappears while loading; focus goes to the heading on success and back to the button on failure.
+    private async Task RetryAsync()
+    {
+        _focus ??= new PendingFocus(Js);
+        await LoadAsync();
+        _focus.On(_loadError is null ? "kd-settings-heading" : "kd-set-retry");
+    }
 
     private async Task LoadAsync()
     {

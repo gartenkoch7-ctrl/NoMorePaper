@@ -40,6 +40,12 @@ internal sealed class FakeCancellation
     /// <summary>Answer of "create" and "PUT addresses"; 200-299 applies it.</summary>
     public int ActionStatus { get; set; } = 201;
 
+    /// <summary>How long the preview of a kind takes to answer, so a test can make an old answer arrive after a newer one.</summary>
+    public Dictionary<CancellationKindDto, int> PreviewDelayMs { get; } = [];
+
+    /// <summary>Answer of "GET addresses"; anything but 200 shows the load error.</summary>
+    public int AddressesStatus { get; set; } = 200;
+
     public static PostalAddressDto Sender => new("Anna Beispiel", "Musterweg 12", "12345", "Beispielstadt");
 
     public void SetSupplyPoint(PostalAddressDto supplyPoint) => Addresses = Addresses with { SupplyPoint = supplyPoint };
@@ -62,7 +68,7 @@ internal sealed class FakeCancellation
         var request = route.Request;
         if (request.Method == "GET")
         {
-            return JsonAsync(route, 200, Addresses);
+            return JsonAsync(route, AddressesStatus, AddressesStatus >= 400 ? new { } : Addresses);
         }
 
         Calls.Add($"{request.Method} {new Uri(request.Url).AbsolutePath}");
@@ -76,7 +82,7 @@ internal sealed class FakeCancellation
         return JsonAsync(route, ActionStatus, new { });
     }
 
-    private Task HandleLetterAsync(IRoute route)
+    private async Task HandleLetterAsync(IRoute route)
     {
         var request = route.Request;
         var create = !request.Url.EndsWith("/preview", StringComparison.Ordinal);
@@ -95,17 +101,24 @@ internal sealed class FakeCancellation
         var text = $"{body.Sender.Name}\n{body.Sender.Street}\n\nKündigung ({body.Kind})\n\nKunde: {body.CustomerNumber}";
         if (!create)
         {
-            return JsonAsync(route, 200, new CancellationPreviewDto(text, missing));
+            if (PreviewDelayMs.TryGetValue(body.Kind, out var delay))
+            {
+                await Task.Delay(delay);
+            }
+
+            await JsonAsync(route, 200, new CancellationPreviewDto(text, missing));
+            return;
         }
 
         Calls.Add($"POST {new Uri(request.Url).AbsolutePath}");
         Bodies.Add(request.PostData!);
         if (missing.Count > 0)
         {
-            return JsonAsync(route, 400, new { });
+            await JsonAsync(route, 400, new { });
+            return;
         }
 
-        return ActionStatus is >= 200 and < 300 ? JsonAsync(route, 201, new CancellationCreatedDto(DocumentId)) : JsonAsync(route, ActionStatus, new { });
+        await (ActionStatus is >= 200 and < 300 ? JsonAsync(route, 201, new CancellationCreatedDto(DocumentId)) : JsonAsync(route, ActionStatus, new { }));
     }
 
     private static Task JsonAsync(IRoute route, int status, object body) => route.FulfillAsync(new RouteFulfillOptions
