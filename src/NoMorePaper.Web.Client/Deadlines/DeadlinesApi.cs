@@ -26,7 +26,7 @@ public sealed class DeadlinesApi(HttpClient http, IStringLocalizer<Strings> loca
         => _http.SendAsync<DeadlineDto[]>(HttpMethod.Get, $"api/documents/{documentId}/deadlines", null, "deadlines-document", null, null, ct);
 
     public Task<ApiResult<DeadlineDto>> AddAsync(Guid documentId, DeadlineCreateDto deadline, CancellationToken ct = default)
-        => _http.SendAsync<DeadlineDto>(HttpMethod.Post, $"api/documents/{documentId}/deadlines", deadline, "deadline-add", Conflict, null, ct);
+        => _http.SendAsync<DeadlineDto>(HttpMethod.Post, $"api/documents/{documentId}/deadlines", deadline, "deadline-add", DocumentChanged, null, ct);
 
     public Task<ApiResult<bool>> ConfirmAsync(Guid id, CancellationToken ct = default) => PostAsync(id, "confirm", ct);
 
@@ -37,7 +37,7 @@ public sealed class DeadlinesApi(HttpClient http, IStringLocalizer<Strings> loca
     public Task<ApiResult<bool>> ReopenAsync(Guid id, CancellationToken ct = default) => PostAsync(id, "reopen", ct);
 
     public Task<ApiResult<bool>> ChangeAsync(Guid id, DeadlineChangeDto change, CancellationToken ct = default)
-        => _http.SendAsync<bool>(HttpMethod.Put, $"api/deadlines/{id}", change, "deadline-change", Conflict, null, ct);
+        => _http.SendAsync<bool>(HttpMethod.Put, $"api/deadlines/{id}", change, "deadline-change", DeadlineChanged, null, ct);
 
     public Task<ApiResult<DeadlineKindSettingDto[]>> KindSettingsAsync(CancellationToken ct = default)
         => _http.SendAsync<DeadlineKindSettingDto[]>(HttpMethod.Get, "api/account/deadline-kinds", null, "deadline-kinds", null, null, ct);
@@ -46,7 +46,11 @@ public sealed class DeadlinesApi(HttpClient http, IStringLocalizer<Strings> loca
         => _http.SendAsync<bool>(HttpMethod.Put, "api/account/deadline-kinds", settings, "deadline-kinds-save", null, null, ct);
 
     private Task<ApiResult<bool>> PostAsync(Guid id, string action, CancellationToken ct)
-        => _http.SendAsync<bool>(HttpMethod.Post, $"api/deadlines/{id}/{action}", null, $"deadline-{action}", Conflict, null, ct);
+        => _http.SendAsync<bool>(HttpMethod.Post, $"api/deadlines/{id}/{action}", null, $"deadline-{action}", DeadlineChanged, null, ct);
 
-    private string? Conflict(int status) => status == 409 ? localizer["DlErrorConflict"].Value : null;
+    // Adding to a document that changed meanwhile.
+    private string? DocumentChanged(int status) => status == 409 ? localizer["DlErrorConflict"].Value : null;
+
+    // Changing, confirming, dismissing, checking off or reopening a deadline that changed meanwhile.
+    private string? DeadlineChanged(int status) => status == 409 ? localizer["DlErrorState"].Value : null;
 }

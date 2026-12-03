@@ -31,6 +31,9 @@ internal sealed class FakeCalendar
     /// <summary>Answer of the disconnect: 204 applies it, 502 says iCloud cannot be reached.</summary>
     public int DisconnectStatus { get; set; } = 204;
 
+    /// <summary>How long the disconnect takes to answer, to act while it is under way.</summary>
+    public TimeSpan DisconnectDelay { get; set; }
+
     /// <summary>The calls that change something, as "METHOD", in order.</summary>
     public List<string> Calls { get; } = [];
 
@@ -77,15 +80,16 @@ internal sealed class FakeCalendar
         return FulfillAsync(route, 204, null);
     }
 
-    private Task DisconnectAsync(IRoute route)
+    private async Task DisconnectAsync(IRoute route)
     {
         Calls.Add("DELETE");
+        await Task.Delay(DisconnectDelay);
         if (DisconnectStatus == 204)
         {
             State = new(CalendarStatusDto.NotConnected, null, 0);
         }
 
-        return FulfillAsync(route, DisconnectStatus, DisconnectStatus == 204 ? null : "{}");
+        await FulfillAsync(route, DisconnectStatus, DisconnectStatus == 204 ? null : "{}");
     }
 
     private static Task FulfillAsync(IRoute route, int status, string? body) => route.FulfillAsync(new RouteFulfillOptions

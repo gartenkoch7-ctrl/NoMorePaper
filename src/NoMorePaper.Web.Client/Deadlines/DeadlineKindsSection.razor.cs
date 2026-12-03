@@ -134,7 +134,7 @@ public sealed partial class DeadlineKindsSection
         {
             Logger.DeadlineKindsSaveFailed("invalid-lead");
             _focusId = FieldId(invalid.Kind, "lead");
-            await ErrorAsync(L["ClsErrorInvalid"].Value);
+            await ErrorAsync(L["DlLeadRange"].Value);
             return;
         }
 

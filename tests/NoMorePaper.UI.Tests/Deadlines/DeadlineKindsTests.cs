@@ -67,10 +67,10 @@ public sealed class DeadlineKindsTests(ServerFixture server)
         await lead.FillAsync("91");
         await section.GetByRole(AriaRole.Button, new() { Name = "Speichern" }).ClickAsync();
 
-        await Assertions.Expect(section.Locator(".live-region.form-error")).ToHaveTextAsync("Fehler: Die Angaben sind ungültig.");
+        await Assertions.Expect(section.Locator(".live-region.form-error")).ToHaveTextAsync("Fehler: Der Vorlauf liegt zwischen 0 und 90 Tagen.");
         await Assertions.Expect(lead).ToBeFocusedAsync();
         await Assertions.Expect(lead).ToHaveAttributeAsync("aria-invalid", "true");
-        await Assertions.Expect(lead).ToHaveAccessibleDescriptionAsync("Die Angaben sind ungültig.");
+        await Assertions.Expect(lead).ToHaveAccessibleDescriptionAsync("Der Vorlauf liegt zwischen 0 und 90 Tagen.");
         Assert.Empty(fake.Calls);
     }
 

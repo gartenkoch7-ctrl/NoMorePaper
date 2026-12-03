@@ -161,6 +161,12 @@ public sealed partial class CalendarSection
 
     private void CancelDisconnect()
     {
+        // While the disconnect is under way, closing the question would hide a call that is still running.
+        if (_busy)
+        {
+            return;
+        }
+
         _confirming = false;
         _focusId = DisconnectId;
     }

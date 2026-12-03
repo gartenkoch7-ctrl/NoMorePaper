@@ -76,6 +76,7 @@ public sealed class StartDeadlinesTests(ServerFixture server)
         await card.GetByRole(AriaRole.Button, new() { Name = "Erneut versuchen" }).ClickAsync();
 
         await Assertions.Expect(card.Locator("li")).ToHaveCountAsync(5);
+        await Assertions.Expect(card.GetByRole(AriaRole.Heading, new() { Name = "Nächste Fristen" })).ToBeFocusedAsync();
     }
 
     [Fact]

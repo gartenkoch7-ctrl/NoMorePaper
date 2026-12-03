@@ -54,7 +54,7 @@
                 else
                 {
                     <div class="button-row">
-                        <button type="button" id="@DisconnectId" class="nmp-button" @onclick="AskDisconnect">@L["CalDisconnect"]</button>
+                        <button type="button" id="@DisconnectId" class="nmp-button" aria-disabled="@(_busy ? "true" : null)" @onclick="AskDisconnect">@L["CalDisconnect"]</button>
                     </div>
                 }
             }
