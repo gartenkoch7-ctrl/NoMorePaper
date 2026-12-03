@@ -2650,7 +2650,7 @@
     <value>The document was just changed. The list is reloaded.</value>
   </data>
   <data name="DlErrorState" xml:space="preserve">
-    <value>The deadline has changed in the meantime. Reload the page.</value>
+    <value>The deadline has changed in the meantime. The list was reloaded.</value>
   </data>
   <data name="DlLeadRange" xml:space="preserve">
     <value>The lead time is between 0 and 90 days.</value>

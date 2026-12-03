@@ -133,7 +133,7 @@ public sealed class DeadlinesPageTests(ServerFixture server)
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Bestätigen" }).ClickAsync();
 
-        await Assertions.Expect(Error(page)).ToHaveTextAsync("Fehler: Die Frist hat sich inzwischen geändert. Lade die Seite neu.");
+        await Assertions.Expect(Error(page)).ToHaveTextAsync("Fehler: Die Frist hat sich inzwischen geändert. Die Liste wurde neu geladen.");
         await Assertions.Expect(Heading(page, "Dienstag, 15. Dezember 2026")).ToBeFocusedAsync();
     }
 
