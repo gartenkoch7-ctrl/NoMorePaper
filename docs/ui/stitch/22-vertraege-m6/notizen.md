@@ -1,7 +1,7 @@
 # 22 – Verträge, Verlauf, Messung, Kündigung, CHECK24, Einstellungen (M6, Entwürfe S0)
 
 Erzeugt 2026-12-03 im Stitch-Projekt „NoMorePaper“ mit Design-System „Obsidian Slate“, nur erfundene Beispieldaten.
-**Status: Entwurf, Freigabe durch den Nutzer offen.** Vor der Umsetzung `code.html` und `screen.png` je Screen abholen
+**Status: freigegeben durch den Nutzer 2026-12-03.** Bilder: `screen-22a.png` bis `screen-22h.png`. Vor der Umsetzung `code.html` und `screen.png` je Screen abholen
 (`download_file`) und gegen die Prüfliste aus [ui-prozess.md](../../../kb/ui-prozess.md) prüfen.
 
 | Nr | Seite | Stitch-Screen | Ziel im Code (Spur) |
@@ -23,3 +23,9 @@ Erzeugt 2026-12-03 im Stitch-Projekt „NoMorePaper“ mit Design-System „Obsi
   und Gas als eigene Hinweise, im Code je nach Sparte nur der passende Zustand (KB [check24-spike.md](../../../kb/check24-spike.md)).
 - 22h: Zugangstoken-Schlüssel nie anzeigen; Anschrift verschlüsselt (Data Protection).
 - Rückfall bei Abweichungen vom Entwurf: Entwurf zuerst in Stitch ändern (AGENTS.md §2.5).
+
+## Beim Umsetzen beheben (Prüfung der Bilder 22a–22d, Nutzer hat so freigegeben)
+- Seitenleiste „Verträge“ in 22b–22d als aktuelle Seite hervorheben (nur 22a zeigt es).
+- Beispieldaten angleichen (Kündigungsfrist des Stromvertrags 30.09.2026 in der Liste, 30.09.2027 im Detail): in der App kommen die Werte aus den Daten.
+- Datumsfelder im Format der Seitensprache; Validierungsbeispiel am Ende von 22c nicht übernehmen.
+- Preiserhöhung (22b): Symbol + Text bleiben; Farbe nur aus dem bestehenden Theme (Warnfarbe), nie als einziger Träger.
