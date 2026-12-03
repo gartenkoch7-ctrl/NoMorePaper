@@ -194,3 +194,15 @@ genannten Pakete). P0 startet erst nach den Antworten (AGENTS §12.1).
 ### Rückblick (nach Abschluss)
 | Paket | geplante Stufe | passend? | Anmerkung |
 |---|---|---|---|
+| P1d Fristen-Seite | Opus/high | passend | 6 Review-Runden; viele Randfälle (Fokus, mehrere Formulare, Busy) |
+| P1e Startkarte/Viewer | Sonnet/medium | passend | nutzte P1d-Bausteine; 4 Nits offen |
+| P2b/P2c Kalender | Opus/high (beide in einer Spur) | passend, aber lang | 8 Review-Runden, ~4 h; Trennen/Race-Fälle hätten ein eigenes Paket verdient |
+| P3b Token-Karte | Sonnet/medium | passend | |
+| P3c HA-Integration | Sonnet/medium | zu knapp | pytest lokal nicht lauffähig (Python 3.9); erster CI-Lauf entscheidet. Zweite Review-Runde fehlte |
+| Gesamt-Review (2 Opus-Prüfer) | Opus/high | lohnend | fand Mitglied-entfernen-Lücke und Doppel-Frist nach Ändern; beides behoben |
+
+**Stand 2026-12-03:** alles umgesetzt und im Integrationsbranch; Vollauf 2903 Tests, 0 Fehler (21 übersprungen = Live-Tests).
+**Offen, nur mit dem Nutzer/echten Systemen:** Live-Messung Testsatz (Modell `ministral-3:8b-instruct-2512-q4_K_M` lokal nicht
+installiert, 6 GB Download), iCloud-Live-Test, HA-Abnahme, NVDA-Prüfung, UI-Abnahme Schritt 8, erster CI-Lauf (Python-Job).
+**Eigene Folgeaufgaben (Stitch nötig):** Wartezustand Seite „Mitglieder“ beim Entfernen; zwei Links „Einstellungen“; Kalender-Etikett bei
+Throttled/Failing; Rückfrage bei Handfrist-Dublette (KB fristen.md Punkt l).
