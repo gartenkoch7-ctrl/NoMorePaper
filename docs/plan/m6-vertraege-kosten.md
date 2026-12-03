@@ -52,12 +52,13 @@ Daraus abgeleitet (Planer, vor der Umsetzung gegen den M5-Stand prüfen):
 
 ### 0. Gemeinsame Bausteine (Schritt 0, nacheinander)
 - [ ] ADR-0029 anwenden/ergänzen; ADR-0002 um Verweis auf die Ausnahme ergänzen
-- [ ] Domain `Contracts/` und `Utilities/`: `UtilityContract`, `Meter`, `Reading` (+ `ReadingSource`), `Tariff`,
+- [x] Domain `Contracts/` und `Supply/`: `UtilityContract`, `Meter`, `Reading` (+ `ReadingSource`), `Tariff`,
       `PriceComponent`, Einheiten (kWh, m³, MWh), Berechnungen (effektiver Preis, Abweichung, Anstieg, Abschlag-Prüfung,
-      Hoch-Verbrauch) – rein, mit Unit-Tests
-- [ ] Schema + **eine** Migration `Contracts`: `contracts`, `contract_documents`, `meters`, `readings`, `tariffs`,
-      `contract_price_alerts`, `api_tokens.scope`, `accounts_postal_address` (verschlüsselt, ADR-0015)
-- [ ] Contracts (DTOs) aller Spuren; `JobStage.Contracts`; `SecretPurposes.HaToken`
+      Hoch-Verbrauch) – rein, mit Unit-Tests. Ordner heißt `Supply/` statt `Utilities/`: `Utilities` ist als
+      Ordner- und Namespace-Teil verboten (`ConventionTests`); gilt für alle Projekte und Spuren
+- [x] Schema + **eine** Migration `Contracts`: `contracts`, `contract_documents`, `meters`, `readings`, `tariffs`,
+      `contract_price_alerts`, `api_tokens.scope`, `account_postal_addresses` (verschlüsselt, ADR-0015)
+- [x] Contracts (DTOs) aller Spuren, soweit klar benennbar; `JobStage.Contracts`; `SecretPurposes.HaToken`
 - [x] Spike **F0** (2026-12-03, [check24-spike.md](../kb/check24-spike.md)): aktuelle CHECK24-Adressform für Strom und Gas prüfen (Parameter, Vorbelegung); Ergebnis in die KB.
       **Scheitert er, bleibt F ohne Vorbelegung** (nur CHECK24 öffnen), Plan bleibt gültig
 - [x] Stitch-Nachtrag S0 (8 Entwürfe erzeugt 2026-12-03, [22-vertraege-m6](../ui/stitch/22-vertraege-m6/notizen.md); **freigegeben 2026-12-03**): Verträge (Liste, Detail, Anlegen/Bestätigen), Verlauf (Diagramm, Tabelle), Messung erfassen
@@ -128,8 +129,8 @@ Schritt 0 ─┬─► A ─┬─► B
            └─► F
 ```
 
-**Exklusiv-Dateien:** je Spur der eigene Feature-Ordner (`Contracts/`, `Utilities/Recognition/`, `Utilities/Readings/`,
-`Utilities/History/`, `Cancellation/`, `Check24/`, `Utilities/Alerts/`) in Application, Infrastructure, Server, Web.Client
+**Exklusiv-Dateien:** je Spur der eigene Feature-Ordner (`Contracts/`, `Supply/Recognition/`, `Supply/Readings/`,
+`Supply/History/`, `Cancellation/`, `Check24/`, `Supply/Alerts/`) in Application, Infrastructure, Server, Web.Client
 und deren Tests. **Hotspots:** `Program.cs`-Registrierung, Texte (de/en), Telemetrie-Katalog, Einstellungsseite,
 HA-Integration (nur G), Navigation. **Merge-Reihenfolge:** A, C, F, B, E, D, G; nach jedem Merge Build und Tests.
 Spur G ändert die HA-Integration von M5; vorher M5 in `develop` haben.

@@ -36,7 +36,7 @@ Ziffern und `_`, mindestens drei Teile, z. B. `nomorepaper.worker.heartbeat`.
 | `NoMorePaper.Worker` | 2000–2999 |
 | `NoMorePaper.Infrastructure` | 3000–3999 |
 | `NoMorePaper.Web.Client` | 4000–4999 |
-| `NoMorePaper.Application` | 5000–5999 |
+| `NoMorePaper.Application` | 5000–5999, 6000–6999 (seit M6) |
 
 Innerhalb eines Bereichs bekommt jedes Feature einen eigenen Hunderterblock (z. B. Server-Start
 1000–1099). EventIds sind solutionweit eindeutig. Ausnahme seit M2 (Schritt 0): Verarbeitung (2101–2111)
@@ -74,6 +74,17 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 - Web.Client 4050–4099 (Fristen, Start, Viewer), 4150–4179 (Kalender-Abschnitt), 4250–4279 (Zugriffsschlüssel).
 - Application 5800–5829 (Stufe `Deadlines`, `DeadlineStageLog`), 5830–5869 (Fristen, `DeadlineLog`), 5900–5949 (Kalender),
   5950–5979 (Token).
+
+Blöcke M6 ([Detailplan](../plan/features/m6-vertraege-kosten-detail.md)), reserviert in Schritt 0. Application hatte
+keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architekturtest `TelemetryConventionTests`):
+- Server 1750–1799 (Verträge, Kündigung, CHECK24-Übergabe, `ContractsLog`), 1950–1999 (Messungen und
+  `POST /api/v1/readings`, `ReadingsLog`).
+- Worker 2800–2849 (HA-Abholer, `HaReadingPollerLog`), 2850–2869 (Verträge-Bestand).
+- Infrastructure 3470–3489 (LLM-Prüfung der Verträge, `ContractAssessorLog`), 3490–3499 (Zählerfoto).
+- Web.Client 4850–4899 (Verträge, Kündigung, CHECK24-Dialog), 4450–4499 (Messungen, Zählerfoto), 4550–4599
+  (Verlauf, Diagramm).
+- Application 6000–6099 (Stufe `Contracts`, `ContractsStageLog`), 6100–6199 (Verträge), 6200–6299 (Messungen,
+  `ReadingIngest*`), 6300–6399 (Verlauf, Hinweise), 6400–6499 (Kündigung, `Check24Handoff*`).
 
 ## Katalog
 

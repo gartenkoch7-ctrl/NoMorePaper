@@ -19,8 +19,9 @@ public sealed partial class TelemetryConventionTests
         ["NoMorePaper.Web.Client"] = [(4000, 4999)],
 
         // Processing (2101–2111) and intake (3200–3204) moved here from Worker and Infrastructure in
-        // M2 step 0 and kept their ids, so dashboards and the catalog stay valid.
-        ["NoMorePaper.Application"] = [(5000, 5999), (2101, 2111), (3200, 3204)],
+        // M2 step 0 and kept their ids, so dashboards and the catalog stay valid. 5000–5999 was full after M5;
+        // M6 step 0 opened 6000–6999.
+        ["NoMorePaper.Application"] = [(5000, 5999), (6000, 6999), (2101, 2111), (3200, 3204)],
     };
 
     [Fact]

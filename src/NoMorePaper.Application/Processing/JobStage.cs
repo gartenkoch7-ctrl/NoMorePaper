@@ -30,4 +30,11 @@ public enum JobStage
     /// confirmed. A failure for good only removes the job, the document stays done.
     /// </summary>
     Deadlines,
+
+    /// <summary>
+    /// Assigns a bill or price letter to a utility contract with the local LLM, after <see cref="Deadlines"/> (M6,
+    /// ADR-0029): suggests a contract, reads prices and meter values "to be checked". Never gives up the document; a
+    /// failure for good only removes the job. Its runner comes with track B of M6; until then no job is moved here.
+    /// </summary>
+    Contracts,
 }
