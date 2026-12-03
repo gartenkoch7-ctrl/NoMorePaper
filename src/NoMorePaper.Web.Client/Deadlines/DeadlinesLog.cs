@@ -4,7 +4,7 @@ using NoMorePaper.Contracts.Deadlines;
 namespace NoMorePaper.Web.Client.Deadlines;
 
 /// <summary>
-/// Log events of the deadlines page and the deadline kinds (EventId range 4050–4068 of the M5 block 4050–4099,
+/// Log events of the deadlines page and the deadline kinds (EventId range 4050–4070 of the M5 block 4050–4099,
 /// see docs/kb/telemetrie.md). Only counts, fixed words and states are logged, never titles, correspondents or
 /// descriptions. Failed calls are logged by the API client as well (operation and status).
 /// </summary>
@@ -87,4 +87,12 @@ internal static partial class DeadlinesLog
     [LoggerMessage(EventId = 4068, EventName = "DocumentDeadlinesLoadFailed", Level = LogLevel.Warning,
         Message = "Deadlines of a document not loaded")]
     public static partial void DocumentDeadlinesLoadFailed(this ILogger logger);
+
+    [LoggerMessage(EventId = 4069, EventName = "DocumentDeadlineSimilarAsked", Level = LogLevel.Information,
+        Message = "A deadline added by hand resembles a recognized one: asked first")]
+    public static partial void DocumentDeadlineSimilarAsked(this ILogger logger);
+
+    [LoggerMessage(EventId = 4070, EventName = "DocumentDeadlineConfirmedAsRecognized", Level = LogLevel.Information,
+        Message = "A deadline added by hand was the recognized one: confirmed instead")]
+    public static partial void DocumentDeadlineConfirmedAsRecognized(this ILogger logger);
 }

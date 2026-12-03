@@ -13,6 +13,9 @@
 }
 
 .dl-settings-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nmp-space-xs);
     color: var(--nmp-text-variant);
 }
 

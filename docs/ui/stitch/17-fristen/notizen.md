@@ -26,3 +26,6 @@
 - `outline-none` ohne Ersatz (5×), kein „Zum Inhalt springen“, Tailwind-CDN und Google Fonts im `<head>`, Material-Symbols teils ohne `aria-hidden` → Bedienlogik und Fokus kommen aus dem App-Code (ADR-0026: kein eigener Fokusrahmen). Zoom nicht gesperrt.
 - Knopfgruppen als `role=group` mit Namen, Live-Region + Fokus nach jeder Aktion (P1d).
 - `code.html` wurde von einem Haiku-Agenten per Hand übertragen (kein Byte-Abgleich); Bild und Stitch bleiben maßgeblich.
+
+## Nachtrag 2026-12-03: Link „Fristen-Einstellungen“ (M5-Folgeaufgabe)
+- Neuer Stitch-Screen „Fristen (Desktop)“ `0be96c440a0d429588082e572ace3ed2`: Link im Seitenkopf heißt „Fristen-Einstellungen“ mit Zahnrad (aria-hidden), damit er nicht mit dem Seitenleisten-Punkt „Einstellungen“ (andere Seite) verwechselt wird. Umgesetzt; EN „Deadline settings“.

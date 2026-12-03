@@ -267,6 +267,8 @@ Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), re
 | 4066 | Information | `Web.Client/Deadlines/DeadlinesLog` | Frist im Viewer von Hand hinzugefügt: Art |
 | 4067 | Warning | `Web.Client/Deadlines/DeadlinesLog` | Frist im Viewer nicht hinzugefügt: Konflikt (`true` bei 409); Status steht in 4790 |
 | 4068 | Warning | `Web.Client/Deadlines/DeadlinesLog` | Fristen eines Dokuments im Viewer nicht geladen; Status steht in 4790 |
+| 4069 | Information | `Web.Client/Deadlines/DeadlinesLog` | Handfrist im Viewer ähnelt einer erkannten: Rückfrage gestellt |
+| 4070 | Information | `Web.Client/Deadlines/DeadlinesLog` | Handfrist im Viewer war die erkannte: stattdessen bestätigt |
 | 4100 | Information | `Web.Client/Documents/DocumentsLog` | Upload gestartet (Größe in Bytes) |
 | 4101 | Information | `Web.Client/Documents/DocumentsLog` | Upload vom Server angenommen |
 | 4102 | Warning | `Web.Client/Documents/DocumentsLog` | Upload abgelehnt (Grund: `empty`, `too-large`, `duplicate`) |

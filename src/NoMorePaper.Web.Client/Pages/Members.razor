@@ -100,6 +100,6 @@ else
     @if (_removing is not null)
     {
         <ConfirmBox @key="_removing.Id" Id="members-remove" Title="@L["MembersRemoveQuestion", _removing.DisplayName]" Text="@L["MembersRemoveExplain"]"
-                    ConfirmLabel="@L["MembersRemoveConfirm"]" OnConfirm="RemoveAsync" OnCancel="CancelRemove" />
+                    ConfirmLabel="@L["MembersRemoveConfirm"]" Busy="_removeBusy" BusyText="@L["MembersRemoving"]" OnConfirm="RemoveAsync" OnCancel="CancelRemove" />
     }
 }

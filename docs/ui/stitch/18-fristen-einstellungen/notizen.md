@@ -26,3 +26,6 @@
 ## Nachtrag 2026-12-03: Zustand „Anmeldung abgelehnt“
 - Stitch-Screen `af8847e2c6ec4211b61ac6dac1039e87` (Projekt „NoMorePaper“): Etikett mit Warn-Icon und Wort „Anmeldung abgelehnt“, Erklärtext, Passwortfeld, „Neu verbinden“, „Trennen“.
 - Umsetzung weicht bewusst ab: zusätzlich das Feld Apple-ID, weil die API die Apple-ID nie zurückgibt und PUT beide Werte braucht. Von der Abnahme (Schritt 8) durch den Nutzer noch zu bestätigen.
+
+## Nachtrag 2026-12-03: Zustände „Pausiert“ und „Gestört“ (M5-Folgeaufgabe)
+- Stitch-Screen `858bbb3e02f9406eaf012eb52e9aef3a`: Etikett mit Uhr-Symbol + „Pausiert“ (iCloud bittet um Pause) bzw. Warnsymbol + „Gestört“ (Abgleich fehlgeschlagen), jeweils mit Meldung darunter und „Trennen“. Umgesetzt (`CalendarSection`); EN „Paused“ / „Disturbed“.

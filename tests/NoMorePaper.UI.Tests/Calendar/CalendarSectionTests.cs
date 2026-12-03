@@ -111,14 +111,14 @@ public sealed class CalendarSectionTests(ServerFixture server)
     }
 
     [Theory]
-    [InlineData(CalendarStatusDto.Throttled, "iCloud bittet um eine Pause. Der Abgleich wird später fortgesetzt.")]
-    [InlineData(CalendarStatusDto.Failing, "Letzter Abgleich fehlgeschlagen: Verbindung gestört. Es wird erneut versucht.")]
-    public async Task Connected_ShowsTheFacts_AndAProblemInWords(CalendarStatusDto status, string problem)
+    [InlineData(CalendarStatusDto.Throttled, "Pausiert", "iCloud bittet um eine Pause. Der Abgleich wird später fortgesetzt.")]
+    [InlineData(CalendarStatusDto.Failing, "Gestört", "Letzter Abgleich fehlgeschlagen: Verbindung gestört. Es wird erneut versucht.")]
+    public async Task Connected_ShowsTheFacts_AndAProblemInWords(CalendarStatusDto status, string label, string problem)
     {
         await using var session = await new FakeCalendar { State = FakeCalendar.Connected(status, events: 1) }.OpenAsync(server);
         var section = Section(session.Page);
 
-        await Assertions.Expect(section.Locator(".cal-status")).ToHaveTextAsync("Verbunden");
+        await Assertions.Expect(section.Locator(".cal-status")).ToHaveTextAsync(label);
         await Assertions.Expect(section.Locator(".cal-facts")).ToContainTextAsync("Letzter Abgleich: ");
         await Assertions.Expect(section.Locator(".cal-facts")).ToContainTextAsync("1 Termin im Kalender");
         await Assertions.Expect(section.Locator(".nmp-notice-error")).ToContainTextAsync(problem);

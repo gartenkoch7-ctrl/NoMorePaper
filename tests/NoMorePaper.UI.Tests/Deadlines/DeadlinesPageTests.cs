@@ -24,7 +24,7 @@ public sealed class DeadlinesPageTests(ServerFixture server)
         var page = session.Page;
 
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Fristen");
-        await Assertions.Expect(page.Locator("main").GetByRole(AriaRole.Link, new() { Name = "Einstellungen", Exact = true })).ToHaveAttributeAsync("href", "fristen/einstellungen");
+        await Assertions.Expect(page.Locator("main").GetByRole(AriaRole.Link, new() { Name = "Fristen-Einstellungen", Exact = true })).ToHaveAttributeAsync("href", "fristen/einstellungen");
         await Assertions.Expect(page.Locator(".dl-summary")).ToHaveTextAsync("1 neu erkannt, 1 überfällig, 4 offen");
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 2 }))
             .ToHaveTextAsync(["Neu erkannt (1)", "Überfällig (1)", "Diese Woche (2)", "Später (2)"]);

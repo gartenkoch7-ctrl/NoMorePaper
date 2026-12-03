@@ -582,6 +582,9 @@
   <data name="MembersRemoveExplain" xml:space="preserve">
     <value>The account is deleted and the person is signed out at once. This cannot be undone.</value>
   </data>
+  <data name="MembersRemoving" xml:space="preserve">
+    <value>Removing … this can take up to 20 seconds because the iCloud calendar is disconnected.</value>
+  </data>
   <data name="MembersRemoveConfirm" xml:space="preserve">
     <value>Yes, remove</value>
   </data>
@@ -2542,7 +2545,7 @@
     <value>Deadline settings</value>
   </data>
   <data name="DlSettingsLink" xml:space="preserve">
-    <value>Settings</value>
+    <value>Deadline settings</value>
   </data>
   <data name="DlSummary" xml:space="preserve">
     <value>{0} newly recognized, {1} overdue, {2} open</value>
@@ -2679,6 +2682,21 @@
   <data name="DlAddedNote" xml:space="preserve">
     <value>Deadline added.</value>
   </data>
+  <data name="DlAddedConfirmedNote" xml:space="preserve">
+    <value>The recognized deadline was confirmed.</value>
+  </data>
+  <data name="DlSimilarQuestion" xml:space="preserve">
+    <value>Is this deadline already there?</value>
+  </data>
+  <data name="DlSimilarText" xml:space="preserve">
+    <value>A deadline is already recognized for this day: {0}. Add another one anyway?</value>
+  </data>
+  <data name="DlSimilarAdd" xml:space="preserve">
+    <value>Add anyway</value>
+  </data>
+  <data name="DlSimilarBack" xml:space="preserve">
+    <value>Back to the form</value>
+  </data>
   <data name="DlDocumentHeading" xml:space="preserve">
     <value>Deadlines</value>
   </data>
@@ -2795,6 +2813,12 @@
   </data>
   <data name="CalStatusRejected" xml:space="preserve">
     <value>Sign-in rejected</value>
+  </data>
+  <data name="CalStatusThrottled" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="CalStatusFailing" xml:space="preserve">
+    <value>Disturbed</value>
   </data>
   <data name="CalRejectedExplain" xml:space="preserve">
     <value>Apple rejected the app-specific password. Enter a new one to renew the connection.</value>

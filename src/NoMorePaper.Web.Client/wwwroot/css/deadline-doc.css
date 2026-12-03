@@ -58,3 +58,11 @@
     background: var(--nmp-surface-container);
     border-radius: var(--nmp-radius-lg);
 }
+
+/* While the "already there?" question is open the form is read-only: the answer must send what was asked about. */
+.dl-doc-lock {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}

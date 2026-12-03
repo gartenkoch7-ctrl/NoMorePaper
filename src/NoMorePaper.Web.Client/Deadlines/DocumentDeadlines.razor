@@ -40,8 +40,16 @@
 
         @if (_adding)
         {
-            <DeadlineEditForm Prefix="dl-doc-new" Heading="@L["DlAddHeading"]" AutoFocus="true" Busy="_busy"
-                              OnSave="AddAsync" OnCancel="CancelAdd" />
+            <fieldset class="dl-doc-lock" disabled="@(_similar is not null)">
+                <DeadlineEditForm Prefix="dl-doc-new" Heading="@L["DlAddHeading"]" AutoFocus="true" Busy="_busy"
+                                  OnSave="AddAsync" OnCancel="CancelAdd" />
+            </fieldset>
+            @if (_similar is not null)
+            {
+                <ConfirmBox Id="@SimilarBox" HeadingLevel="3" Title="@L["DlSimilarQuestion"]" Text="@SimilarText"
+                            ConfirmLabel="@L["DlSimilarAdd"]" Busy="_busy" CancelLabel="@L["DlSimilarBack"]" PrimaryConfirm="true"
+                            OnConfirm="AddAnywayAsync" OnCancel="BackToForm" />
+            }
         }
         else if (CanAdd)
         {

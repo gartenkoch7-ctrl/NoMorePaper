@@ -66,6 +66,7 @@ public sealed partial class DocumentDeadlines
             _editing = null;
             _asking = null;
             _adding = false;
+            (_similar, _pendingAdd) = (null, null);
             Logger.DocumentDeadlinesLoadFailed();
             return;
         }
@@ -76,6 +77,12 @@ public sealed partial class DocumentDeadlines
             .OrderBy(deadline => deadline.State == DeadlineStateDto.Done)
             .ThenBy(deadline => deadline.DueDate)
             .ThenBy(deadline => deadline.DueTime ?? TimeOnly.MinValue)];
+        if (_similar is { } asked && _items.All(item => item.Id != asked.Id))
+        {
+            // The recognized deadline it asked about is gone (confirmed elsewhere, dismissed): nothing to ask any more.
+            (_similar, _pendingAdd) = (null, null);
+        }
+
         Logger.DocumentDeadlinesLoaded(_items.Count);
     }
 
@@ -99,6 +106,7 @@ public sealed partial class DocumentDeadlines
     private void CancelAdd()
     {
         _adding = false;
+        (_similar, _pendingAdd) = (null, null);
         _focus.On(AddButton);
     }
 }

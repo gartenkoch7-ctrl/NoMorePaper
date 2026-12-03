@@ -202,7 +202,6 @@ genannten Pakete). P0 startet erst nach den Antworten (AGENTS §12.1).
 | Gesamt-Review (2 Opus-Prüfer) | Opus/high | lohnend | fand Mitglied-entfernen-Lücke und Doppel-Frist nach Ändern; beides behoben |
 
 **Stand 2026-12-03:** alles umgesetzt und im Integrationsbranch; Vollauf 2903 Tests, 0 Fehler (21 übersprungen = Live-Tests).
-**Offen, nur mit dem Nutzer/echten Systemen:** Live-Messung Testsatz (Modell `ministral-3:8b-instruct-2512-q4_K_M` lokal nicht
-installiert, 6 GB Download), iCloud-Live-Test, HA-Abnahme, NVDA-Prüfung, UI-Abnahme Schritt 8, erster CI-Lauf (Python-Job).
-**Eigene Folgeaufgaben (Stitch nötig):** Wartezustand Seite „Mitglieder“ beim Entfernen; zwei Links „Einstellungen“; Kalender-Etikett bei
-Throttled/Failing; Rückfrage bei Handfrist-Dublette (KB fristen.md Punkt l).
+**Fristen-Live-Messung erledigt 2026-12-03** (Prompt nachgeschärft, bestanden; siehe erkennung.md).
+**Offen, nur mit dem Nutzer/echten Systemen:** iCloud-Live-Test, HA-Abnahme, NVDA-Prüfung, UI-Abnahme Schritt 8, erster CI-Lauf (Python-Job).
+**Folgeaufgaben (Stitch-Entwurf + Umsetzung 2026-12-03, Abnahme offen):** Wartezustand „Mitglieder“ beim Entfernen (`ConfirmBox.Busy`); Link „Fristen-Einstellungen“; Kalender-Etikett „Pausiert“/„Gestört“; Rückfrage bei ähnlicher Handfrist (`DeadlineDuplicates`).

@@ -25,9 +25,19 @@
     }
     @ChildContent
     <div class="nmp-confirm-actions">
-        <button type="button" class="nmp-button nmp-button-outlined" @onclick="OnCancel">@L["Cancel"]</button>
-        <button type="button" class="@(PrimaryConfirm ? "nmp-button nmp-button-primary" : "nmp-button")" @onclick="OnConfirm">@ConfirmLabel</button>
+        <button type="button" class="nmp-button nmp-button-outlined" aria-disabled="@(Busy ? "true" : null)" @onclick="CancelAsync">@(CancelLabel ?? L["Cancel"])</button>
+        <button type="button" class="@(PrimaryConfirm ? "nmp-button nmp-button-primary" : "nmp-button")" aria-disabled="@(Busy ? "true" : null)" @onclick="ConfirmAsync">@ConfirmLabel</button>
     </div>
+    @* Always in the page, filled when the call starts: screen readers announce a change, often not a region that appears filled. *@
+    @if (!string.IsNullOrEmpty(BusyText))
+    {
+        <p class="nmp-confirm-busy" role="status">
+            @if (Busy)
+            {
+                <MudIcon Icon="@Icons.Material.Outlined.HourglassTop" aria-hidden="true" /><span>@BusyText</span>
+            }
+        </p>
+    }
 </div>
 
 @code {
@@ -58,6 +68,15 @@
 
     [Parameter] public EventCallback OnCancel { get; set; }
 
+    /// <summary>Name of the cancel button when "Abbrechen" does not say it (for example "Zurück zum Formular").</summary>
+    [Parameter] public string? CancelLabel { get; set; }
+
+    /// <summary>A call is running: both buttons say so (aria-disabled keeps the focus) and ignore clicks and Escape.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Said in words while <see cref="Busy"/>, for people who cannot see the buttons change.</summary>
+    [Parameter] public string? BusyText { get; set; }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender)
@@ -75,11 +94,15 @@
         }
     }
 
+    private Task CancelAsync() => Busy ? Task.CompletedTask : OnCancel.InvokeAsync();
+
+    private Task ConfirmAsync() => Busy ? Task.CompletedTask : OnConfirm.InvokeAsync();
+
     private async Task OnKeyDownAsync(KeyboardEventArgs e)
     {
         if (e.Key == "Escape")
         {
-            await OnCancel.InvokeAsync();
+            await CancelAsync();
         }
     }
 }

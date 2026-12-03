@@ -250,9 +250,8 @@ Bekannte Grenzen und Lücken am Ende der Umsetzung; keine ist ein Blocker.
   verschoben, kann die Stufe ihren alten Tag als neue Frist anlegen (wie vor dieser Korrektur).
 - **l) Von Hand eine Frist gleicher Art + Datum mit anderer Beschreibung oder Uhrzeit** neben einer automatisch erkannten
   ergibt zwei Fristen und zwei Termine (z. B. erkannt „Zahlung 15.12. Rechnung“, von Hand „Zahlung 15.12.“ ohne
-  Beschreibung). Ob das dieselbe Sache ist, weiß nur der Nutzer. Wird stattdessen die erkannte bestätigt, sagt die Seite
-  trotzdem „Frist hinzugefügt“, und der Client loggt `DocumentDeadlineAdded`. Eine Rückfrage oder eigene Meldung („Diese
-  Frist ist schon erkannt, bestätigt“) wäre eine UI-Änderung (Stitch) und ist offen.
+  Beschreibung). Ob das dieselbe Sache ist, weiß nur der Nutzer. **Erledigt 2026-12-03:** Der Viewer fragt vorher nach („Diese Frist gibt es schon?“, nur im Client, `DeadlineDuplicates`).
+  Bei einer identischen erkannten Frist bestätigt der Server sie, die Seite sagt „Die erkannte Frist wurde bestätigt.“ (Log 4070).
 - Weitere Beobachtungen: Vergangene Termine und Abläufe stehen, solange niemand sie abhakt, in „Diese Woche“ bzw. „Später“ ohne
   eigene Kennzeichnung (sie zählen weder als offen noch als überfällig); die Live-Messung des Fristen-Testsatzes
   (`DeadlineLiveTests`, nur mit `NOMOREPAPER_TEST_OLLAMA`) ist noch nicht in [erkennung.md](erkennung.md) eingetragen;

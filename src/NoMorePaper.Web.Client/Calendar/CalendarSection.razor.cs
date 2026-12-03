@@ -47,10 +47,21 @@ public sealed partial class CalendarSection
     // After a refused sign-in only a new password helps: the form replaces the problem line.
     private bool Rejected => _state?.Status == CalendarStatusDto.AuthFailed;
 
-    private string StatusKey => Rejected ? "CalStatusRejected" : Connected ? "CalStatusOk" : "CalStatusNone";
+    // The pill says what is the matter, not just "connected": paused (iCloud asked for a break) or disturbed.
+    private string StatusKey => _state?.Status switch
+    {
+        CalendarStatusDto.AuthFailed => "CalStatusRejected",
+        CalendarStatusDto.Throttled => "CalStatusThrottled",
+        CalendarStatusDto.Failing => "CalStatusFailing",
+        _ => Connected ? "CalStatusOk" : "CalStatusNone",
+    };
 
-    private string StatusIcon => Rejected ? Icons.Material.Outlined.WarningAmber
-        : Connected ? Icons.Material.Outlined.CheckCircle : Icons.Material.Outlined.LinkOff;
+    private string StatusIcon => _state?.Status switch
+    {
+        CalendarStatusDto.AuthFailed or CalendarStatusDto.Failing => Icons.Material.Outlined.WarningAmber,
+        CalendarStatusDto.Throttled => Icons.Material.Outlined.Schedule,
+        _ => Connected ? Icons.Material.Outlined.CheckCircle : Icons.Material.Outlined.LinkOff,
+    };
 
     private string? ProblemKey => _state?.Status switch
     {

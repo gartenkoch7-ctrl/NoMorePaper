@@ -21,3 +21,7 @@
 ## Nicht mitnehmen (§2.5)
 - `outline-none` ohne Ersatz (5×), kein „Zum Inhalt springen“, Tailwind-CDN und Google Fonts, Material-Symbols teils ohne `aria-hidden`. Zoom nicht gesperrt.
 - `code.html` von Hand übertragen (kein Byte-Abgleich).
+
+## Nachtrag 2026-12-03: Rückfrage bei ähnlicher Handfrist (M5-Folgeaufgabe)
+- Stitch-Screen „Fristen im Viewer“ `f7d6d48360a243119fa4148bcd0dccce`: Rückfragebox „Diese Frist gibt es schon?“ (Knöpfe „Trotzdem hinzufügen“ / „Zurück zum Formular“) und Meldung „Die erkannte Frist wurde bestätigt.“
+- Umsetzung rein im Client: `DeadlineDuplicates` vergleicht mit den geladenen Fristen (erkannt, offen, gleiche Art + Tag); Rückfrage nur bei anderer Uhrzeit/Beschreibung, bei identischer Frist bestätigt der Server und die Seite sagt es. Logs 4069/4070.

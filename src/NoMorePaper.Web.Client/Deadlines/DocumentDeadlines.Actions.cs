@@ -49,7 +49,7 @@ public sealed partial class DocumentDeadlines
         deadline, DeadlineFocus.EditAction, () => Api.ChangeAsync(deadline.Id, values.ToChange()), "DlChangedNote",
         () => Logger.DeadlineChanged(values.Kind));
 
-    private async Task AddAsync(DeadlineFormValues values)
+    private async Task CreateAsync(DeadlineFormValues values)
     {
         if (_busy)
         {
@@ -61,17 +61,27 @@ public sealed partial class DocumentDeadlines
         _status?.Clear();
         try
         {
+            // The server confirms exactly what was recognized instead of adding a second one: say that.
+            var confirmed = DeadlineDuplicates.Identical(_items, values) is not null;
             var result = await Api.AddAsync(DocumentId, values.ToCreate());
             if (result.IsSuccess)
             {
-                Logger.DocumentDeadlineAdded(values.Kind);
+                if (confirmed)
+                {
+                    Logger.DocumentDeadlineConfirmedAsRecognized();
+                }
+                else
+                {
+                    Logger.DocumentDeadlineAdded(values.Kind);
+                }
+
                 _adding = false;
                 await LoadAsync();
                 var shown = result.Value is { } added && _items.Any(item => item.Id == added.Id);
                 _focus.On(_loadError is not null ? Retry : shown ? DeadlineFocus.Entry(result.Value!.Id) : AddButton);
                 if (_loadError is null)
                 {
-                    await Announce(_status, L["DlAddedNote"].Value);
+                    await Announce(_status, L[confirmed ? "DlAddedConfirmedNote" : "DlAddedNote"].Value);
                 }
 
                 return;
@@ -84,6 +94,11 @@ public sealed partial class DocumentDeadlines
                 _adding = false;
                 await LoadAsync();
                 _focus.On(_loadError is null ? AddButton : Retry);
+            }
+            else
+            {
+                // The question (where focus was) goes with the call: the form's save button takes it back.
+                _focus.On("dl-doc-new-save");
             }
 
             _actionError = _loadError is null ? L["ErrorPrefix", result.Error!].Value : null;

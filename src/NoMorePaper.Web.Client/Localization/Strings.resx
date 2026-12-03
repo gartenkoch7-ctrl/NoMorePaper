@@ -582,6 +582,9 @@
   <data name="MembersRemoveExplain" xml:space="preserve">
     <value>Das Konto wird gelöscht und die Person ist sofort abgemeldet. Das kann nicht rückgängig gemacht werden.</value>
   </data>
+  <data name="MembersRemoving" xml:space="preserve">
+    <value>Wird entfernt … das kann bis zu 20 Sekunden dauern, weil der iCloud-Kalender getrennt wird.</value>
+  </data>
   <data name="MembersRemoveConfirm" xml:space="preserve">
     <value>Ja, entfernen</value>
   </data>
@@ -2542,7 +2545,7 @@
     <value>Fristen-Einstellungen</value>
   </data>
   <data name="DlSettingsLink" xml:space="preserve">
-    <value>Einstellungen</value>
+    <value>Fristen-Einstellungen</value>
   </data>
   <data name="DlSummary" xml:space="preserve">
     <value>{0} neu erkannt, {1} überfällig, {2} offen</value>
@@ -2679,6 +2682,21 @@
   <data name="DlAddedNote" xml:space="preserve">
     <value>Frist hinzugefügt.</value>
   </data>
+  <data name="DlAddedConfirmedNote" xml:space="preserve">
+    <value>Die erkannte Frist wurde bestätigt.</value>
+  </data>
+  <data name="DlSimilarQuestion" xml:space="preserve">
+    <value>Diese Frist gibt es schon?</value>
+  </data>
+  <data name="DlSimilarText" xml:space="preserve">
+    <value>Für diesen Tag steht schon eine erkannte Frist: {0}. Trotzdem eine weitere Frist hinzufügen?</value>
+  </data>
+  <data name="DlSimilarAdd" xml:space="preserve">
+    <value>Trotzdem hinzufügen</value>
+  </data>
+  <data name="DlSimilarBack" xml:space="preserve">
+    <value>Zurück zum Formular</value>
+  </data>
   <data name="DlDocumentHeading" xml:space="preserve">
     <value>Fristen</value>
   </data>
@@ -2795,6 +2813,12 @@
   </data>
   <data name="CalStatusRejected" xml:space="preserve">
     <value>Anmeldung abgelehnt</value>
+  </data>
+  <data name="CalStatusThrottled" xml:space="preserve">
+    <value>Pausiert</value>
+  </data>
+  <data name="CalStatusFailing" xml:space="preserve">
+    <value>Gestört</value>
   </data>
   <data name="CalRejectedExplain" xml:space="preserve">
     <value>Apple hat das App-spezifische Passwort abgelehnt. Gib ein neues ein, um die Verbindung zu erneuern.</value>
