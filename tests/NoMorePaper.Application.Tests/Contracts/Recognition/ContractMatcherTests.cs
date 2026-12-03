@@ -27,6 +27,17 @@ public sealed class ContractMatcherTests
     }
 
     [Fact]
+    public void Match_FindsNothing_ForABlockedDocument_ButStillTakesAContractItIsLinkedTo()
+    {
+        var candidate = ContractSamples.Candidate();
+        var blocked = ContractSamples.Context(candidate) with { LinkBlocked = true };
+
+        var match = ContractMatcher.Match(s_bill, blocked);
+        Assert.Equal((false, "blocked"), (match.Found, match.By));
+        Assert.Equal(new ContractMatch(candidate, false, "linked"), ContractMatcher.Match(s_bill, blocked with { LinkedContractId = candidate.Id }));
+    }
+
+    [Fact]
     public void Match_FindsNothing_ForADocumentOfNoUtility() =>
         Assert.Equal(ContractMatch.None, ContractMatcher.Match(s_bill with { Kind = ContractDocumentKind.Other }, ContractSamples.Context()));
 

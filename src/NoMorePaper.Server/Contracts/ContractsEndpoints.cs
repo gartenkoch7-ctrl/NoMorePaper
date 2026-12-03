@@ -35,6 +35,7 @@ internal static class ContractsEndpoints
         contract.MapDelete("/documents/{documentId:guid}", (Guid id, Guid documentId, ChangeContractDocuments change, AccountSessions sessions, HttpContext context, ILogger<ChangeContractDocuments> logger, CancellationToken cancellationToken) =>
             AnswerAsync("unlink", id, change.UnlinkAsync(id, documentId, cancellationToken), sessions, context, logger));
         contract.MapPost("/cancellation-deadline", DeadlineAsync);
+        contract.MapContractReviewEndpoints();
         return api;
     }
 

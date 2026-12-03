@@ -40,7 +40,7 @@ public sealed class JobQueueContractsTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task ACheckedTariffAndAStrongerReading_Stay_AWeakerReadingIsReplaced()
+    public async Task ACheckedTariffAndAStrongerReading_Stay_AWeakerReadingThatAgreesIsTakenOver_AsChecked()
     {
         var data = await QueueDatabase.CreateAsync(postgres, "queue_contracts_values");
         var id = await ContractJobAsync(data, isPrivate: false);
@@ -72,7 +72,7 @@ public sealed class JobQueueContractsTests(PostgresFixture postgres)
         Assert.Equal((0.30m, false, (Guid?)null), (tariff.WorkingPrice.Amount, tariff.NeedsReview, tariff.DocumentId));
         var readings = await check.Readings.AsNoTracking().OrderBy(reading => reading.Day).ToListAsync(Ct);
         Assert.Equal(
-            [(start, 23000m, ReadingSource.Manual, true, (Guid?)null), (end, 26102m, ReadingSource.Invoice, true, (Guid?)id)],
+            [(start, 23000m, ReadingSource.Manual, true, (Guid?)null), (end, 26102m, ReadingSource.Invoice, false, (Guid?)id)],
             readings.Select(reading => (reading.Day, reading.Value, reading.Source, reading.NeedsReview, reading.DocumentId)));
         Assert.Null(await data.JobAsync(id));
     }

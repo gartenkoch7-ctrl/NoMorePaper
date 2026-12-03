@@ -9,12 +9,13 @@ namespace NoMorePaper.Application.Contracts;
 /// contract (409 otherwise); one the account may not see is "not found". Taking a document off leaves the document,
 /// and a deadline already made from it, as they are.
 /// </summary>
-public sealed class ChangeContractDocuments(IContractStore contracts, ICurrentAccount current, TimeProvider time, ILogger<ChangeContractDocuments> logger)
+public sealed class ChangeContractDocuments(
+    IContractStore contracts, IContractGuard guard, ICurrentAccount current, TimeProvider time, ILogger<ChangeContractDocuments> logger)
 {
     public async Task<ChangeOutcome> LinkAsync(Guid contractId, Guid documentId, CancellationToken cancellationToken)
     {
         const string action = "link-document";
-        var (contract, outcome) = await ContractGuard.LoadAsync(contracts, current, logger, contractId, action, cancellationToken).ConfigureAwait(false);
+        var (contract, outcome) = await guard.LoadAsync(contractId, action, cancellationToken).ConfigureAwait(false);
         if (contract is null)
         {
             return outcome;
@@ -38,7 +39,7 @@ public sealed class ChangeContractDocuments(IContractStore contracts, ICurrentAc
     public async Task<ChangeOutcome> UnlinkAsync(Guid contractId, Guid documentId, CancellationToken cancellationToken)
     {
         const string action = "unlink-document";
-        var (contract, outcome) = await ContractGuard.LoadAsync(contracts, current, logger, contractId, action, cancellationToken).ConfigureAwait(false);
+        var (contract, outcome) = await guard.LoadAsync(contractId, action, cancellationToken).ConfigureAwait(false);
         if (contract is null)
         {
             return outcome;

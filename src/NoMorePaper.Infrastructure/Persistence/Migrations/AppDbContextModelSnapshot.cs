@@ -1045,6 +1045,21 @@ namespace NoMorePaper.Infrastructure.Persistence.Migrations
                     b.ToTable("contract_documents", (string)null);
                 });
 
+            modelBuilder.Entity("NoMorePaper.Infrastructure.Contracts.ContractLinkBlockRow", b =>
+                {
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("document_id");
+
+                    b.Property<DateTimeOffset>("BlockedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("blocked_at");
+
+                    b.HasKey("DocumentId");
+
+                    b.ToTable("contract_link_blocks", (string)null);
+                });
+
             modelBuilder.Entity("NoMorePaper.Infrastructure.Contracts.ContractPriceAlertRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1878,6 +1893,15 @@ namespace NoMorePaper.Infrastructure.Persistence.Migrations
                     b.HasOne("NoMorePaper.Domain.Documents.Document", null)
                         .WithOne()
                         .HasForeignKey("NoMorePaper.Infrastructure.Contracts.ContractDocumentRow", "DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NoMorePaper.Infrastructure.Contracts.ContractLinkBlockRow", b =>
+                {
+                    b.HasOne("NoMorePaper.Domain.Documents.Document", null)
+                        .WithOne()
+                        .HasForeignKey("NoMorePaper.Infrastructure.Contracts.ContractLinkBlockRow", "DocumentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

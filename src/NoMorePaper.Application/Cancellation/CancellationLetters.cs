@@ -19,6 +19,7 @@ namespace NoMorePaper.Application.Cancellation;
 /// </summary>
 public sealed class CancellationLetters(
     IContractStore contracts,
+    IContractGuard guard,
     IPdfComposer pdf,
     IntakeDocument intake,
     ICurrentAccount current,
@@ -97,7 +98,7 @@ public sealed class CancellationLetters(
             return (null, new CancellationAnswer(ChangeOutcome.Invalid, null, null));
         }
 
-        var (contract, outcome) = await ContractGuard.LoadAsync(contracts, current, logger, contractId, action, cancellationToken).ConfigureAwait(false);
+        var (contract, outcome) = await guard.LoadAsync(contractId, action, cancellationToken).ConfigureAwait(false);
         if (contract is null)
         {
             return (null, new CancellationAnswer(outcome, null, null));

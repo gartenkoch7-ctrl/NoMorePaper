@@ -72,6 +72,18 @@ public sealed class EfHaSourceStoreTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task AnAssignmentTheDatabaseRefuses_IsAnswered_NotThrown()
+    {
+        // As when two members assign the meter at once or the account is gone: the key or the foreign key refuses the insert.
+        await using var db = await Prepare("ha_store_mapping_refused");
+        var contract = await AddContractAsync(db, await AddAccountAsync(db));
+        var goneAccount = Guid.CreateVersion7();
+
+        Assert.False(await new EfHaSourceStore(db).SetMappingAsync(goneAccount, contract, "sensor.a", new ReaderScope(goneAccount, true), Ct));
+        Assert.Empty(db.ChangeTracker.Entries());
+    }
+
+    [Fact]
     public async Task RemovingTheSource_RemovesItsAssignments_AndTheAccountTakesTheSourceWithIt()
     {
         await using var db = await Prepare("ha_store_delete");

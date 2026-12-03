@@ -86,6 +86,31 @@ internal sealed class FakeContractStore : IContractStore
     public Task<bool> UnlinkDocumentAsync(Guid contractId, Guid documentId, CancellationToken cancellationToken) =>
         Task.FromResult(Linked.RemoveAll(link => link == (contractId, documentId)) > 0);
 
+    public Task<bool> ReleaseDocumentAsync(Guid documentId, CancellationToken cancellationToken) =>
+        Task.FromResult(Linked.RemoveAll(link => link.Document == documentId) > 0);
+
+    public Task<Tariff?> FindTariffAsync(Guid contractId, Guid tariffId, CancellationToken cancellationToken) =>
+        Task.FromResult(_bundles.Where(bundle => bundle.Contract.Id == contractId).SelectMany(bundle => bundle.Tariffs).FirstOrDefault(tariff => tariff.Id == tariffId));
+
+    public Task<Reading?> FindReadingAsync(Guid contractId, Guid readingId, CancellationToken cancellationToken) =>
+        Task.FromResult(_bundles.Where(bundle => bundle.Contract.Id == contractId).SelectMany(bundle => bundle.Readings).FirstOrDefault(reading => reading.Id == readingId));
+
+    /// <summary>The alerts that can be dismissed, by contract.</summary>
+    public List<(Guid Contract, Guid Alert)> Alerts { get; } = [];
+
+    public List<Guid> Dismissed { get; } = [];
+
+    public Task<bool> DismissPriceAlertAsync(Guid contractId, Guid alertId, DateTimeOffset at, CancellationToken cancellationToken)
+    {
+        if (!Alerts.Contains((contractId, alertId)))
+        {
+            return Task.FromResult(false);
+        }
+
+        Dismissed.Add(alertId);
+        return Task.FromResult(true);
+    }
+
     public Task ConfirmLinksAsync(Guid contractId, CancellationToken cancellationToken)
     {
         ConfirmedLinks = true;

@@ -36,6 +36,16 @@ public sealed class ContractAlertRulesTests
     }
 
     [Fact]
+    public void PriceIncrease_IsNoMoreTold_OnceItsWindowAfterTheNewPricesIsOver()
+    {
+        var bundle = AlertSamples.WithBillOf2025(s_owner, 100m);
+        var lastDay = new DateOnly(2026, 4, 1).AddDays(PriceAlertView.ShownDaysAfterEffective);
+
+        Assert.Contains(Evaluate(bundle, price: Price(), today: lastDay), found => found.Kind == AlertKind.PriceIncrease);
+        Assert.DoesNotContain(Evaluate(bundle, price: Price(), today: lastDay.AddDays(1)), found => found.Kind == AlertKind.PriceIncrease);
+    }
+
+    [Fact]
     public void PriceIncrease_SwitchedOff_IsNotTold()
     {
         var alerts = Evaluate(AlertSamples.WithBillOf2025(s_owner, 100m), AlertSettings.Default with { PriceIncrease = false }, Price());

@@ -27,6 +27,7 @@ public sealed partial class JobQueue : IContractRecognitionQueue
             : null;
         var linked = await db.Set<ContractDocumentRow>().AsNoTracking().Where(link => link.DocumentId == document.Id)
             .Select(link => (Guid?)link.ContractId).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        var blocked = await db.Set<ContractLinkBlockRow>().AsNoTracking().AnyAsync(block => block.DocumentId == document.Id, cancellationToken).ConfigureAwait(false);
         if (document.OwnerId is not { } owner)
         {
             return new ContractContext(correspondent, Guid.Empty, document.IsPrivate, linked, []);
@@ -48,7 +49,7 @@ public sealed partial class JobQueue : IContractRecognitionQueue
             return new ContractCandidate(
                 contract.Id, contract.Commodity, contract.Provider, contract.ContractNumber, contract.State, meter?.Id, meter?.Unit, meter?.Number,
                 [.. tariffs.Where(tariff => tariff.ContractId == contract.Id)]);
-        })]);
+        })], blocked);
     }
 
     /// <inheritdoc />
@@ -82,9 +83,9 @@ public sealed partial class JobQueue : IContractRecognitionQueue
                 return ContractsCommit.Changed;
             }
 
-            var freed = await RemoveUncheckedContractValuesAsync(document.Id, cancellationToken).ConfigureAwait(false);
+            var freed = await Findings.RemoveUncheckedAsync(document.Id, cancellationToken).ConfigureAwait(false);
             var used = await WriteContractPlanAsync(document.Id, plan, cancellationToken).ConfigureAwait(false);
-            await RemoveFreedCancellationsAsync(freed, used, cancellationToken).ConfigureAwait(false);
+            await Findings.RemoveFreedCancellationsAsync(freed, used, cancellationToken).ConfigureAwait(false);
             db.ProcessingJobs.Remove(job);
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
@@ -111,7 +112,7 @@ public sealed partial class JobQueue : IContractRecognitionQueue
 
         if (!document.IsInTrash)
         {
-            await ForgetContractFindingsAsync(document.Id, cancellationToken).ConfigureAwait(false);
+            await Findings.ForgetAsync(document.Id, cancellationToken).ConfigureAwait(false);
         }
 
         db.ProcessingJobs.Remove(job);

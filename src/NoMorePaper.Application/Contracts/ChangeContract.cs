@@ -11,12 +11,13 @@ namespace NoMorePaper.Application.Contracts;
 /// (ADR-0014). Somebody who may not see the contract gets "not found", one who sees it but is not the owner
 /// "forbidden"; a value the domain refuses is "invalid", a step the state does not allow "conflict".
 /// </summary>
-public sealed class ChangeContract(IContractStore contracts, ICurrentAccount current, TimeProvider time, ILogger<ChangeContract> logger)
+public sealed class ChangeContract(
+    IContractStore contracts, IContractGuard guard, ICurrentAccount current, TimeProvider time, ILogger<ChangeContract> logger)
 {
     public async Task<ChangeOutcome> EditAsync(Guid id, ContractEdit edit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(edit);
-        var (contract, outcome) = await ContractGuard.LoadAsync(contracts, current, logger, id, "edit-contract", cancellationToken).ConfigureAwait(false);
+        var (contract, outcome) = await guard.LoadAsync(id, "edit-contract", cancellationToken).ConfigureAwait(false);
         if (contract is null)
         {
             return outcome;
@@ -40,7 +41,7 @@ public sealed class ChangeContract(IContractStore contracts, ICurrentAccount cur
     /// <summary>Confirms a suggested contract; it gets its meter if the suggestion came without one, and the documents proposed for it stay.</summary>
     public async Task<ChangeOutcome> ConfirmAsync(Guid id, CancellationToken cancellationToken)
     {
-        var (contract, outcome) = await ContractGuard.LoadAsync(contracts, current, logger, id, "confirm-contract", cancellationToken).ConfigureAwait(false);
+        var (contract, outcome) = await guard.LoadAsync(id, "confirm-contract", cancellationToken).ConfigureAwait(false);
         if (contract is null)
         {
             return outcome;
@@ -67,7 +68,7 @@ public sealed class ChangeContract(IContractStore contracts, ICurrentAccount cur
     /// <summary>Ends an active contract with <paramref name="lastDay"/>; it is kept with its documents and history.</summary>
     public async Task<ChangeOutcome> EndAsync(Guid id, DateOnly lastDay, CancellationToken cancellationToken)
     {
-        var (contract, outcome) = await ContractGuard.LoadAsync(contracts, current, logger, id, "end-contract", cancellationToken).ConfigureAwait(false);
+        var (contract, outcome) = await guard.LoadAsync(id, "end-contract", cancellationToken).ConfigureAwait(false);
         if (contract is null)
         {
             return outcome;
@@ -92,7 +93,7 @@ public sealed class ChangeContract(IContractStore contracts, ICurrentAccount cur
     /// <summary>Throws a suggested contract away; a confirmed one is ended, never deleted.</summary>
     public async Task<ChangeOutcome> DiscardAsync(Guid id, CancellationToken cancellationToken)
     {
-        var (contract, outcome) = await ContractGuard.LoadAsync(contracts, current, logger, id, "discard-contract", cancellationToken).ConfigureAwait(false);
+        var (contract, outcome) = await guard.LoadAsync(id, "discard-contract", cancellationToken).ConfigureAwait(false);
         if (contract is null)
         {
             return outcome;

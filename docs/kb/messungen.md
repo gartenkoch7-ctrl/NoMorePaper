@@ -2,7 +2,7 @@
 
 Entscheidung: [ADR-0029](../adr/0029-versorger-verbrauch-preise-check24.md) (ein Wert je Tag und Zähler, Rangfolge der
 Quellen), HA-Rahmen [ADR-0007](../adr/0007-home-assistant-integration.md), Geheimnisse
-[ADR-0015](../adr/0015-eingaenge-geheimnisse-pdf-llm.md), Sichtbarkeit [ADR-0023](../adr/0023-vertraege-sichtbarkeit.md).
+[ADR-0015](../adr/0015-data-protection-schluessel-verschluesselt.md), Sichtbarkeit [ADR-0023](../adr/0023-listen-sichtbarkeit-bearbeitungsrecht.md).
 Entwürfe: Stitch 22e (Messung erfassen) und 22h (Einstellungen), [notizen.md](../ui/stitch/22-vertraege-m6/notizen.md).
 Alles unten steht im Code (Branch `feat/m06-c-messungen`).
 
@@ -54,7 +54,7 @@ noch keinen Zähler. **Der Zähler entsteht mit dem Vertrag (Spur A)**; ohne Zä
   `SecretPurposes.HaToken`, Zeitstempel) und `ha_sensor_mappings` (je Zähler der Sensor, Status der letzten Abfrage, Zeit).
 - `IHaClient` / `ReadingHaClient`: `GET {Adresse}/api/states` und `/api/states/{sensor}` mit `Authorization: Bearer`; kein
   Redirect, 15 s Zeitlimit und höchstens 16 MB Antwort (der ganze Body wird gelesen, beides gilt also auch dafür), nur Adresse mit `http` oder `https`. Der Token geht nur an die eingegebene
-  Adresse (Adresse ist die Haushalts-HA, bleibt im Heimnetz, ADR-0002).
+  Adresse (Adresse ist die Haushalts-HA, bleibt im Heimnetz, ADR-0002). Adresse ohne Userinfo, Query und Fragment; jeder Host ist erlaubt, also kann der Server interne Adressen anfragen (SSRF-Abtasten), bewusst hingenommen für den Haushalt hinter Tailscale.
 - **`PollHaReadings`** (Application, vom Worker-Dienst `HaReadingPoller` aufgerufen): je Konto mit Quelle jeder zugeordnete
   Sensor, Wert wird in die Einheit des Zählers umgerechnet (`HaUnitConversion`: kWh, Wh und MWh ineinander, m³ und Liter; andere Einheiten wie °C sind „kein Zahlenwert“), dann als Tageswert aus
   Quelle `HomeAssistant` gespeichert. Ein Sensor ohne Zahl, in unbekannter Einheit, nicht gefunden oder bei nicht erreichbarem

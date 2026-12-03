@@ -13,6 +13,9 @@ internal sealed class FakeDeadlineStore(FakeDocumentFieldsStore documents) : IDe
 {
     public List<Deadline> Deadlines { get; } = [];
 
+    /// <summary>How often the batch read ran, so a test can tell it replaced one read per document.</summary>
+    public int ForDocumentsCalls { get; private set; }
+
     public Dictionary<Guid, List<DeadlineKindSetting>> Settings { get; } = [];
 
     public Task<IReadOnlyList<DeadlineView>> ListVisibleAsync(
@@ -28,6 +31,15 @@ internal sealed class FakeDeadlineStore(FakeDocumentFieldsStore documents) : IDe
             documents.Documents.Exists(document => document.Id == documentId && document.IsVisibleTo(viewerId))
                 ? [.. Deadlines.Where(deadline => deadline.DocumentId == documentId).Select(deadline => ViewOf(deadline, viewerId))]
                 : null);
+
+    public Task<IReadOnlyList<DeadlineView>> ForDocumentsAsync(IReadOnlyCollection<Guid> documentIds, Guid viewerId, CancellationToken cancellationToken)
+    {
+        ForDocumentsCalls++;
+        return Task.FromResult<IReadOnlyList<DeadlineView>>([.. Deadlines
+            .Where(deadline => documentIds.Contains(deadline.DocumentId)
+                && documents.Documents.Exists(document => document.Id == deadline.DocumentId && document.IsVisibleTo(viewerId)))
+            .Select(deadline => ViewOf(deadline, viewerId))]);
+    }
 
     public Task<UpcomingDeadlines> UpcomingAsync(Guid viewerId, DateOnly today, int days, int max, CancellationToken cancellationToken) =>
         Task.FromResult(new UpcomingDeadlines(

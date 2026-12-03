@@ -14,6 +14,7 @@ namespace NoMorePaper.Application.Contracts;
 /// </summary>
 public sealed class SetCancellationDeadline(
     IContractStore contracts,
+    IContractGuard guard,
     IDeadlineStore deadlines,
     IDocumentFieldsStore documents,
     ICurrentAccount current,
@@ -24,7 +25,7 @@ public sealed class SetCancellationDeadline(
 
     public async Task<AddedDeadline> SetAsync(Guid contractId, CancellationToken cancellationToken)
     {
-        var (contract, outcome) = await ContractGuard.LoadAsync(contracts, current, logger, contractId, Action, cancellationToken).ConfigureAwait(false);
+        var (contract, outcome) = await guard.LoadAsync(contractId, Action, cancellationToken).ConfigureAwait(false);
         if (contract is null)
         {
             return new AddedDeadline(outcome, null);
@@ -38,16 +39,14 @@ public sealed class SetCancellationDeadline(
             return Refused(ChangeOutcome.Conflict, contractId);
         }
 
-        foreach (var document in linked)
+        // One query however many documents the contract has.
+        var onContract = await deadlines.ForDocumentsAsync([.. linked.Select(document => document.DocumentId)], current.Id, cancellationToken).ConfigureAwait(false);
+        var existing = onContract.FirstOrDefault(view => view.Deadline.Kind == DeadlineKind.Cancellation
+            && view.Deadline.State == DeadlineState.Open && view.Deadline.DueDate == window.LastDay);
+        if (existing is not null)
         {
-            var existing = (await deadlines.ForDocumentAsync(document.DocumentId, current.Id, cancellationToken).ConfigureAwait(false) ?? [])
-                .FirstOrDefault(view => view.Deadline.Kind == DeadlineKind.Cancellation
-                    && view.Deadline.State == DeadlineState.Open && view.Deadline.DueDate == window.LastDay);
-            if (existing is not null)
-            {
-                logger.CancellationDeadlineExists(existing.Deadline.Id, contractId, current.Id);
-                return new AddedDeadline(ChangeOutcome.Changed, existing);
-            }
+            logger.CancellationDeadlineExists(existing.Deadline.Id, contractId, current.Id);
+            return new AddedDeadline(ChangeOutcome.Changed, existing);
         }
 
         // The newest document the account may edit; FindVisibleAsync locks it, as every change of a document's deadlines does.

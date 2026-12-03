@@ -53,7 +53,7 @@ public sealed partial class EfContractStore
         {
             if (existing.ContractId != contractId)
             {
-                return DocumentLinkResult.LinkedElsewhere;
+                return await ElsewhereAsync(existing.ContractId, viewerId, cancellationToken).ConfigureAwait(false);
             }
 
             // Putting a proposed document on the contract confirms it.
@@ -66,6 +66,7 @@ public sealed partial class EfContractStore
             return DocumentLinkResult.AlreadyLinked;
         }
 
+        // A person puts it on a contract: the recognition may match it again.
         var row = new ContractDocumentRow { DocumentId = documentId, ContractId = contractId, Suggested = false, LinkedAt = at.ToUniversalTime() };
         links.Add(row);
         try
@@ -76,15 +77,23 @@ public sealed partial class EfContractStore
         {
             // Two requests put the same document somewhere at once: the key (the document) lets one win.
             db.Entry(row).State = EntityState.Detached;
-            return DocumentLinkResult.LinkedElsewhere;
+            var winner = await links.AsNoTracking().Where(link => link.DocumentId == documentId).Select(link => (Guid?)link.ContractId)
+                .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+            return winner is { } other ? await ElsewhereAsync(other, viewerId, cancellationToken).ConfigureAwait(false) : DocumentLinkResult.LinkedElsewhere;
         }
 
+        // Only after the link stuck: a lost race must not lift the block.
+        await db.Set<ContractLinkBlockRow>().Where(block => block.DocumentId == documentId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         return DocumentLinkResult.Linked;
     }
 
-    public async Task<bool> UnlinkDocumentAsync(Guid contractId, Guid documentId, CancellationToken cancellationToken) =>
-        await db.Set<ContractDocumentRow>().Where(link => link.ContractId == contractId && link.DocumentId == documentId)
-            .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false) > 0;
+    // The document is on another contract. One the viewer may not see is not told about (ADR-0023): the answer is the
+    // one for a document that is not there.
+    private async Task<DocumentLinkResult> ElsewhereAsync(Guid otherContractId, Guid viewerId, CancellationToken cancellationToken) =>
+        await db.Contracts.AsNoTracking().AnyAsync(contract => contract.Id == otherContractId && (contract.OwnerId == viewerId || !contract.IsPrivate), cancellationToken)
+            .ConfigureAwait(false)
+            ? DocumentLinkResult.LinkedElsewhere
+            : DocumentLinkResult.DocumentNotFound;
 
     public async Task ConfirmLinksAsync(Guid contractId, CancellationToken cancellationToken)
     {

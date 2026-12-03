@@ -20,6 +20,9 @@ public interface IDeadlineStore
     /// <returns>All deadlines of the document in any state, or <c>null</c> if the viewer may not see the document.</returns>
     Task<IReadOnlyList<DeadlineView>?> ForDocumentAsync(Guid documentId, Guid viewerId, CancellationToken cancellationToken);
 
+    /// <summary>The deadlines of several documents in one query, in any state; documents the viewer may not see contribute none.</summary>
+    Task<IReadOnlyList<DeadlineView>> ForDocumentsAsync(IReadOnlyCollection<Guid> documentIds, Guid viewerId, CancellationToken cancellationToken);
+
     /// <summary>The open deadlines due from <paramref name="today"/> within <paramref name="days"/> (at most <paramref name="max"/>), and the number overdue.</summary>
     Task<UpcomingDeadlines> UpcomingAsync(Guid viewerId, DateOnly today, int days, int max, CancellationToken cancellationToken);
 

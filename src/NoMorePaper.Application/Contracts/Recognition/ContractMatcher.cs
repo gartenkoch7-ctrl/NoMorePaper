@@ -25,6 +25,12 @@ public static class ContractMatcher
             return contract is null ? ContractMatch.None : new ContractMatch(contract, IsNew: false, "linked");
         }
 
+        // Taken off a contract or its suggestion thrown away: asking again every run would bring the same suggestion back.
+        if (context.LinkBlocked)
+        {
+            return new ContractMatch(null, IsNew: false, "blocked");
+        }
+
         if (!reading.IsUtilityDocument)
         {
             return ContractMatch.None;

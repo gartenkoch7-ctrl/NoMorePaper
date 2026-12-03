@@ -382,9 +382,22 @@ Stufe `Contracts` hinter `Deadlines` (ADR-0029, [verarbeitung.md](verarbeitung.m
   Ein neuer Lauf desselben Dokuments ersetzt dessen ungeprüfte Tarife, Zählerstände und offene Preishinweise; verliert
   der Text seine Versorgerbegriffe (Bearbeitung, OCR neu) oder seinen Text, gehen sie ohne Modellaufruf. Vorgeschlagene
   Verknüpfung und Vertragsvorschlag bleiben dann stehen (der Nutzer verwirft sie).
-  Achtung: Ein Zählerstand der Rechnung überschreibt einen Foto- oder Home-Assistant-Wert desselben Tages schon beim
-  ersten Lauf (schwächere Quelle). Liest ein neuer Lauf den Tag nicht wieder (erneute Erkennung, Bearbeitung), bleibt
-  der Tag leer.
+  **Rechnung gegen schwächeren Wert (Review):** Eine Rechnungszeile „zu prüfen“ löscht der nächste Lauf ihrer Rechnung,
+  ein Foto- oder Home-Assistant-Wert darf also nie zu einer solchen werden (er ginge verloren). Stimmt der Rechnungswert
+  mit dem gespeicherten überein (innerhalb `ReadingConflict`), übernimmt die Rechnung ihn **als geprüft** (zwei Quellen
+  stimmen überein). Weicht er stark ab, bleibt der gespeicherte Wert stehen und wird „zu prüfen“ markiert; der
+  Rechnungswert entfällt (Abweichung von der reinen Rangfolge in ADR-0029, bewusst). `RecordReading` markiert ebenso
+  einen auffälligen Home-Assistant-Wert, der den Tageswert ersetzt, und markiert nie die geprüfte Rechnungszeile.
+- **Lösen, Verwerfen, Übergabe (Review):** Löst der Besitzer ein Dokument vom Vertrag oder verwirft er den Vorschlag,
+  merkt sich `contract_link_blocks` (je Dokument) das, und die Stufe schlägt für dieses Dokument nichts mehr vor (Grund
+  `blocked`); von Hand erneut zugeordnet, fällt die Sperre. Beim Lösen gehen die ungeprüften Tarife, Rechnungswerte,
+  der Preishinweis und dessen automatische Sonderkündigung des Dokuments mit (`ContractFindings`); beim Verwerfen auch
+  die Sonderkündigungen aller Hinweise. Bei der Übergabe (`HandOverDocument`) wird die Verknüpfung samt ungeprüfter
+  Werte gelöst (ohne Sperre) und die Erkennung neu angestoßen, auch bei bestätigten Feldern: der neue Besitzer bekommt
+  seinen eigenen Vorschlag.
+- **Preishinweis:** Er verschwindet von selbst 90 Tage nach dem Tag, ab dem die neuen Preise gelten
+  (`PriceAlertView.ShownDaysAfterEffective`), oder wenn der Besitzer ihn ausblendet. Die Frist eines ausgeblendeten
+  Hinweises ersetzt die Fristenstufe nicht mehr (sonst bekäme jeder Lauf einen neuen Kalendereintrag).
 - **Gleichzeitiges Verknüpfen von Hand:** Die Stufe sperrt die Verknüpfungszeile des Dokuments bis zum Ende ihrer
   Transaktion; eine nach der Prüfung von Hand angelegte Verknüpfung trifft den eindeutigen Schlüssel. Der Versuch
   scheitert dann wie jeder andere (nichts geschrieben, Wiederholung nach `RetryPolicy`, plant neu).
@@ -421,5 +434,6 @@ Stufe `Contracts` hinter `Deadlines` (ADR-0029, [verarbeitung.md](verarbeitung.m
   (1382 m³ statt 14.822 kWh; beides steht da, gespeichert wird der Verbrauch ohnehin nicht).
 - Die Werbung erkannte das Modell als „Sonstiges“ (mit Sparte und Anbieter, die die Stufe dann nicht verwendet).
 - **Schwellen im Test:** gesamt ≥ 90 %, höchstens 2 falsche Werte; je Feld Art ≥ 90 %, Sparte, Vertragsnummer,
-  Arbeits- und Grundpreis ≥ 85 %, Zeitraum und Zählerstände ≥ 80 %.
+  Arbeits- und Grundpreis ≥ 85 %, Zeitraum und Zählerstände ≥ 80 %, Verbrauch ≥ 75 % (gemessen 5 von 6; der Gasverbrauch
+  war die Ausnahme).
 - **Offen:** echte Rechnungen (andere Layouts, OCR-Fehler) nicht gemessen; Zeiten auf dem Server nicht gemessen.
