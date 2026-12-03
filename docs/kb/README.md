@@ -22,6 +22,7 @@ Thematisch aufgeteilt, damit Agents nur laden, was sie brauchen. Jede Datei blei
 | [check24.md](check24.md) | CHECK24-Weitergabe (M6): Adressregeln, Rückfall, Gas-Umrechnung, Dialog einbinden, Datenschutz; Spike: [check24-spike.md](check24-spike.md) |
 | [fristen.md](fristen.md) | Fristen, Kalender und Home Assistant (M5): Modell, Stufe `Deadlines`, Vorfilter, Prüfungen, Regel `DeadlineEligibility`, iCloud-Abgleich, API-Token und `/api/v1`, HA-Integration, Oberfläche, offene Punkte |
 | [vertraege.md](vertraege.md) | Verträge und Kosten (M6, Spur A): Aufbau, API, Rechte, Kostenregel, Kündigung als Frist, Oberfläche, Abweichungen |
+| [messungen.md](messungen.md) | Messungen (M6 C): ein Wert je Tag und Zähler, Plausibilität, Status, `POST /api/v1/readings` mit Token-Bereich, HA-Abholer und Zuordnung, Zählerfoto-Vorschlag, Oberfläche, offene Punkte |
 
 Architekturentscheidungen: [../adr/](../adr/) · Roadmap & Meilensteine: [../plan/](../plan/README.md)
 

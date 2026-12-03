@@ -77,11 +77,11 @@ Daraus abgeleitet (Planer, vor der Umsetzung gegen den M5-Stand prüfen):
 - [ ] Messkorpus erfundener Rechnungen; Messung echter Rechnungen lokal; Trefferquote in die KB
 
 ### C. Messungen (parallel zu B)
-- [ ] Handeingabe (barrierefreies Formular), Plausibilität, Quelle „Hand“
-- [ ] Zählerfoto: PWA-Kamera → OCR → Vorschlag → vorlesen → bestätigen
-- [ ] HA-Weg 1: `POST /api/v1/readings` (Token-Bereich), ein Wert je Tag und Zähler (Duplikat = ersetzt den Tageswert)
-- [ ] HA-Weg 2: Worker holt Sensorwerte aus HA (Token verschlüsselt, Sensorzuordnung je Vertrag in den Einstellungen)
-- [ ] Abweichungs-Markierung zwischen Quellen
+- [x] Handeingabe (barrierefreies Formular), Plausibilität, Quelle „Hand“
+- [x] Zählerfoto: PWA-Kamera → OCR → Vorschlag → vorlesen → bestätigen
+- [x] HA-Weg 1: `POST /api/v1/readings` (Token-Bereich), ein Wert je Tag und Zähler (Duplikat = ersetzt den Tageswert)
+- [x] HA-Weg 2: Worker holt Sensorwerte aus HA (Token verschlüsselt, Sensorzuordnung je Vertrag in den Einstellungen)
+- [x] Abweichungs-Markierung zwischen Quellen
 
 ### D. Verlauf (nach A und C)
 - [ ] Tabelle (Hauptinformation) + Textzusammenfassung („Preis seit 2024 um 12 % gestiegen“)

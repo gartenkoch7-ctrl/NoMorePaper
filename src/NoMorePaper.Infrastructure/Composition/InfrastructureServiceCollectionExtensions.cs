@@ -65,6 +65,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddEditing(configuration);
         services.AddIntegrationStores();
         Calendar.CalendarRegistration.AddCalendar(services, configuration);
+        Supply.Readings.ReadingRegistration.AddReadingStores(services);
 
         services.AddNoMorePaperDataProtection(configuration);
 

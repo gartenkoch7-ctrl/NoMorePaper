@@ -2863,7 +2863,7 @@
     <value>Home Assistant</value>
   </data>
   <data name="TokIntro" xml:space="preserve">
-    <value>With an access key Home Assistant can read your deadlines. The key can only read and does not see private documents unless you allow it.</value>
+    <value>An access key lets Home Assistant or a script reach NoMorePaper. Each key has exactly one permission: Read (deadlines and the overview, no private documents unless you allow it) or Write (only send meter values).</value>
   </data>
   <data name="TokCaption" xml:space="preserve">
     <value>Access keys for Home Assistant</value>
@@ -3188,5 +3188,332 @@
   </data>
   <data name="C24NewTab" xml:space="preserve">
     <value>opens in a new tab</value>
+  </data>
+  <data name="NavMeterSource" xml:space="preserve">
+    <value>Meter source</value>
+  </data>
+  <data name="SettingsMeterSourceText" xml:space="preserve">
+    <value>Home Assistant as a source of meter values, and access keys for sending measurements.</value>
+  </data>
+  <data name="TokColScope" xml:space="preserve">
+    <value>Permission</value>
+  </data>
+  <data name="TokScopeLegend" xml:space="preserve">
+    <value>Permission of the key</value>
+  </data>
+  <data name="TokScopeRead" xml:space="preserve">
+    <value>Read: read deadlines and the overview</value>
+  </data>
+  <data name="TokScopeWrite" xml:space="preserve">
+    <value>Write: only send meter values</value>
+  </data>
+  <data name="TokScopeReadShort" xml:space="preserve">
+    <value>Read</value>
+  </data>
+  <data name="TokScopeWriteShort" xml:space="preserve">
+    <value>Write</value>
+  </data>
+  <data name="ReadTitle" xml:space="preserve">
+    <value>Record a measurement</value>
+  </data>
+  <data name="ReadLoading" xml:space="preserve">
+    <value>Loading the meter …</value>
+  </data>
+  <data name="ReadLoadError" xml:space="preserve">
+    <value>The meter could not be loaded: {0}</value>
+  </data>
+  <data name="ReadFor" xml:space="preserve">
+    <value>Meter of {0} ({1})</value>
+  </data>
+  <data name="ReadMeterNumber" xml:space="preserve">
+    <value>Meter number {0}</value>
+  </data>
+  <data name="ReadFormHeading" xml:space="preserve">
+    <value>Manual entry</value>
+  </data>
+  <data name="ReadValueLabel" xml:space="preserve">
+    <value>Meter value in {0}</value>
+  </data>
+  <data name="ReadValueHint" xml:space="preserve">
+    <value>Digits and one decimal separator only, at most three decimal places.</value>
+  </data>
+  <data name="ReadDayLabel" xml:space="preserve">
+    <value>Date of the reading</value>
+  </data>
+  <data name="ReadSourceFixed" xml:space="preserve">
+    <value>Source: {0}</value>
+  </data>
+  <data name="ReadSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ReadSourceManual" xml:space="preserve">
+    <value>By hand</value>
+  </data>
+  <data name="ReadSourceInvoice" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="ReadSourcePhoto" xml:space="preserve">
+    <value>Meter photo</value>
+  </data>
+  <data name="ReadSourceHomeAssistant" xml:space="preserve">
+    <value>Home Assistant</value>
+  </data>
+  <data name="ReadStatusChecked" xml:space="preserve">
+    <value>Checked</value>
+  </data>
+  <data name="ReadStatusToCheck" xml:space="preserve">
+    <value>Please check</value>
+  </data>
+  <data name="ReadStatusContradiction" xml:space="preserve">
+    <value>Contradiction</value>
+  </data>
+  <data name="ReadCommodityElectricity" xml:space="preserve">
+    <value>Electricity</value>
+  </data>
+  <data name="ReadCommodityGas" xml:space="preserve">
+    <value>Gas</value>
+  </data>
+  <data name="ReadCommodityWater" xml:space="preserve">
+    <value>Water</value>
+  </data>
+  <data name="ReadCommodityDistrictHeating" xml:space="preserve">
+    <value>District heating</value>
+  </data>
+  <data name="ReadWarnNone" xml:space="preserve">
+    <value>The value looks unusual.</value>
+  </data>
+  <data name="ReadWarnLower" xml:space="preserve">
+    <value>The value is lower than the value of {0} ({1} {2}). A meter only counts upwards.</value>
+  </data>
+  <data name="ReadWarnHigher" xml:space="preserve">
+    <value>The value is higher than a later value of {0} ({1} {2}). A meter only counts upwards.</value>
+  </data>
+  <data name="ReadWarnLarge" xml:space="preserve">
+    <value>Since the value of {0} ({1} {2}) far more would have been used than the time before suggests.</value>
+  </data>
+  <data name="ReadErrorValue" xml:space="preserve">
+    <value>Please enter a meter value from 0 up, with at most three decimal places.</value>
+  </data>
+  <data name="ReadErrorDay" xml:space="preserve">
+    <value>Please enter a date since the year 2000, not in the future.</value>
+  </data>
+  <data name="ReadOddTitle" xml:space="preserve">
+    <value>This value looks unusual</value>
+  </data>
+  <data name="ReadSaveAnyway" xml:space="preserve">
+    <value>Save anyway</value>
+  </data>
+  <data name="ReadChangeValue" xml:space="preserve">
+    <value>Change the value</value>
+  </data>
+  <data name="ReadSavedAdded" xml:space="preserve">
+    <value>Meter value saved: {0} {1} on {2}.</value>
+  </data>
+  <data name="ReadSavedReplaced" xml:space="preserve">
+    <value>The value of {2} was replaced: {0} {1}.</value>
+  </data>
+  <data name="ReadSavedKept" xml:space="preserve">
+    <value>Nothing changed: the {0} already has a value from a stronger source.</value>
+  </data>
+  <data name="ReadSavedConflict" xml:space="preserve">
+    <value>Note: two sources differ a lot for this day, the value is marked “Please check”.</value>
+  </data>
+  <data name="ReadRecentHeading" xml:space="preserve">
+    <value>Latest measurements</value>
+  </data>
+  <data name="ReadRecentEmpty" xml:space="preserve">
+    <value>No measurements yet.</value>
+  </data>
+  <data name="ReadRecentCaption" xml:space="preserve">
+    <value>The ten newest values of this meter</value>
+  </data>
+  <data name="ReadColDay" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="ReadColValue" xml:space="preserve">
+    <value>Meter value</value>
+  </data>
+  <data name="ReadColSource" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="ReadColStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ReadConflictWith" xml:space="preserve">
+    <value>Contradicts the value of {0}</value>
+  </data>
+  <data name="ReadPhotoHeading" xml:space="preserve">
+    <value>Meter photo</value>
+  </data>
+  <data name="ReadPhotoHint" xml:space="preserve">
+    <value>The photo is read on this server only. You check the proposal before anything is saved.</value>
+  </data>
+  <data name="ReadPhotoLabel" xml:space="preserve">
+    <value>Take or choose a photo of the meter</value>
+  </data>
+  <data name="ReadPhotoReading" xml:space="preserve">
+    <value>Reading the photo …</value>
+  </data>
+  <data name="ReadPhotoNotImage" xml:space="preserve">
+    <value>Please choose a photo (an image file).</value>
+  </data>
+  <data name="ReadPhotoNotFound" xml:space="preserve">
+    <value>No meter value was recognised in the photo. Please enter the value by hand.</value>
+  </data>
+  <data name="ReadPhotoTimeout" xml:space="preserve">
+    <value>The photo is still being read. Please look under Documents later, or enter the value by hand.</value>
+  </data>
+  <data name="ReadProposalHeading" xml:space="preserve">
+    <value>Proposal</value>
+  </data>
+  <data name="ReadProposalText" xml:space="preserve">
+    <value>Read: {0} {1}. Please check.</value>
+  </data>
+  <data name="ReadProposalConfirm" xml:space="preserve">
+    <value>Correct, save</value>
+  </data>
+  <data name="ReadProposalCorrect" xml:space="preserve">
+    <value>Correct it</value>
+  </data>
+  <data name="HaTitle" xml:space="preserve">
+    <value>Home Assistant meter source</value>
+  </data>
+  <data name="HaPageIntro" xml:space="preserve">
+    <value>Fetch meter values from Home Assistant and manage access keys for scripts.</value>
+  </data>
+  <data name="HaHeading" xml:space="preserve">
+    <value>Home Assistant as a meter source</value>
+  </data>
+  <data name="HaIntro" xml:space="preserve">
+    <value>The address and the access token stay on this server. The token is stored encrypted and never shown.</value>
+  </data>
+  <data name="HaLoading" xml:space="preserve">
+    <value>Loading Home Assistant …</value>
+  </data>
+  <data name="HaLoadError" xml:space="preserve">
+    <value>Home Assistant could not be loaded: {0}</value>
+  </data>
+  <data name="HaAddressLabel" xml:space="preserve">
+    <value>Address of Home Assistant</value>
+  </data>
+  <data name="HaAddressHint" xml:space="preserve">
+    <value>With http or https, for example http://homeassistant.local:8123</value>
+  </data>
+  <data name="HaTokenLabel" xml:space="preserve">
+    <value>Access token</value>
+  </data>
+  <data name="HaTokenHint" xml:space="preserve">
+    <value>A long-lived access token from your profile in Home Assistant.</value>
+  </data>
+  <data name="HaTokenStoredHint" xml:space="preserve">
+    <value>A token is stored and never shown. Leave empty to keep it. For a different address, please enter the token again.</value>
+  </data>
+  <data name="HaSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="HaTest" xml:space="preserve">
+    <value>Test connection</value>
+  </data>
+  <data name="HaDisconnect" xml:space="preserve">
+    <value>Remove connection</value>
+  </data>
+  <data name="HaDisconnectQuestion" xml:space="preserve">
+    <value>Remove the connection to Home Assistant?</value>
+  </data>
+  <data name="HaDisconnectExplain" xml:space="preserve">
+    <value>Address, token and the sensor assignments are deleted. Stored meter values stay.</value>
+  </data>
+  <data name="HaConnectionLabel" xml:space="preserve">
+    <value>Connection: {0}</value>
+  </data>
+  <data name="HaMappingHeading" xml:space="preserve">
+    <value>Assigning the meters</value>
+  </data>
+  <data name="HaMappingEmpty" xml:space="preserve">
+    <value>There is no contract with a meter yet.</value>
+  </data>
+  <data name="HaMappingCaption" xml:space="preserve">
+    <value>Which sensor delivers the meter value of which contract</value>
+  </data>
+  <data name="HaColCommodity" xml:space="preserve">
+    <value>Contract</value>
+  </data>
+  <data name="HaColSensor" xml:space="preserve">
+    <value>Sensor</value>
+  </data>
+  <data name="HaColStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="HaMappingName" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="HaSensorFor" xml:space="preserve">
+    <value>Sensor for {0}</value>
+  </data>
+  <data name="HaNoSensor" xml:space="preserve">
+    <value>No sensor</value>
+  </data>
+  <data name="HaSensorsHint" xml:space="preserve">
+    <value>“Test connection” fetches the sensors from Home Assistant.</value>
+  </data>
+  <data name="HaDaily" xml:space="preserve">
+    <value>The meter value is fetched once a day.</value>
+  </data>
+  <data name="HaSaved" xml:space="preserve">
+    <value>Home Assistant saved.</value>
+  </data>
+  <data name="HaTestedConnected" xml:space="preserve">
+    <value>Connection: {0}. {1} sensors with a number found.</value>
+  </data>
+  <data name="HaTestedFailed" xml:space="preserve">
+    <value>Connection: {0}.</value>
+  </data>
+  <data name="HaSensorRemoved" xml:space="preserve">
+    <value>Sensor removed.</value>
+  </data>
+  <data name="HaSensorAssigned" xml:space="preserve">
+    <value>Sensor {0} assigned.</value>
+  </data>
+  <data name="HaDisconnected" xml:space="preserve">
+    <value>Connection to Home Assistant removed.</value>
+  </data>
+  <data name="HaErrorNotSetUp" xml:space="preserve">
+    <value>Please save the address and token first.</value>
+  </data>
+  <data name="HaErrorAddress" xml:space="preserve">
+    <value>Please enter an address with http or https.</value>
+  </data>
+  <data name="HaErrorToken" xml:space="preserve">
+    <value>Please enter the access token.</value>
+  </data>
+  <data name="HaErrorSensor" xml:space="preserve">
+    <value>This sensor is not allowed. Please choose a sensor from the list.</value>
+  </data>
+  <data name="HaStatusNotChecked" xml:space="preserve">
+    <value>Not checked yet</value>
+  </data>
+  <data name="HaStatusConnected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="HaStatusUnreachable" xml:space="preserve">
+    <value>Not reachable</value>
+  </data>
+  <data name="HaStatusRejected" xml:space="preserve">
+    <value>Token rejected</value>
+  </data>
+  <data name="HaStatusSensorMissing" xml:space="preserve">
+    <value>Sensor not found</value>
+  </data>
+  <data name="HaStatusNotANumber" xml:space="preserve">
+    <value>Not a number</value>
+  </data>
+  <data name="HaStatusTokenUnreadable" xml:space="preserve">
+    <value>Token unreadable, please enter it again</value>
+  </data>
+  <data name="ReadMeterId" xml:space="preserve">
+    <value>Meter id for scripts: {0}</value>
+  </data>
+  <data name="ReadPhotoBusy" xml:space="preserve">
+    <value>A photo is being read right now. Please wait a moment, then choose the next one.</value>
   </data>
 </root>

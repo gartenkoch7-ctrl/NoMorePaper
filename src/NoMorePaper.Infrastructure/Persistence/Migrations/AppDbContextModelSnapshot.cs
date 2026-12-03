@@ -1480,6 +1480,65 @@ namespace NoMorePaper.Infrastructure.Persistence.Migrations
                     b.ToTable("processing_jobs", (string)null);
                 });
 
+            modelBuilder.Entity("NoMorePaper.Infrastructure.Supply.Readings.HaMappingRow", b =>
+                {
+                    b.Property<Guid>("ContractId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contract_id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset?>("CheckedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("checked_at");
+
+                    b.Property<string>("Sensor")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("sensor");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.HasKey("ContractId");
+
+                    b.HasIndex("AccountId");
+
+                    b.ToTable("ha_sensor_mappings", (string)null);
+                });
+
+            modelBuilder.Entity("NoMorePaper.Infrastructure.Supply.Readings.HaSourceRow", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("BaseAddress")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("base_address");
+
+                    b.Property<byte[]>("Token")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("token");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("AccountId");
+
+                    b.ToTable("ha_sources", (string)null);
+                });
+
             modelBuilder.Entity("NoMorePaper.Infrastructure.Trash.TrashItemRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1888,6 +1947,30 @@ namespace NoMorePaper.Infrastructure.Persistence.Migrations
                     b.HasOne("NoMorePaper.Domain.Documents.Document", null)
                         .WithMany()
                         .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NoMorePaper.Infrastructure.Supply.Readings.HaMappingRow", b =>
+                {
+                    b.HasOne("NoMorePaper.Infrastructure.Supply.Readings.HaSourceRow", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NoMorePaper.Domain.Contracts.UtilityContract", null)
+                        .WithOne()
+                        .HasForeignKey("NoMorePaper.Infrastructure.Supply.Readings.HaMappingRow", "ContractId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NoMorePaper.Infrastructure.Supply.Readings.HaSourceRow", b =>
+                {
+                    b.HasOne("NoMorePaper.Infrastructure.Accounts.AccountUser", null)
+                        .WithOne()
+                        .HasForeignKey("NoMorePaper.Infrastructure.Supply.Readings.HaSourceRow", "AccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

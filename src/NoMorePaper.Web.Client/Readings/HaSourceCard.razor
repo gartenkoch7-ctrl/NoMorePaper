@@ -1,0 +1,107 @@
+@using System.Globalization
+
+@* "Home Assistant als Zählerquelle" (Stitch 22h): address and access token of the household's Home Assistant, the sensor of
+   each contract's meter, and a connection test. The stored token is never shown and never sent back: its field stays
+   empty, and a hint says whether one is stored. Once a day the Worker fetches the assigned sensors. *@
+<section class="read-card ha-card" aria-labelledby="ha-heading">
+    <MudText Typo="Typo.h2" HtmlTag="h2" id="ha-heading" tabindex="-1">@L["HaHeading"]</MudText>
+    <p class="ha-intro">@L["HaIntro"]</p>
+    <LiveRegion @ref="_status" Class="read-note" />
+    <LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+
+    @if (_loadError is not null)
+    {
+        <NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["HaLoadError", _loadError]">
+            <button type="button" id="ha-retry" class="nmp-button" @onclick="RetryAsync">@L["Retry"]</button>
+        </NoticeBox>
+    }
+    else if (_source is null)
+    {
+        <p role="status">@L["HaLoading"]</p>
+    }
+    else
+    {
+        <form class="ha-form" novalidate @onsubmit="SaveAsync">
+            <FormField Id="ha-address" Label="@L["HaAddressLabel"]" Hint="@L["HaAddressHint"]" Autocomplete="url"
+                       Value="@_address" ValueChanged="AddressChanged" Invalid="_addressInvalid" />
+            <FormField Id="ha-token" Label="@L["HaTokenLabel"]" Hint="@(_source.HasToken ? L["HaTokenStoredHint"] : L["HaTokenHint"])"
+                       Password="true" Value="@_token" ValueChanged="TokenChanged" Invalid="_tokenInvalid" />
+            <div class="button-row">
+                <button type="submit" class="nmp-button nmp-button-primary" aria-disabled="@Disabled">@L["HaSave"]</button>
+                <button type="button" id="ha-test" class="nmp-button" aria-disabled="@Disabled" @onclick="TestAsync">@L["HaTest"]</button>
+                @if (_source.Address is not null)
+                {
+                    <button type="button" id="ha-disconnect" class="nmp-button nmp-button-outlined" aria-disabled="@Disabled"
+                            @onclick="AskDisconnect">@L["HaDisconnect"]</button>
+                }
+            </div>
+        </form>
+
+        @if (_connection is { } connection)
+        {
+            <p class="ha-connection" data-ready>
+                <MudIcon Icon="@ReadingLabels.SensorStatusIcon(connection)" aria-hidden="true" />
+                <span>@L["HaConnectionLabel", L[ReadingLabels.SensorStatusKey(connection)]]</span>
+            </p>
+        }
+
+        @if (_asking)
+        {
+            <ConfirmBox Id="ha-disconnect-confirm" HeadingLevel="3" Title="@L["HaDisconnectQuestion"]" Text="@L["HaDisconnectExplain"]"
+                        ConfirmLabel="@L["HaDisconnect"]" OnConfirm="DisconnectAsync" OnCancel="CancelDisconnect" />
+        }
+
+        @if (_source.Address is not null)
+        {
+            <h3 class="ha-subheading">@L["HaMappingHeading"]</h3>
+            @if (_source.Mappings.Length == 0)
+            {
+                <p class="read-empty">@L["HaMappingEmpty"]</p>
+            }
+            else
+            {
+                <table class="read-table ha-table">
+                    <caption>@L["HaMappingCaption"]</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["HaColCommodity"]</th>
+                            <th scope="col">@L["HaColSensor"]</th>
+                            <th scope="col">@L["HaColStatus"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var mapping in _source.Mappings)
+                        {
+                            var name = L["HaMappingName", mapping.Provider, L[ReadingLabels.CommodityKey(mapping.Commodity)]].Value;
+                            <tr @key="mapping.ContractId">
+                                <th scope="row">@name</th>
+                                <td>
+                                    <select id="@SensorId(mapping.ContractId)" class="form-input" value="@(mapping.Sensor ?? string.Empty)" @key="(mapping.ContractId, _selectVersion)" aria-label="@L["HaSensorFor", name]"
+                                            @onchange="args => AssignAsync(mapping, args.Value?.ToString())">
+                                        <option value="">@L["HaNoSensor"]</option>
+                                        @foreach (var sensor in SensorsFor(mapping))
+                                        {
+                                            <option value="@sensor">@sensor</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    <span class="read-status">
+                                        <MudIcon Icon="@ReadingLabels.SensorStatusIcon(mapping.Status)" aria-hidden="true" />
+                                        <span>@L[ReadingLabels.SensorStatusKey(mapping.Status)]</span>
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (_sensors.Length == 0)
+                {
+                    <p class="form-hint">@L["HaSensorsHint"]</p>
+                }
+            }
+
+            <p class="ha-daily">@L["HaDaily"]</p>
+        }
+    }
+</section>

@@ -43,8 +43,8 @@ public sealed class NavigationTests(ServerFixture server)
     }
 
     [Theory]
-    [InlineData(true, 5)]
-    [InlineData(false, 4)]
+    [InlineData(true, 6)]
+    [InlineData(false, 5)]
     public async Task SettingsPage_ShowsMembersOnlyToTheAdministrator(bool admin, int links)
     {
         var fake = new FakeAccounts { IsAdmin = admin };

@@ -138,6 +138,14 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 1900 | Warning | `Server/Integration/IntegrationLog` | Anfrage an `/api/v1` abgelehnt: Grund (`other-scheme`, `malformed`, `unknown`); nie das Token. Zähler `nomorepaper.api_tokens.rejected` |
 | 1901 | Debug | `Server/Integration/IntegrationLog` | Anfrage an `/api/v1` angenommen: Konto-Id und Schlüssel-Id |
 | 1902 | Information | `Server/Integration/IntegrationLog` | Anfrage an `/api/v1` ohne `Authorization`-Header abgelehnt (Browser oder vergessene Einstellung, Grund `missing` im Zähler) |
+| 1950 | Debug | `Server/Supply/Readings/ReadingsLog` | Messungen eines Vertrags aufgelistet: Vertrags-Id, gefunden ja/nein |
+| 1951 | Information | `Server/Supply/Readings/ReadingsLog` | Messung per Cookie-Anmeldung beantwortet: Vertrags-Id, Ausgang (`Added`, `Replaced`, `Kept`, `NeedsConfirmation`, Ablehnungsgrund) |
+| 1952 | Information | `Server/Supply/Readings/ReadingsLog` | `POST /api/v1/readings` beantwortet: Schlüssel-Id, Ausgang |
+| 1953 | Debug | `Server/Supply/Readings/ReadingsLog` | Anfrage an die HA-Quelle beantwortet: Aktion (`get`, `disconnect`) |
+| 1954 | Information | `Server/Supply/Readings/ReadingsLog` | HA-Quelle speichern beantwortet: Ausgang |
+| 1955 | Information | `Server/Supply/Readings/ReadingsLog` | Sensorzuordnung beantwortet: Ausgang |
+| 1956 | Information | `Server/Supply/Readings/ReadingsLog` | HA-Verbindungstest beantwortet: Status |
+| 1957 | Debug | `Server/Supply/Readings/ReadingsLog` | Vorschlag aus dem Zählerfoto beantwortet: Vertrags-Id, Status |
 | 2000 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat gestartet, Intervall in s |
 | 2001 | Warning | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nicht geschrieben (nur der erste Fehler eines Ausfalls) |
 | 2002 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nach einem Ausfall wieder geschrieben |
@@ -173,6 +181,8 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 2702 | Error | `Worker/Calendar/CalendarSyncLog` | Lauf des Kalender-Abgleichs fehlgeschlagen (nur Ausnahmetyp, z. B. Datenbank nicht erreichbar); nächster Lauf im Takt, der Worker läuft weiter |
 | 2750 | Information | `Worker/Deadlines/DeadlineBacklogLog` | Fristen-Bestand eingereiht (einmal je Worker-Start): Anzahl Dokumente der letzten 12 Monate |
 | 2751 | Warning | `Worker/Deadlines/DeadlineBacklogLog` | Fristen-Bestand nicht einreihbar (nur Ausnahmetyp); nächster Versuch in s |
+| 2800 | Information | `Worker/Supply/Readings/HaReadingPollerLog` | HA-Abholer gestartet: Prüfintervall in Minuten, Stunde, ab der abgeholt wird |
+| 2801 | Warning | `Worker/Supply/Readings/HaReadingPollerLog` | HA-Abholung fehlgeschlagen (nur Ausnahmetyp); nächster Versuch bei der nächsten Prüfung |
 | 3000 | Information | `Infrastructure/Persistence/PersistenceLog` | Migration beginnt, Anzahl bekannter Migrationen |
 | 3001 | Information | `Infrastructure/Persistence/PersistenceLog` | Schema aktuell, Dauer in ms |
 | 3002 | Error | `Infrastructure/Persistence/PersistenceLog` | Migration fehlgeschlagen |
@@ -211,6 +221,9 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 3410 | Warning | `Infrastructure/Composition/UnencryptedKeyRevocation` | Unverschlüsselte Schlüssel von vor dem Zertifikat (vor M2) widerrufen: Anzahl; alle Sitzungen enden einmal |
 | 3450 | Information | `Infrastructure/Recognition/DeadlineAssessorLog` | Modell hat die Ausschnitte nach Fristen gelesen: Länge der Ausschnitte (Zeichen), Prompt-Tokens, Dauer in ms, Zahl der Fristen |
 | 3451 | Information | `Infrastructure/Processing/DeadlineQueueLog` | Eine Bearbeitung hat die Fristenstufe des Dokuments übernommen (Id); ein laufender Versuch verliert seinen Anspruch |
+| 3490 | Warning | `Infrastructure/HomeAssistant/ReadingHaLog` | Home Assistant antwortet nicht: Grund (Wort, nie die Adresse) |
+| 3491 | Warning | `Infrastructure/HomeAssistant/ReadingHaLog` | Home Assistant antwortet mit unerwartetem Statuscode: Statuscode |
+| 3492 | Warning | `Infrastructure/HomeAssistant/ReadingHaLog` | Home Assistant liefert eine Antwort, die keine Zustandsliste ist |
 | 3520 | Information | `Infrastructure/Recognition/OllamaLog` | Modell hat geantwortet: Dauer in ms, Tokens der Anfrage und der Antwort, Ladezeit des Modells in ms |
 | 3521 | Warning | `Infrastructure/Recognition/OllamaLog` | Antwort des Modells unbrauchbar: Grund (`done-reason-length`, `done-reason-other`, `no-content`, `invalid-response`) |
 | 3522 | Warning | `Infrastructure/Recognition/OllamaLog` | LLM-Dienst antwortete mit HTTP-Status (nur der Statuscode, nie der Text) |
@@ -420,6 +433,21 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 4903 | Warning | `Web.Client/Classification/SplitSuggestionLog` | Antwort auf den Trennvorschlag fehlgeschlagen: Code |
 | 4950 | Debug | `Web.Client/Start/StartLog` | Teil der Startseite geladen: Teil (`recent`, `inputs`), Anzahl der Einträge |
 | 4951 | Warning | `Web.Client/Start/StartLog` | Teil der Startseite nicht ladbar: Teil (`recent`, `inputs`) |
+| 4450 | Debug | `Web.Client/Readings/ReadingsClientLog` | Letzte Messungen geladen: Anzahl |
+| 4451 | Information | `Web.Client/Readings/ReadingsClientLog` | Messung gespeichert: Quelle (`manual`, `photo`), Ausgang |
+| 4452 | Information | `Web.Client/Readings/ReadingsClientLog` | Wert sieht ungewöhnlich aus, Bestätigung erfragt: Art der Auffälligkeit |
+| 4453 | Debug | `Web.Client/Readings/ReadingsClientLog` | Messformular nicht gesendet: Grund (`value`, `day`) |
+| 4454 | Warning | `Web.Client/Readings/ReadingsClientLog` | Messungs-Aufruf fehlgeschlagen: Vorgang (`load`, `save`, `photo-upload`, `photo-proposal`, `photo-save`); Status steht in 4790 |
+| 4460 | Information | `Web.Client/Readings/ReadingsClientLog` | Zählerfoto hochgeladen |
+| 4461 | Information | `Web.Client/Readings/ReadingsClientLog` | Vorschlag aus dem Zählerfoto da: Status (`Found`, `NotFound`), Anzahl Abfragen |
+| 4462 | Warning | `Web.Client/Readings/ReadingsClientLog` | Vorschlag aus dem Zählerfoto nach der letzten Abfrage nicht fertig: Anzahl Abfragen |
+| 4463 | Debug | `Web.Client/Readings/ReadingsClientLog` | Vorschlag aus dem Zählerfoto zur Korrektur ins Handformular übernommen |
+| 4470 | Debug | `Web.Client/Readings/ReadingsClientLog` | HA-Quelle geladen: Token gespeichert ja/nein, Anzahl Verträge |
+| 4471 | Information | `Web.Client/Readings/ReadingsClientLog` | HA-Quelle gespeichert: Token geändert ja/nein |
+| 4472 | Information | `Web.Client/Readings/ReadingsClientLog` | HA-Quelle entfernt |
+| 4473 | Information | `Web.Client/Readings/ReadingsClientLog` | Sensorzuordnung geändert: zugeordnet ja/nein |
+| 4474 | Information | `Web.Client/Readings/ReadingsClientLog` | HA getestet: Verbindungsstatus, Anzahl angebotener Sensoren |
+| 4475 | Warning | `Web.Client/Readings/ReadingsClientLog` | HA-Aufruf fehlgeschlagen: Vorgang (`load`, `save`, `test`, `mapping`, `disconnect`); Status steht in 4790 |
 | 5000 | Error | `Application/Processing/ProcessingLog` | Für die Stufe des geholten Jobs ist kein `IStageRunner` registriert: Stufe, Dokument-Id, Ergebnis (`RetryScheduled`, `GivenUp`, `ClaimLost`); der Versuch zählt als Fehlschlag mit Wartezeit, die Warteschlange läuft weiter (Fehler beim Speichern: 2107) |
 | 5001 | Information | `Application/Processing/ProcessingLog` | Dokument wurde während seines Versuchs endgültig entfernt (Papierkorb); die Dateien, die der Versuch danach noch schrieb, sind gelöscht: Dokument-Id |
 | 5002 | Warning | `Application/Processing/ProcessingLog` | Nach einem Versuch nicht prüfbar, ob das Dokument noch existiert, oder dessen übrige Dateien nicht löschbar: Dokument-Id, Ausnahmetyp; übrige Dateien kosten nur Platz |
@@ -585,6 +613,21 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 6107 | Warning | `Application/Contracts/ContractLog` | Änderung am Vertrag abgelehnt: Konto-Id, Ergebnis (`NotFound`, `Forbidden`, `Invalid`, `Conflict`), Aktion als festes Wort, Vertrags-Id |
 | 6108 | Information | `Application/Contracts/ContractLog` | Frist „Kündigung“ für das nächste Kündigungsdatum angelegt: Frist-, Vertrags-, Dokument-, Konto-Id |
 | 6109 | Information | `Application/Contracts/ContractLog` | Frist „Kündigung“ angefragt, gibt es schon: Frist-, Vertrags-, Konto-Id |
+| 6200 | Information | `Application/Supply/Readings/ReadingIngestLog` | Messung gespeichert: Zähler-Id, Quelle, Ausgang, Konflikt ja/nein |
+| 6201 | Information | `Application/Supply/Readings/ReadingIngestLog` | Messung abgelehnt: Quelle, Grund |
+| 6202 | Information | `Application/Supply/Readings/ReadingIngestLog` | Messung sieht ungewöhnlich aus, Rückfrage: Zähler-Id, Quelle, Art |
+| 6203 | Warning | `Application/Supply/Readings/ReadingIngestLog` | Zweiter Schreiber war schneller (gleicher Tag und Zähler): Zähler-Id, erneuter Versuch |
+| 6210 | Debug | `Application/Supply/Readings/ReadingIngestLog` | Vorschlag aus dem Zählerfoto: Vertrags-Id, Status |
+| 6220 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | HA-Quelle gespeichert: Konto-Id, Zugang ersetzt ja/nein |
+| 6221 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | HA-Quelle nicht gespeichert: Konto-Id, Grund |
+| 6222 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | HA-Quelle entfernt: Konto-Id |
+| 6223 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | Sensorzuordnung gespeichert: Vertrags-Id, zugeordnet ja/nein |
+| 6224 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | Sensorzuordnung abgelehnt: Vertrags-Id, Grund |
+| 6225 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | HA getestet: Konto-Id, Status, Anzahl geprüfter Sensoren |
+| 6226 | Warning | `Application/Supply/Readings/HomeAssistant/HaLog` | Zugangstoken nicht lesbar (Schlüsselring verloren?): Konto-Id; muss neu eingegeben werden |
+| 6227 | Warning | `Application/Supply/Readings/HomeAssistant/HaLog` | Sensor lieferte keinen Wert: Vertrags-Id, Status |
+| 6228 | Information | `Application/Supply/Readings/HomeAssistant/HaLog` | HA-Abholung beendet: Anzahl gespeicherter Werte, Anzahl fehlgeschlagener Sensoren |
+| 6229 | Warning | `Application/Supply/Readings/HomeAssistant/HaLog` | HA-Abholung für ein Konto oder einen Sensor fehlgeschlagen (nur Ausnahmetyp; Konto-Id oder leer bei Sensor); die anderen laufen weiter |
 
 Web.Client: Die Ereignisse erscheinen nur in der Browser-Konsole und enthalten nur Sprachkürzel,
 Größen, Anzahlen, Statuscodes, Dauern und technische Fehlernamen – nie Dateinamen, Titel,

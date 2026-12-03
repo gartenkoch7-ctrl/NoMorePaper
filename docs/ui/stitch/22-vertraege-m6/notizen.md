@@ -22,6 +22,7 @@ Erzeugt 2026-12-03 im Stitch-Projekt „NoMorePaper“ mit Design-System „Obsi
 - 22g: Adresse wörtlich zeigen, Link `target="_blank"` mit `rel="noopener noreferrer"`; im Entwurf steht Wasser/Fernwärme
   und Gas als eigene Hinweise, im Code je nach Sparte nur der passende Zustand (KB [check24-spike.md](../../../kb/check24-spike.md)).
 - 22h: Zugangstoken-Schlüssel nie anzeigen; Anschrift verschlüsselt (Data Protection).
+- 22h (Spur C umgesetzt): die HA-Karte und die Liste der Zugangstoken stehen auf der Unterseite `/einstellungen/zaehlerquelle` (Kachel auf `/einstellungen`), nicht als Abschnitt derselben Seite; im Handformular von 22e ist die Quelle Text („Von Hand“) statt Auswahl.
 - Rückfall bei Abweichungen vom Entwurf: Entwurf zuerst in Stitch ändern (AGENTS.md §2.5).
 
 ## Beim Umsetzen beheben (Prüfung der Bilder 22a–22d, Nutzer hat so freigegeben)
