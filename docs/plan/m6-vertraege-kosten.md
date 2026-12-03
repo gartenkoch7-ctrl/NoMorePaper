@@ -103,8 +103,10 @@ Daraus abgeleitet (Planer, vor der Umsetzung gegen den M5-Stand prüfen):
 - [x] Link im Browser öffnen, Telemetrie ohne Werte
 
 ### G. Hinweise und Home Assistant (nach C, D)
-- [ ] Hinweise: Ablesetermin (Frist), Abschlag zu hoch/niedrig, ungewöhnlich hoher Verbrauch
-- [ ] HA-Integration (aus M5): Sensoren aktueller Preis, Jahreskosten, Tage bis Kündigungsfrist
+- [x] Hinweise: Ablesetermin (berechneter Hinweis statt Frist-Zeile), Abschlag zu hoch/niedrig, ungewöhnlich hoher
+      Verbrauch, Preiserhöhung; Einstellungen je Konto; Zustellung auf der Vertragsseite
+      (siehe [hinweise.md](../kb/hinweise.md))
+- [x] HA-Integration (aus M5): Sensoren aktueller Preis, Jahreskosten, Tage bis Kündigungsfrist
 
 ### Abschluss
 - [ ] Gesamt-Review nach AGENTS.md §8; KB aktualisiert; Akzeptanzprüfung; Status in der Roadmap

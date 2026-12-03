@@ -1480,6 +1480,43 @@ namespace NoMorePaper.Infrastructure.Persistence.Migrations
                     b.ToTable("processing_jobs", (string)null);
                 });
 
+            modelBuilder.Entity("NoMorePaper.Infrastructure.Supply.Alerts.AlertSettingsRow", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<bool>("HighUsage")
+                        .HasColumnType("boolean")
+                        .HasColumnName("high_usage");
+
+                    b.Property<decimal>("HighUsageFactor")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("high_usage_factor");
+
+                    b.Property<bool>("Prepayment")
+                        .HasColumnType("boolean")
+                        .HasColumnName("prepayment");
+
+                    b.Property<decimal>("PrepaymentThreshold")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("prepayment_threshold");
+
+                    b.Property<bool>("PriceIncrease")
+                        .HasColumnType("boolean")
+                        .HasColumnName("price_increase");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("AccountId");
+
+                    b.ToTable("alert_settings", (string)null);
+                });
+
             modelBuilder.Entity("NoMorePaper.Infrastructure.Supply.Readings.HaMappingRow", b =>
                 {
                     b.Property<Guid>("ContractId")
@@ -1947,6 +1984,15 @@ namespace NoMorePaper.Infrastructure.Persistence.Migrations
                     b.HasOne("NoMorePaper.Domain.Documents.Document", null)
                         .WithMany()
                         .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NoMorePaper.Infrastructure.Supply.Alerts.AlertSettingsRow", b =>
+                {
+                    b.HasOne("NoMorePaper.Infrastructure.Accounts.AccountUser", null)
+                        .WithOne()
+                        .HasForeignKey("NoMorePaper.Infrastructure.Supply.Alerts.AlertSettingsRow", "AccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

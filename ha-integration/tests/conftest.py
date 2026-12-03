@@ -62,6 +62,35 @@ DEADLINES: list[dict[str, Any]] = [
 ]
 
 
+# Prices as the server sends them: major currency unit (0.312 EUR = 31.2 ct) per kWh / m3.
+CONTRACTS: list[dict[str, Any]] = [
+    {
+        "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        "commodity": "Electricity",
+        "provider": "Stadtwerke",
+        "currentPrice": 0.312,
+        "priceUnit": "kWh",
+        "priceCurrency": "EUR",
+        "yearCost": 1234.567,
+        "yearCostCurrency": "EUR",
+        "yearCostEstimated": True,
+        "cancellationDate": "2026-12-23",
+    },
+    {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        "commodity": "Gas",
+        "provider": "Gasversorger",
+        "currentPrice": 95.0,
+        "priceUnit": "MWh",
+        "priceCurrency": "EUR",
+        "yearCost": None,
+        "yearCostCurrency": None,
+        "yearCostEstimated": False,
+        "cancellationDate": None,
+    },
+]
+
+
 @pytest.fixture(autouse=True)
 def _enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Let Home Assistant find ``custom_components/nomorepaper``."""
@@ -72,6 +101,7 @@ def server(aioclient_mock: AiohttpClientMocker) -> AiohttpClientMocker:
     """A healthy server."""
     aioclient_mock.get(f"{URL}/api/v1/summary", json=SUMMARY)
     aioclient_mock.get(f"{URL}/api/v1/deadlines", json=DEADLINES)
+    aioclient_mock.get(f"{URL}/api/v1/contracts", json=CONTRACTS)
     return aioclient_mock
 
 

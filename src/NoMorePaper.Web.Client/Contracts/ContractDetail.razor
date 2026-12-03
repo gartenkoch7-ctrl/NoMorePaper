@@ -107,6 +107,9 @@ else
         }
     </section>
 
+    @* Notes of track G (price increase, high usage, prepayment, reading due) in a component of their own. *@
+    <NoMorePaper.Web.Client.Supply.Alerts.ContractAlertsSection ContractId="@contract.Id" />
+
     <section class="ct-section" aria-labelledby="ct-years-heading">
         <MudText Typo="Typo.h3" HtmlTag="h2" id="ct-years-heading" tabindex="-1">@L["CtYears"]</MudText>
         @if (_detail.Years.Count == 0)

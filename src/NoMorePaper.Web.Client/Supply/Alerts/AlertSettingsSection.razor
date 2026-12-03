@@ -1,0 +1,132 @@
+@using System.Globalization
+@inject IStringLocalizer<Strings> L
+@inject AlertsApi Api
+@inject ILogger<AlertSettingsSection> Logger
+
+@* "Hinweise" in the settings (Stitch 22h): three switches and two thresholds, with a save button of their own so the section
+   works beside the sender section. Native checkboxes and number fields with labels and hints; a refused number is named in
+   symbol and words, the field is marked invalid and gets the focus. Nothing here is colour alone. *@
+<section class="al-card al-settings" aria-labelledby="al-set-heading">
+    <MudText Typo="Typo.h2" HtmlTag="h2" id="al-set-heading" tabindex="-1">@L["HnSetTitle"]</MudText>
+    <LiveRegion @ref="_status" />
+    <LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+    @if (_loading)
+    {
+        <p role="status">@L["HnSetLoading"]</p>
+    }
+    else if (_loadError is not null)
+    {
+        <NoticeBox Kind="NoticeKind.Error" Message="@L["HnSetLoadError", _loadError]" />
+        <button type="button" class="nmp-button" @onclick="LoadAsync">@L["Retry"]</button>
+    }
+    else
+    {
+        <form novalidate aria-labelledby="al-set-heading" @onsubmit="SaveAsync">
+            <div class="form-check">
+                <input id="al-set-price" type="checkbox" @bind="_form.PriceIncrease" />
+                <label for="al-set-price">@L["HnSetPrice"]</label>
+            </div>
+            <div class="form-check">
+                <input id="al-set-high" type="checkbox" @bind="_form.HighUsage" />
+                <label for="al-set-high">@L["HnSetHigh"]</label>
+            </div>
+            <div class="form-check">
+                <input id="al-set-prepayment" type="checkbox" @bind="_form.Prepayment" />
+                <label for="al-set-prepayment">@L["HnSetPrepayment"]</label>
+            </div>
+            <p class="form-hint">@L["HnSetReadingNote"]</p>
+            <div class="al-numbers">
+                <div class="form-field">
+                    <label for="al-set-factor">@L["HnSetFactor"]</label>
+                    <p id="al-set-factor-hint" class="form-hint">@L["HnSetFactorHint"]</p>
+                    <input id="al-set-factor" class="form-input" type="text" inputmode="decimal" autocomplete="off" @bind="_form.Factor"
+                           aria-required="true" aria-invalid="@Invalid("factor")" aria-describedby="@Described("factor")" />
+                    @if (_bad == "factor")
+                    {
+                        <p id="al-set-factor-error" class="form-error"><MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" aria-hidden="true" /><span>@L["HnSetInvalidFactor"]</span></p>
+                    }
+                </div>
+                <div class="form-field">
+                    <label for="al-set-percent">@L["HnSetPercent"]</label>
+                    <p id="al-set-percent-hint" class="form-hint">@L["HnSetPercentHint"]</p>
+                    <input id="al-set-percent" class="form-input" type="text" inputmode="numeric" autocomplete="off" @bind="_form.Percent"
+                           aria-required="true" aria-invalid="@Invalid("percent")" aria-describedby="@Described("percent")" />
+                    @if (_bad == "percent")
+                    {
+                        <p id="al-set-percent-error" class="form-error"><MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" aria-hidden="true" /><span>@L["HnSetInvalidPercent"]</span></p>
+                    }
+                </div>
+            </div>
+            <button type="submit" id="al-set-save" class="nmp-button nmp-button-primary" aria-disabled="@(_busy ? "true" : null)">@L["HnSetSave"]</button>
+        </form>
+    }
+</section>
+
+@code {
+    [Inject] private IJSRuntime Js { get; set; } = null!;
+
+    private AlertSettingsForm _form = new();
+    private LiveRegion? _status;
+    private LiveRegion? _error;
+    private string? _loadError;
+    private string? _bad;
+    private bool _loading = true;
+    private bool _busy;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private string? Invalid(string field) => _bad == field ? "true" : null;
+
+    private string Described(string field) =>
+        _bad == field ? $"al-set-{field}-hint al-set-{field}-error" : $"al-set-{field}-hint";
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _loadError = null;
+        var result = await Api.GetSettingsAsync();
+        _loading = false;
+        if (!result.IsSuccess)
+        {
+            _loadError = result.Error;
+            Logger.AlertsFailed("settings-load");
+            return;
+        }
+
+        _form = AlertSettingsForm.From(result.Value!, CultureInfo.CurrentCulture);
+        Logger.AlertSettingsLoaded();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _error?.Clear();
+        if (!_form.TryBuild(out var settings, out var bad))
+        {
+            _bad = bad;
+            Logger.AlertSettingsNotSent(bad!);
+            await _error!.Announce(L[bad == "factor" ? "HnSetInvalidFactor" : "HnSetInvalidPercent"]);
+            StateHasChanged();
+            await Js.InvokeVoidAsync("nmpForms.focusById", $"al-set-{bad}");
+            return;
+        }
+
+        _bad = null;
+        _busy = true;
+        var result = await Api.SaveSettingsAsync(settings!);
+        _busy = false;
+        if (!result.IsSuccess)
+        {
+            Logger.AlertsFailed("settings-save");
+            await _error!.Announce(result.Error!);
+            return;
+        }
+
+        Logger.AlertSettingsSaved(settings!.PriceIncrease, settings.HighUsage, settings.Prepayment);
+        await _status!.Announce(L["HnSetSaved"]);
+    }
+}

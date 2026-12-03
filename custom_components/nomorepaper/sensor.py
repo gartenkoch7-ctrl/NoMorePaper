@@ -18,6 +18,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .api import Deadline
+from .contract_sensor import async_track_contract_sensors
 from .coordinator import NoMorePaperConfigEntry, NoMorePaperCoordinator, NoMorePaperData
 from .entity import NoMorePaperEntity
 
@@ -99,6 +100,7 @@ async def async_setup_entry(
     """Create the sensors of one server."""
     coordinator = entry.runtime_data
     async_add_entities(NoMorePaperSensor(coordinator, description) for description in SENSORS)
+    entry.async_on_unload(async_track_contract_sensors(coordinator, async_add_entities))
 
 
 class NoMorePaperSensor(NoMorePaperEntity, SensorEntity):

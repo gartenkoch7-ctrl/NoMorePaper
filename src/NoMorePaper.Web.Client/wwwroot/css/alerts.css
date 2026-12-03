@@ -1,0 +1,39 @@
+/* Notes about contracts (M6 track G): the section on the contract page and the section in the settings (Stitch 22h). */
+
+.al-card {
+    padding: var(--nmp-space-lg);
+    background: var(--nmp-surface-container);
+    border-radius: var(--nmp-radius-lg);
+}
+
+.al-card > h2 {
+    margin: 0 0 var(--nmp-space-md);
+}
+
+.al-settings {
+    max-width: 36rem;
+    margin-top: var(--nmp-space-xl);
+}
+
+.al-numbers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--nmp-space-md);
+    margin: var(--nmp-space-md) 0;
+}
+
+.al-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-sm);
+}
+
+.al-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--nmp-space-sm);
+}

@@ -51,6 +51,7 @@ public static class ApplicationServiceCollectionExtensions
         Calendar.CalendarUseCases.AddCalendarSettings(services);
         Supply.Readings.ReadingUseCases.AddReadings(services);
         Supply.History.HistoryUseCases.AddHistory(services);
+        Supply.Alerts.AlertsRegistration.AddAlerts(services);
         return services;
     }
 
