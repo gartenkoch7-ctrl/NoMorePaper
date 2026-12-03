@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using NoMorePaper.Application.Calendar;
 
 namespace NoMorePaper.Server.Tests.Calendar;
@@ -30,8 +31,19 @@ internal sealed class FakeICloud : ICalendarClient
         CalendarCredentials credentials, Uri calendar, CalendarEvent calendarEvent, CalendarPrecondition precondition, CancellationToken cancellationToken) =>
         Task.FromResult(new RemoteCalendarEvent(EventAddress(calendar, calendarEvent.DeadlineId), "\"v1\""));
 
-    public Task DeleteAsync(CalendarCredentials credentials, Uri eventAddress, CancellationToken cancellationToken) =>
-        FailDelete is { } problem ? throw new CalendarException(problem, "delete failed") : Task.CompletedTask;
+    /// <summary>The addresses of the events deleted, in order.</summary>
+    public ConcurrentQueue<Uri> Deleted { get; } = new();
+
+    public Task DeleteAsync(CalendarCredentials credentials, Uri eventAddress, CancellationToken cancellationToken)
+    {
+        if (FailDelete is { } problem)
+        {
+            throw new CalendarException(problem, "delete failed");
+        }
+
+        Deleted.Enqueue(eventAddress);
+        return Task.CompletedTask;
+    }
 
     public Task<IReadOnlyList<RemoteCalendarEvent>> ListEtagsAsync(CalendarCredentials credentials, Uri calendar, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<RemoteCalendarEvent>>([]);

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using NoMorePaper.Application.Accounts;
+using NoMorePaper.Application.Tests.Calendar;
 using Xunit;
 
 namespace NoMorePaper.Application.Tests.Accounts;
@@ -12,6 +13,7 @@ public sealed class AdministrationTests
     private readonly FakeAccountStore _store = new();
     private readonly FakeCurrentAccount _current = new() { IsAdmin = true };
     private readonly FixedClock _clock = new(s_now);
+    private readonly CalendarHarness _calendar = new();
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -23,7 +25,7 @@ public sealed class AdministrationTests
 
         var invite = await new InviteMember(_store, _current, new FixedSecrets(), _clock, log).InviteAsync(Ct);
         var list = await new ListMembers(_store, _current, NullLogger<ListMembers>.Instance).ListAsync(Ct);
-        var remove = await new RemoveMember(_store, _current, NullLogger<RemoveMember>.Instance).RemoveAsync(Guid.CreateVersion7(), Ct);
+        var remove = await Remove().RemoveAsync(Guid.CreateVersion7(), Ct);
         var reset = await ResetLink().CreateAsync(Guid.CreateVersion7(), Ct);
 
         Assert.All([invite, list, remove, reset], result => Assert.Equal(AccountStatus.Forbidden, result.Status));
@@ -60,7 +62,7 @@ public sealed class AdministrationTests
     [Fact]
     public async Task Remove_RefusesTheAdministratorItself_AndReportsUnknownMembers()
     {
-        var remove = new RemoveMember(_store, _current, NullLogger<RemoveMember>.Instance);
+        var remove = Remove();
 
         var self = await remove.RemoveAsync(_current.Id, Ct);
         var removed = await remove.RemoveAsync(Guid.CreateVersion7(), Ct);
@@ -70,7 +72,7 @@ public sealed class AdministrationTests
         Assert.Equal([AccountProblem.CannotRemoveSelf], self.Problems);
         Assert.True(removed.Succeeded);
         Assert.Equal(AccountStatus.NotFound, unknown.Status);
-        Assert.Equal([nameof(IAccountStore.RemoveAsync), nameof(IAccountStore.RemoveAsync)], _store.Calls);
+        Assert.Equal([nameof(IAccountStore.RemoveAsync)], _store.Calls);
     }
 
     [Fact]
@@ -80,6 +82,9 @@ public sealed class AdministrationTests
 
         Assert.Equal([FakeAccountStore.Someone], result.Value);
     }
+
+    private RemoveMember Remove() =>
+        new(_store, _calendar.Disconnect(_current), _calendar.Store, _clock, _current, NullLogger<RemoveMember>.Instance);
 
     private CreateResetLink ResetLink() =>
         new(_store, _current, new FixedSecrets(), _clock, NullLogger<CreateResetLink>.Instance);

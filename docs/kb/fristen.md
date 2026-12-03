@@ -95,6 +95,22 @@ Privat-Werden, Papierkorb, Erledigen, Verwerfen oder Ändern der Übernahme fäl
   einen laufenden Abgleich), dann die Verbindung; der Kalender „NoMorePaper“ bleibt in iCloud. Netz oder Drosselung → 502, die
   Verbindung bleibt. Nicht löschbare Termine (Passwort abgelehnt, Termin verweigert) bleiben im Kalender; die Verbindung geht
   trotzdem (Log 5919 zählt sie).
+- **Mitglied entfernen** (`RemoveMember`, `DELETE /api/members/{id}`): trennt **vorher** den Kalender des Mitglieds
+  (`DisconnectCalendar.DisconnectAccountAsync`, gleiche Zeilensperren gegen den Abgleich), denn das Löschen des Kontos nimmt
+  Verbindung und gemerkte Termine per Kaskade mit, danach könnte niemand die Termine (Titel, Link, Alarm) mehr aus dessen
+  iCloud-Kalender nehmen. Ein unbekanntes Mitglied (404) berührt keinen Kalender. Verbindet das Mitglied währenddessen neu
+  (seine Sitzung gilt bis zum Löschen), wird auch diese Verbindung getrennt (bis zu dreimal, dann `reconnected`).
+  **Best effort, Entfernen hat Vorrang:** Ist iCloud nicht erreichbar oder gedrosselt, dauert das Trennen länger als **20 s**
+  (alle `DELETE`s laufen in der Anfrage des Verwalters; das Budget zählt ab Beginn, bricht aber nur iCloud-Anfragen ab, nie einen
+  Datenbankbefehl; eine Sperrwartezeit in der Datenbank ist nicht begrenzt) oder scheitert das Trennen anders (Ausnahme), wird
+  das Mitglied trotzdem entfernt (204); Log 5115 nennt danach den Grund und höchstens wie viele Termine im Kalender bleiben.
+  Nach den Prüfungen läuft das Entfernen zu Ende, auch wenn die Anfrage abbricht (Seite geschlossen); ein doppelt bestätigtes
+  Entfernen meldet beide Male 204. Scheitert das Löschen des Kontos selbst (Datenbank, 500, kein 5115), bleibt das Mitglied:
+  nach gelungenem Trennen ohne Kalenderverbindung (es kann neu verbinden), sonst mit Verbindung und gemerkten Terminen
+  (einzige Spur dann 5920 bzw. 5921).
+  Begründung: Der Zugriff auf die Dokumente soll enden, wenn der Verwalter es sagt (bis zu 20 s später als ohne Kalender), und
+  ein entferntes Mitglied stellt weder iCloud wieder her noch erneuert es ein abgelehntes App-Passwort; ein Blockieren könnte
+  das Konto für immer halten.
 - Geteilte Dokumente: Der Termin kommt in den Kalender **jedes** Kontos mit Verbindung, das das Dokument sieht und dessen
   Übernahme passt; private nur beim Besitzer.
 
@@ -156,7 +172,7 @@ Entwürfe und Notizen: [Stitch 17–21](../ui/stitch/README.md); Bausteine: [obe
 `Europe/Berlin`; Zeit und Alarm der geschriebenen Termine). Siehe [betrieb.md](betrieb.md).
 
 ## Telemetrie
-Server 1800–1802, 1850–1852, 1900–1902; Application 5800–5812, 5830–5845, 5900–5925, 5950–5956; Worker 2700–2705,
+Server 1800–1802, 1850–1852, 1900–1902; Application 5115 (Mitglied entfernen, Kalender blieb), 5800–5812, 5830–5845, 5900–5925, 5950–5956; Worker 2700–2705,
 2750–2752; Infrastructure 3052–3065, 3450–3456; Web.Client 4050–4068, 4150–4155, 4250–4256. Aktivitäten
 `nomorepaper.deadlines.document`, `nomorepaper.calendar.sync`; Messwerte `nomorepaper.deadlines.*`, `nomorepaper.calendar.*`,
 `nomorepaper.api_tokens.rejected`. Katalog: [telemetrie.md](telemetrie.md).
@@ -183,7 +199,16 @@ Bekannte Grenzen und Lücken am Ende der Umsetzung; keine ist ein Blocker.
   nicht gegen ein echtes Konto geprüft ⚠️ unverifiziert (Live-Test mit `NOMOREPAPER_TEST_CALDAV_USER/_PASSWORD` steht aus).
   (3) **`Retry-After` wird gelesen und geloggt (3056), aber ignoriert:** die Pause ist immer fest 30 min. (4) **„Heute“ des
   Abgleichs** ist der lokale Tag der Container-Zeitzone (siehe b). (5) Auf einem Alpine-Server fehlen evtl. Zeitzonendaten,
-  siehe [betrieb.md](betrieb.md); der Server schreibt aber keine Termine (nur der Worker).
+  siehe [betrieb.md](betrieb.md); der Server schreibt aber keine Termine (nur der Worker). (6) **Neu verbinden mit anderer
+  Apple-ID** (anderer Kalenderpfad) vergisst die alten Termine, ohne sie zu löschen (`EfCalendarStore.Writes`, `ConnectAsync`):
+  Sie bleiben im alten iCloud-Kalender, niemand kann sie über NoMorePaper mehr entfernen. (7) **Mitglied entfernen, während iCloud
+  nicht erreichbar oder zu langsam ist** (5115): Dessen Termine bleiben in seinem Kalender (Entfernen hat Vorrang, siehe oben „Mitglied
+  entfernen“). Verbindet das Mitglied genau zwischen dem letzten Nachsehen und dem Löschen des Kontos neu
+  (Millisekunden), nimmt die Kaskade diese Verbindung samt geschriebener Termine ohne Löschen mit (schließen ließe es sich nur mit
+  dem Löschen des Kontos unter der Zeilensperre der Verbindung). (8) **Seite „Mitglieder“ zeigt kein „läuft“** beim Entfernen:
+  Mit Kalender dauert es bis zu 20 s; Bestätigen und Abbrechen bleiben so lange bedienbar, und ein Abbrechen danach hält das
+  Entfernen nicht mehr auf (es wird trotzdem „entfernt“ angesagt; die Antwort schließt dann auch einen inzwischen geöffneten
+  Entfernen-Dialog eines anderen Mitglieds, `Members.razor.cs` setzt `_removing = null`). Ein Wartezustand (Knöpfe gesperrt, Ansage) ist eine UI-Änderung und braucht den Stitch-Prozess.
 - **g) Viewer-Abschnitt „Fristen“** lädt nur beim Öffnen des Dokuments; eine Frist, die die Fristenstufe danach findet, erscheint
   erst nach erneutem Laden der Seite.
 - **h) Die Seite „Fristen“ lädt immer alle erledigten** Fristen mit (`?done=true`) und blendet sie nur aus; bei sehr vielen

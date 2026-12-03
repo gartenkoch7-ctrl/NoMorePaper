@@ -5,10 +5,11 @@ using NoMorePaper.Application.Security;
 namespace NoMorePaper.Application.Calendar;
 
 /// <summary>
-/// Disconnects the signed-in account's iCloud calendar: first every event NoMorePaper wrote is taken out of it,
-/// then the connection is removed. When iCloud cannot be reached or asks to slow down, the connection stays, so
-/// nothing is left behind that no one could take out. An event the calendar refuses to delete, or all of them
-/// when the password is refused or unreadable, stays there; the connection is removed anyway.
+/// Disconnects an account's iCloud calendar, the signed-in one's or, for the administrator, a member's: first every
+/// event NoMorePaper wrote is taken out of it, then the connection is removed. When iCloud cannot be reached or asks
+/// to slow down, the connection stays, so nothing is left behind that no one could take out (unless the caller then
+/// removes the account, see <see cref="Accounts.RemoveMember"/>). An event the calendar refuses to delete, or all of
+/// them when the password is refused or unreadable, stays there; the connection is removed anyway.
 /// </summary>
 public sealed class DisconnectCalendar(
     ICalendarClient client, ICalendarStore store, CalendarSecrets secrets, ICurrentAccount current, ILogger<DisconnectCalendar> logger)
@@ -25,6 +26,20 @@ public sealed class DisconnectCalendar(
             return CalendarDisconnectOutcome.AccountGone;
         }
 
+        return await DisconnectAccountAsync(accountId, cancellationToken, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Disconnects the calendar of <paramref name="accountId"/>, whoever is signed in: for the administrator removing
+    /// a member (<see cref="Accounts.RemoveMember"/>), who checked its right before. Never
+    /// <see cref="CalendarDisconnectOutcome.AccountGone"/>.
+    /// </summary>
+    /// <param name="requests">Ends the requests to iCloud only, e.g. after a time budget: the database work of a pass is
+    /// never cut off by it.</param>
+    /// <exception cref="OperationCanceledException">A token was cancelled; the connection stays, and so does every event
+    /// not forgotten yet (those of an unfinished pass, even when already deleted).</exception>
+    internal async Task<CalendarDisconnectOutcome> DisconnectAccountAsync(Guid accountId, CancellationToken requests, CancellationToken cancellationToken)
+    {
         if (await store.GetAsync(accountId, cancellationToken).ConfigureAwait(false) is not { } connection)
         {
             return CalendarDisconnectOutcome.NotConnected;
@@ -87,7 +102,7 @@ public sealed class DisconnectCalendar(
 
                 try
                 {
-                    await client.DeleteAsync(credentials, calendarEvent.Href, cancellationToken).ConfigureAwait(false);
+                    await client.DeleteAsync(credentials, calendarEvent.Href, requests).ConfigureAwait(false);
                     taken.Add(calendarEvent);
                 }
                 catch (CalendarException exception) when (exception.Problem is CalendarProblem.Network or CalendarProblem.Throttled)

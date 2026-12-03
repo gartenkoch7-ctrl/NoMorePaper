@@ -53,4 +53,7 @@ internal static partial class AccountsLog
 
     [LoggerMessage(EventId = 5114, Level = LogLevel.Information, Message = "Account {AccountId} now keeps {Policy} after editing a document")]
     public static partial void AfterEditingChanged(this ILogger logger, Guid accountId, VersionPolicy policy);
+
+    [LoggerMessage(EventId = 5115, Level = LogLevel.Warning, Message = "Account {AccountId} removed member {MemberId} although its calendar could not be disconnected: {Reason}; events left in it, at most: {Left}")]
+    public static partial void MemberCalendarLeft(this ILogger logger, Guid accountId, Guid memberId, string reason, int? left);
 }

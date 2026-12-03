@@ -104,6 +104,7 @@ internal sealed class FakeCalendarClient : ICalendarClient
 
     public Task DeleteAsync(CalendarCredentials credentials, Uri eventAddress, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         LastCredentials = credentials;
         var id = Path.GetFileNameWithoutExtension(eventAddress.AbsolutePath);
         Calls.Add($"delete {id}");
