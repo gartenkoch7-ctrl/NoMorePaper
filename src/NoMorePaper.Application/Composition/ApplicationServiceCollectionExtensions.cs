@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using NoMorePaper.Application.Accounts;
 using NoMorePaper.Application.Classification;
 using NoMorePaper.Application.Contracts;
+using NoMorePaper.Application.Contracts.Recognition;
 using NoMorePaper.Application.Deadlines;
 using NoMorePaper.Application.Documents;
 using NoMorePaper.Application.Editing;
@@ -141,6 +142,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddKeyedScoped<IStageRunner, SeparationStageRunner>(JobStage.Separation);
         services.AddKeyedScoped<IStageRunner, EditStageRunner>(JobStage.Edit);
         services.AddDeadlineStage();
+        services.AddContractStage();
         services.AddScoped<EditSources>();
         services.AddScoped<EditFinisher>();
         services.AddScoped<VersionStep>();

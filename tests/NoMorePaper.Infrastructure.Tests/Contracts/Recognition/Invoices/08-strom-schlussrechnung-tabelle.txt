@@ -1,0 +1,19 @@
+STROMHAUS SÜDWEST GMBH          SCHLUSSRECHNUNG          Seite 1 von 2
+Rechnungs-Nr.  SR-26-004417          Datum  09.06.2026
+Vertragskonto  880 112 457           Zähler-Nr.  DE-SH 3390 4471
+
+Lieferzeitraum  01.01.2026 - 15.05.2026   (Auszug)
+
+Pos  Bezeichnung                Menge      Einheit   Preis netto    Betrag netto
+1    Zählerstand 01.01.2026     5.877,0    kWh
+2    Zählerstand 15.05.2026     7.041,0    kWh
+3    Verbrauch                  1.164,0    kWh
+4    Arbeitspreis               1.164,0    kWh       0,2615 €/kWh   304,39 €
+5    Grundpreis                   135      Tage      0,4521 €/Tag    61,03 €
+     Zwischensumme netto                                            365,42 €
+     Umsatzsteuer 19 %                                               69,43 €
+     Rechnungsbetrag brutto                                         434,85 €
+     bereits gezahlte Abschläge                                     450,00 €
+     Erstattung                                                      15,15 €
+
+Ihr Vertrag endete am 15.05.2026 wegen Auszugs.

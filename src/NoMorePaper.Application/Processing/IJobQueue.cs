@@ -29,7 +29,8 @@ public interface IJobQueue
     /// <param name="lockFor">How long the job stays claimed; longer than processing may take.</param>
     /// <param name="includeLlmStages">
     /// Whether jobs at the stages that ask the local LLM (<see cref="JobStage.Recognition"/>,
-    /// <see cref="JobStage.Separation"/>, <see cref="JobStage.Deadlines"/>) may be claimed (model ready); OCR and
+    /// <see cref="JobStage.Separation"/>, <see cref="JobStage.Deadlines"/>, <see cref="JobStage.Contracts"/>) may be
+    /// claimed (model ready); OCR and
     /// edits always may.
     /// </param>
     /// <returns>The claim, or <c>null</c> when no job is due.</returns>
@@ -85,7 +86,8 @@ public interface IJobQueue
     /// at <see cref="JobStage.Ocr"/> marks the document as failed; at <see cref="JobStage.Recognition"/> the
     /// document stays done without fields and the job moves on to the deadlines, which need none, when its text
     /// was not looked at for them yet; at
-    /// <see cref="JobStage.Deadlines"/> the document stays done without new deadlines; at
+    /// <see cref="JobStage.Deadlines"/> the document stays done without new deadlines and the job moves on to the
+    /// contracts when the text names a utility; at <see cref="JobStage.Contracts"/> only the job goes; at
     /// <see cref="JobStage.Edit"/> it keeps its previous version,
     /// the planned edit is removed and a recognition that was to follow it is queued again.
     /// </summary>

@@ -15,6 +15,7 @@ using NoMorePaper.Infrastructure.Persistence;
 using NoMorePaper.Infrastructure.Processing;
 using NoMorePaper.Infrastructure.Recognition;
 using NoMorePaper.Worker.Processing;
+using NoMorePaper.Worker.Tests.Contracts.Recognition;
 using NoMorePaper.Worker.Tests.Deadlines;
 using NoMorePaper.Worker.Tests.Editing;
 using NoMorePaper.Worker.Tests.Persistence;
@@ -69,6 +70,7 @@ internal sealed class ProcessorHarness : IAsyncDisposable
         services.AddScoped<EnqueueBacklog>();
         services.AddSeparation(Separator);
         services.AddDeadlines(Deadlines);
+        services.AddContracts(Contracts);
         EditingServices.Add(services, _dataRoot.FullName, Pdf);
         _services = services.BuildServiceProvider();
 
@@ -101,6 +103,9 @@ internal sealed class ProcessorHarness : IAsyncDisposable
 
     /// <summary>Stands in for the local LLM of the deadline stage; finds nothing unless told.</summary>
     public FakeDeadlineAssessor Deadlines { get; } = new();
+
+    /// <summary>Stands in for the local LLM of the contract stage (M6); finds no utility document unless told.</summary>
+    public FakeContractAssessor Contracts { get; } = new();
 
     public RecordingLogger<RecognizeDocument> RecognitionLog { get; } = new();
 

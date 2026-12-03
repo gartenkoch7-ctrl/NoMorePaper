@@ -1,0 +1,15 @@
+Elektro Blitzblank Meisterbetrieb
+Werkstattgasse 5, 12345 Musterstadt
+
+Rechnung Nr. 2026-311                                  Musterstadt, 07.10.2026
+
+Arbeiten im Haus Lindenallee 7:
+Zählerschrank erneuert, neue Stromkreise für Küche und Bad verlegt.
+
+Pos 1  Material Zählerschrank          612,00 €
+Pos 2  Arbeitszeit 9 Std. à 68,00 €    612,00 €
+Summe netto                          1.224,00 €
+zzgl. 19 % MwSt.                       232,56 €
+Gesamtbetrag                         1.456,56 €
+
+Zahlbar innerhalb von 14 Tagen ohne Abzug.

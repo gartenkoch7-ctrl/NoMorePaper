@@ -1,10 +1,12 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using NoMorePaper.Application.Contracts.Recognition;
 using NoMorePaper.Application.Deadlines;
 using NoMorePaper.Application.Inputs.Mail;
 using NoMorePaper.Application.Recognition;
 using NoMorePaper.Application.Separation;
+using NoMorePaper.Infrastructure.Contracts.Recognition;
 using NoMorePaper.Infrastructure.Processing;
 using NoMorePaper.Infrastructure.Recognition;
 
@@ -89,6 +91,19 @@ public static class RecognitionRegistration
                 provider.GetRequiredService<ILogger<OllamaDeadlineAssessor>>());
         });
         services.AddScoped<IDeadlineQueue, JobQueue>();
+
+        // Contracts (M6): the same Ollama behind the same gate, and the stage's end in the queue.
+        services.AddSingleton<IContractAssessor>(provider =>
+        {
+            var settings = provider.GetRequiredService<OllamaSettings>();
+            return new OllamaContractAssessor(
+                Client(settings),
+                settings,
+                provider.GetRequiredService<LlmGate>(),
+                provider.GetRequiredService<TimeProvider>(),
+                provider.GetRequiredService<ILogger<OllamaContractAssessor>>());
+        });
+        services.AddScoped<IContractRecognitionQueue, JobQueue>();
         return services;
     }
 

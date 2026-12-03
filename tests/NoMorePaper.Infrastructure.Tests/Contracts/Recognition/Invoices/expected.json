@@ -1,0 +1,155 @@
+{
+  "documents": {
+    "01-strom-jahresabrechnung.txt": {
+      "correspondent": "Stadtwerke Musterstadt",
+      "documentDate": "2026-11-18",
+      "hints": true,
+      "numbers": ["VK-7741-2209", "200 433 918"],
+      "answer": {
+        "documentKind": "Rechnung", "commodity": "Strom", "provider": "Stadtwerke Musterstadt",
+        "contractNumber": "VK-7741-2209", "meterNumber": "1EMH0012345678",
+        "periodStart": "2025-10-01", "periodEnd": "2026-09-30", "consumption": 2684, "consumptionUnit": "kWh",
+        "meterReadings": [{ "date": "2025-10-01", "value": 23418, "unit": "kWh" }, { "date": "2026-09-30", "value": 26102, "unit": "kWh" }],
+        "workingPrice": { "amount": 32.48, "unit": "ct" }, "basePrice": { "amount": 13.90, "unit": "EUR", "per": "Monat" },
+        "pricesFrom": null, "oldWorkingPrice": null, "oldBasePrice": null, "cancelBy": null, "gross": true, "vatPercent": 19
+      }
+    },
+    "02-gas-jahresabrechnung.txt": {
+      "correspondent": "Erdgas Beispielland",
+      "documentDate": "2026-12-05",
+      "hints": true,
+      "numbers": ["7001 4432 9", "5500 1187"],
+      "answer": {
+        "documentKind": "Rechnung", "commodity": "Gas", "provider": "Erdgas Beispielland",
+        "contractNumber": "7001 4432 9", "meterNumber": "8GZ004471",
+        "periodStart": "2025-11-01", "periodEnd": "2026-10-31", "consumption": 14822, "consumptionUnit": "kWh",
+        "meterReadings": [{ "date": "2025-11-01", "value": 10511, "unit": "m³" }, { "date": "2026-10-31", "value": 11893, "unit": "m³" }],
+        "workingPrice": { "amount": 9.12, "unit": "ct" }, "basePrice": { "amount": 156.00, "unit": "EUR", "per": "Jahr" },
+        "pricesFrom": null, "oldWorkingPrice": null, "oldBasePrice": null, "cancelBy": null, "gross": false, "vatPercent": 19
+      }
+    },
+    "03-wasser-abrechnung.txt": {
+      "correspondent": "Zweckverband Wasserversorgung Talheim",
+      "documentDate": "2027-01-12",
+      "hints": true,
+      "numbers": ["31-0099-7"],
+      "answer": {
+        "documentKind": "Rechnung", "commodity": "Wasser", "provider": "Zweckverband Wasserversorgung Talheim",
+        "contractNumber": "31-0099-7", "meterNumber": "77W-200318",
+        "periodStart": "2026-01-01", "periodEnd": "2026-12-31", "consumption": 107, "consumptionUnit": "m³",
+        "meterReadings": [{ "date": "2026-01-01", "value": 412, "unit": "m³" }, { "date": "2026-12-31", "value": 519, "unit": "m³" }],
+        "workingPrice": { "amount": 2.35, "unit": "EUR" }, "basePrice": { "amount": 4.50, "unit": "EUR", "per": "Monat" },
+        "pricesFrom": null, "oldWorkingPrice": null, "oldBasePrice": null, "cancelBy": null, "gross": true, "vatPercent": 7
+      }
+    },
+    "04-fernwaerme.txt": {
+      "correspondent": "Wärmenetz Nordhafen",
+      "documentDate": "2026-08-03",
+      "hints": true,
+      "numbers": ["FW-30418"],
+      "answer": {
+        "documentKind": "Rechnung", "commodity": "Fernwärme", "provider": "Wärmenetz Nordhafen",
+        "contractNumber": "FW-30418", "meterNumber": "4WMZ-8801-17",
+        "periodStart": "2025-07-01", "periodEnd": "2026-06-30", "consumption": 7675, "consumptionUnit": "kWh",
+        "meterReadings": [{ "date": "2025-07-01", "value": 61240, "unit": "kWh" }, { "date": "2026-06-30", "value": 68915, "unit": "kWh" }],
+        "workingPrice": { "amount": 14.87, "unit": "ct" }, "basePrice": { "amount": 312.00, "unit": "EUR", "per": "Jahr" },
+        "pricesFrom": null, "oldWorkingPrice": null, "oldBasePrice": null, "cancelBy": null, "gross": true, "vatPercent": 19
+      }
+    },
+    "05-strom-preisaenderung.txt": {
+      "correspondent": "Voltaria Energie",
+      "documentDate": "2026-10-14",
+      "hints": true,
+      "numbers": ["VE-551-208-3", "0048 2271"],
+      "answer": {
+        "documentKind": "Preisänderung", "commodity": "Strom", "provider": "Voltaria Energie",
+        "contractNumber": "VE-551-208-3", "meterNumber": null,
+        "periodStart": null, "periodEnd": null, "consumption": null, "consumptionUnit": null, "meterReadings": [],
+        "workingPrice": { "amount": 33.40, "unit": "ct" }, "basePrice": { "amount": 12.90, "unit": "EUR", "per": "Monat" },
+        "pricesFrom": "2026-12-01",
+        "oldWorkingPrice": { "amount": 29.95, "unit": "ct" }, "oldBasePrice": { "amount": 11.50, "unit": "EUR", "per": "Monat" },
+        "cancelBy": "2026-11-30", "gross": true, "vatPercent": 19
+      }
+    },
+    "06-gas-preisaenderung.txt": {
+      "correspondent": "Erdgas Beispielland",
+      "documentDate": "2026-11-02",
+      "hints": true,
+      "numbers": ["5500 1187"],
+      "answer": {
+        "documentKind": "Preisänderung", "commodity": "Gas", "provider": "Erdgas Beispielland",
+        "contractNumber": "5500 1187", "meterNumber": null,
+        "periodStart": null, "periodEnd": null, "consumption": null, "consumptionUnit": null, "meterReadings": [],
+        "workingPrice": { "amount": 10.05, "unit": "ct" }, "basePrice": { "amount": 168.00, "unit": "EUR", "per": "Jahr" },
+        "pricesFrom": "2027-01-01",
+        "oldWorkingPrice": { "amount": 9.12, "unit": "ct" }, "oldBasePrice": { "amount": 156.00, "unit": "EUR", "per": "Jahr" },
+        "cancelBy": null, "gross": false, "vatPercent": 19
+      }
+    },
+    "07-strom-vertragsbestaetigung.txt": {
+      "correspondent": "Grünstrom Kontor",
+      "documentDate": "2026-09-21",
+      "hints": true,
+      "numbers": ["GK-2026-118204"],
+      "answer": {
+        "documentKind": "Vertrag", "commodity": "Strom", "provider": "Grünstrom Kontor",
+        "contractNumber": "GK-2026-118204", "meterNumber": "1APA7700221199",
+        "periodStart": null, "periodEnd": null, "consumption": null, "consumptionUnit": null, "meterReadings": [],
+        "workingPrice": { "amount": 28.90, "unit": "ct" }, "basePrice": { "amount": 10.50, "unit": "EUR", "per": "Monat" },
+        "pricesFrom": "2026-11-01", "oldWorkingPrice": null, "oldBasePrice": null, "cancelBy": null, "gross": true, "vatPercent": 19
+      }
+    },
+    "08-strom-schlussrechnung-tabelle.txt": {
+      "correspondent": "Stromhaus Südwest",
+      "documentDate": "2026-06-09",
+      "hints": true,
+      "numbers": ["880 112 457"],
+      "answer": {
+        "documentKind": "Rechnung", "commodity": "Strom", "provider": "Stromhaus Südwest",
+        "contractNumber": "880 112 457", "meterNumber": "DE-SH 3390 4471",
+        "periodStart": "2026-01-01", "periodEnd": "2026-05-15", "consumption": 1164, "consumptionUnit": "kWh",
+        "meterReadings": [{ "date": "2026-01-01", "value": 5877, "unit": "kWh" }, { "date": "2026-05-15", "value": 7041, "unit": "kWh" }],
+        "workingPrice": { "amount": 0.2615, "unit": "EUR" }, "basePrice": { "amount": 0.4521, "unit": "EUR", "per": "Tag" },
+        "pricesFrom": null, "oldWorkingPrice": null, "oldBasePrice": null, "cancelBy": null, "gross": false, "vatPercent": 19
+      }
+    },
+    "09-strom-englisch.txt": {
+      "correspondent": "Northbay Power",
+      "documentDate": "2026-03-04",
+      "hints": true,
+      "numbers": ["NB-0042-7781"],
+      "answer": {
+        "documentKind": "Rechnung", "commodity": "Strom", "provider": "Northbay Power",
+        "contractNumber": "NB-0042-7781", "meterNumber": "77NB-55120",
+        "periodStart": "2026-01-01", "periodEnd": "2026-02-28", "consumption": 784, "consumptionUnit": "kWh",
+        "meterReadings": [{ "date": "2026-01-01", "value": 30118, "unit": "kWh" }, { "date": "2026-02-28", "value": 30902, "unit": "kWh" }],
+        "workingPrice": { "amount": 0.3450, "unit": "EUR" }, "basePrice": { "amount": 0.62, "unit": "EUR", "per": "Tag" },
+        "pricesFrom": null, "oldWorkingPrice": null, "oldBasePrice": null, "cancelBy": null, "gross": true, "vatPercent": 13.5
+      }
+    },
+    "10-werbung-anderer-anbieter.txt": {
+      "correspondent": "Funkenflug Energie",
+      "documentDate": "2026-11-10",
+      "hints": true,
+      "numbers": [],
+      "answer": {
+        "documentKind": "Sonstiges", "commodity": null, "provider": null, "contractNumber": null, "meterNumber": null,
+        "periodStart": null, "periodEnd": null, "consumption": null, "consumptionUnit": null, "meterReadings": [],
+        "workingPrice": null, "basePrice": null, "pricesFrom": null, "oldWorkingPrice": null, "oldBasePrice": null,
+        "cancelBy": null, "gross": null, "vatPercent": null
+      }
+    },
+    "11-handwerkerrechnung.txt": {
+      "correspondent": "Elektro Blitzblank",
+      "documentDate": "2026-10-07",
+      "hints": false,
+      "numbers": [],
+      "answer": {
+        "documentKind": "Sonstiges", "commodity": null, "provider": null, "contractNumber": null, "meterNumber": null,
+        "periodStart": null, "periodEnd": null, "consumption": null, "consumptionUnit": null, "meterReadings": [],
+        "workingPrice": null, "basePrice": null, "pricesFrom": null, "oldWorkingPrice": null, "oldBasePrice": null,
+        "cancelBy": null, "gross": null, "vatPercent": null
+      }
+    }
+  }
+}

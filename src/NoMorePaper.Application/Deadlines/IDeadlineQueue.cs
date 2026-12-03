@@ -21,7 +21,8 @@ public interface IDeadlineQueue
     /// row) or it is due further back than <see cref="DeadlineChecks.MaxDaysPast"/> days (the checks could not
     /// find it again); adds <paramref name="found"/> unless a deadline of the same kind and day is left
     /// (confirmed, added by hand, done or dismissed: a dismissed one keeps it from coming back), notes when the
-    /// document was looked at, and removes the job.
+    /// document was looked at, and moves the job on to <see cref="JobStage.Contracts"/> for a text that names a utility
+    /// (M6), else removes it.
     /// </summary>
     /// <param name="found">The checked deadlines (<see cref="DeadlineChecks"/>); empty when there are none.</param>
     /// <returns><c>false</c> when the claim is lost and nothing was changed.</returns>

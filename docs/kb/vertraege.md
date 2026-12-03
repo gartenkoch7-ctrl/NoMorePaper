@@ -66,5 +66,10 @@ nicht Besitzer, 404 unbekannt **oder** privat eines anderen (ADR-0023), 409 Zust
   neuesten 50 Dokumente als einfache Auswahl), der Dialog „Vertrag beenden“ (Datumsfeld), der Hinweis-Text für „Tarife
   vergleichen“ (Platzhalter bis Spur F).
 - Aktionen anderer Spuren sind Verweise auf feste Pfade (`ContractLinks`); die Zielseiten bauen die Spuren C, D, E.
+- **Erkennung (Spur B):** Die Vertragsstufe legt Vorschläge (`Suggested`) mit Zähler an, hängt Dokumente als
+  vorgeschlagene Verknüpfung an (`contract_documents.suggested`), schreibt Tarife und Zählerstände „zu prüfen“ und
+  Preishinweise mit Sonderkündigungs-Frist. Die Liste und das Detail von Spur A zeigen das ohne Änderung
+  (`ListVisibleAsync`, `DocumentsAsync`, `OpenPriceAlertAsync`; geprüft in `ContractStageTests`). Ablauf:
+  [erkennung.md](erkennung.md#vertragsstufe-m6).
 - Die Testnamespaces `Contracts` kollidieren mit `Contracts.…`-Verweisen in älteren Tests; dort ist der volle Name
   `NoMorePaper.Contracts.…` nötig (so in `DeadlineApiTests`, `DeadlineFocus`).
