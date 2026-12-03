@@ -15,6 +15,8 @@ public sealed class NavSectionTests
     [InlineData("dokumente/3f2b8c1e-0000-0000-0000-000000000000", NavItem.Documents)]
     [InlineData("suche?q=strom", NavItem.Documents)]
     [InlineData("zu-pruefen", NavItem.Review)]
+    [InlineData("fristen", NavItem.Deadlines)]
+    [InlineData("fristen/einstellungen", NavItem.Deadlines)]
     [InlineData("einstellungen", NavItem.Settings)]
     [InlineData("konto", NavItem.Settings)]
     [InlineData("eingaenge", NavItem.Settings)]

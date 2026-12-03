@@ -2,9 +2,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NoMorePaper.Application.Accounts;
 using NoMorePaper.Application.Classification;
+using NoMorePaper.Application.Deadlines;
 using NoMorePaper.Application.Documents;
 using NoMorePaper.Application.Editing;
 using NoMorePaper.Application.Inputs;
+using NoMorePaper.Application.Integration;
 using NoMorePaper.Application.Inputs.Mail;
 using NoMorePaper.Application.Processing;
 using NoMorePaper.Application.Recognition;
@@ -40,6 +42,9 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ConfigureMailbox>();
         services.AddAccounts();
         services.AddClassification();
+        services.AddDeadlines();
+        services.AddIntegration();
+        Calendar.CalendarUseCases.AddCalendarSettings(services);
         return services;
     }
 
@@ -133,6 +138,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddKeyedScoped<IStageRunner, RecognitionStageRunner>(JobStage.Recognition);
         services.AddKeyedScoped<IStageRunner, SeparationStageRunner>(JobStage.Separation);
         services.AddKeyedScoped<IStageRunner, EditStageRunner>(JobStage.Edit);
+        services.AddDeadlineStage();
         services.AddScoped<EditSources>();
         services.AddScoped<EditFinisher>();
         services.AddScoped<VersionStep>();

@@ -13,7 +13,7 @@ Regeln: [AGENTS.md §2.2](../../AGENTS.md), Entscheidung: [ADR-0001](../adr/0001
 | `NoMorePaper.Server` | ASP.NET Core API, Anmeldung, liefert Web.Client aus; Composition Root | Infrastructure, Contracts |
 | `NoMorePaper.Worker` | Verarbeitung und Abholen; Composition Root | Infrastructure |
 | `NoMorePaper.Web.Client` | Blazor WASM + MudBlazor, PWA | Contracts |
-| `ha-integration/` | Home-Assistant-Integration (Python, HACS), spricht nur die API | – |
+| `custom_components/nomorepaper/` (+ `ha-integration/`) | Home-Assistant-Integration (Python, HACS im Wurzelverzeichnis; Tests, Blueprint, README unter `ha-integration/`), spricht nur `/api/v1` | – |
 
 ## Laufzeit (Docker Compose)
 
@@ -26,11 +26,11 @@ Handy/PC ──Tailscale──► server ──► postgres ◄── worker ─
 ## Datenfluss eines Dokuments
 1. **Eingang** (Upload, Kamera, Ordner, IMAP, iCloud) → Original in `/data/inbox`, Job in
    Postgres-Warteschlange.
-2. **Worker:** Prüfsumme → Duplikat? → OCR → PDF/A → LLM-Zuordnung (Felder, Tags, Fristen).
+2. **Worker:** Prüfsumme → Duplikat? → OCR → PDF/A → LLM-Zuordnung (Felder, Tags) → Stufe `Deadlines` (Vorfilter, LLM, Prüfungen, Fristen; [fristen.md](fristen.md)).
 3. **Ablage:** Original + PDF/A in lesbarer Ordnerstruktur unter `/data/archive`, Metadaten und
    Volltext in Postgres.
-4. **Nutzer** prüft/korrigiert in der Web-App; Fristen erscheinen in Liste und HA.
-5. **Kalender:** Der Worker schreibt bestätigte bzw. automatisch übernommene Fristen per CalDAV
+4. **Nutzer** prüft/korrigiert in der Web-App; Fristen erscheinen auf der Seite „Fristen“, auf der Startseite, im Viewer und – über `/api/v1` mit API-Token – in HA.
+5. **Kalender:** Der Worker (`CalendarSyncService`, alle 5 min, täglich mit Versionsvergleich) schreibt die Fristen, die `DeadlineEligibility` zulässt (je Konto: bestätigt bzw. automatisch übernommen), per CalDAV
    in den iCloud-Kalender des Kontos und merkt sich die Termin-UID (ADR-0012).
 
 ## Anwendungsfälle und Ports (seit M2)
@@ -102,3 +102,23 @@ Worker löscht sie nach 30 Tagen endgültig (ADR-0013).
 ## Verträge
 Ein **Vertrag** verweist auf viele Dokumente. Kündigungsfristen und Kosten berechnet die Domain;
 die Kündigungsfrist wird als normale Frist angelegt und läuft so in Kalender und HA (ADR-0014).
+
+## Fristen, Kalender und Integrations-API (M5)
+Ausführlich: [fristen.md](fristen.md), Entscheidung [ADR-0028](../adr/0028-fristen-kalender-integrations-api.md).
+- **Ordner:** `Deadlines/`, `Calendar/`, `Integration/` je in Domain (nur `Deadlines/`), Application, Infrastructure, Server
+  (und `Calendar/`, `Deadlines/` in Worker und Web.Client). Die eine Regel für Kalender und HA (`DeadlineEligibility`) liegt in
+  der Domain.
+- **Ports (Application):** `IDeadlineAssessor` (LLM), `IDeadlineQueue` (Stufe; `JobQueue` setzt ihn zusätzlich zu `IJobQueue`
+  um), `IDeadlineStore`, `ICalendarClient`, `ICalendarStore`, `IApiTokenStore`, `IIntegrationQueries`, `IAppLinks`
+  (Link aus `NoMorePaper:PublicUrl`). `IJobQueue` selbst wurde nicht erweitert.
+- **Worker-Dienste:** `DeadlineBacklogStartup` (einmal je Start), `CalendarSyncService` (`BackgroundService`, alle 5 min,
+  eigener Scope je Lauf, ein Fehler beendet den Host nie). Der Server schreibt nie in den Kalender, er verbindet und trennt nur.
+- **Zwei Authentifizierungsschemata:** Standard ist das Cookie (`/api`). Die Gruppe **`/api/v1`** liegt daneben, ist nur durch das
+  Schema `ApiToken` (Richtlinie `ApiRead`, `Authorization: Bearer nmp_…`) erreichbar und sperrt das Cookie aus. Ein Token
+  öffnet nichts außerhalb von `/api/v1`. Die Token-Verwaltung liegt hinter dem Cookie. `/api/v1` ist nur lesend und nur additiv
+  versioniert; die DTOs liegen in `Contracts/Integration/V1`.
+- **Nebenläufigkeit:** Ändert jemand eine Frist oder schließt die Stufe ab, sperrt beides zuerst das **Dokument** (dieselbe
+  Reihenfolge wie bei der Erkennung), dann den Auftrag bzw. liest die Frist. So wird eine Bestätigung nie von einer
+  gleichzeitig fertigen Erkennung überschrieben.
+- `calendar_events` hat bewusst keinen Fremdschlüssel auf die Frist, damit ein Termin auch nach dem Löschen der Frist aus dem
+  Kalender entfernt werden kann.

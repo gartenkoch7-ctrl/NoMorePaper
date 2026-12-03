@@ -65,3 +65,27 @@
 .nmp-notice-body ul {
     margin: 0;
 }
+
+/* While a call runs (aria-disabled keeps the focus, unlike disabled): looks like a disabled button. */
+.nmp-confirm .nmp-button[aria-disabled="true"] {
+    border-color: var(--nmp-elevated-high);
+    background: var(--nmp-elevated-high);
+    color: var(--nmp-text-muted);
+    cursor: not-allowed;
+}
+
+.nmp-confirm .nmp-confirm-busy {
+    display: flex;
+    align-items: center;
+    gap: var(--nmp-space-xs);
+    margin: var(--nmp-space-md) 0 0;
+    font-size: 0.75rem;
+}
+
+.nmp-confirm-busy .mud-icon-root {
+    font-size: 1.125rem;
+}
+
+.nmp-confirm .nmp-confirm-busy:empty {
+    margin: 0;
+}

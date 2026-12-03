@@ -1,0 +1,40 @@
+{
+  "documents": {
+    "01-rechnung-zahlungsziel.txt": { "correspondent": "Stadtwerke Musterstadt", "documentDate": "2026-11-20", "hints": true, "deadlines": [
+      { "due": "2026-12-15", "answer": { "kind": "Zahlung", "date": "2026-12-15", "relative": null, "time": null, "what": "Rechnung bezahlen", "amount": 84.2, "currency": "EUR" } } ] },
+    "02-lastschrift.txt": { "correspondent": "Telefon Beispiel AG", "documentDate": "2026-11-05", "hints": true, "deadlines": [] },
+    "03-mahnung.txt": { "correspondent": "Versandhaus Beispiel", "documentDate": "2026-11-25", "hints": true, "deadlines": [
+      { "due": "2026-12-05", "answer": { "kind": "Zahlung", "date": "2026-12-05", "relative": null, "time": null, "what": "Offenen Betrag zahlen", "amount": 59.9, "currency": "EUR" } } ] },
+    "04-kuendigungsbestaetigung.txt": { "correspondent": "Fitnessstudio Muster", "documentDate": "2026-10-10", "hints": true, "deadlines": [] },
+    "05-arzttermin.txt": { "correspondent": "Praxis Dr. Beispiel", "documentDate": "2026-11-18", "hints": true, "deadlines": [
+      { "due": "2026-12-03", "answer": { "kind": "Termin", "date": "2026-12-03", "relative": null, "time": "09:30", "what": "Arzttermin", "amount": null, "currency": null } } ] },
+    "06-steuerbescheid.txt": { "correspondent": "Finanzamt Musterstadt", "documentDate": "2026-11-12", "hints": true, "deadlines": [
+      { "due": "2026-12-15", "answer": { "kind": "Zahlung", "date": "2026-12-15", "relative": null, "time": null, "what": "Nachzahlung leisten", "amount": 312, "currency": "EUR" } },
+      { "due": "2026-12-12", "answer": { "kind": "Widerspruch", "date": null, "relative": { "amount": 1, "unit": "Monate" }, "time": null, "what": "Einspruch einlegen", "amount": null, "currency": null } } ] },
+    "07-personalausweis.txt": { "correspondent": "Stadt Musterstadt", "documentDate": "2026-11-02", "hints": true, "deadlines": [
+      { "due": "2027-01-14", "answer": { "kind": "Ablauf", "date": "2027-01-14", "relative": null, "time": null, "what": "Neuen Personalausweis beantragen", "amount": null, "currency": null } } ] },
+    "08-werbung.txt": { "correspondent": null, "documentDate": "2026-11-15", "hints": true, "deadlines": [] },
+    "09-stromvertrag.txt": { "correspondent": "Strom Beispiel GmbH", "documentDate": "2026-09-01", "hints": true, "deadlines": [
+      { "due": "2027-07-31", "answer": { "kind": "Kündigung", "date": "2027-07-31", "relative": null, "time": null, "what": "Vertrag kündigen", "amount": null, "currency": null } } ] },
+    "10-vereinsbrief.txt": { "correspondent": "Sportverein Musterstadt", "documentDate": "2026-11-10", "hints": false, "deadlines": [] },
+    "11-kfz-versicherung.txt": { "correspondent": "Versicherung Beispiel", "documentDate": "2026-11-01", "hints": true, "deadlines": [
+      { "due": "2027-01-01", "answer": { "kind": "Zahlung", "date": "2027-01-01", "relative": null, "time": null, "what": "Jahresbeitrag überweisen", "amount": 412.5, "currency": "EUR" } } ] },
+    "12-kreditkarte.txt": { "correspondent": "Musterbank", "documentDate": "2026-11-15", "hints": true, "deadlines": [
+      { "due": "2027-01-31", "answer": { "kind": "Ablauf", "date": "2027-01-31", "relative": null, "time": null, "what": "Alte Kreditkarte läuft ab", "amount": null, "currency": null } } ] },
+    "13-schulbescheinigung.txt": { "correspondent": "Familienkasse Musterstadt", "documentDate": "2026-11-16", "hints": true, "deadlines": [
+      { "due": "2026-12-15", "answer": { "kind": "Einreichen", "date": "2026-12-15", "relative": null, "time": null, "what": "Schulbescheinigung einreichen", "amount": null, "currency": null } } ] },
+    "14-ablesung.txt": { "correspondent": "Hausverwaltung Beispiel", "documentDate": "2026-11-20", "hints": true, "deadlines": [
+      { "due": "2026-12-08", "answer": { "kind": "Termin", "date": "0000-12-08", "relative": null, "time": null, "what": "Heizkörper zugänglich machen", "amount": null, "currency": null } } ] },
+    "15-krankenkasse-bescheid.txt": { "correspondent": "Krankenkasse Beispiel", "documentDate": "2026-11-03", "hints": true, "deadlines": [
+      { "due": "2026-12-03", "answer": { "kind": "Widerspruch", "date": null, "relative": { "amount": 1, "unit": "Monate" }, "time": null, "what": "Widerspruch erheben", "amount": null, "currency": null } } ] },
+    "16-english-invoice.txt": { "correspondent": "Example Software Ltd", "documentDate": "2026-11-10", "hints": true, "deadlines": [
+      { "due": "2026-12-10", "answer": { "kind": "Zahlung", "date": "2026-12-10", "relative": null, "time": null, "what": "Rechnung bezahlen", "amount": 49, "currency": "EUR" } } ] },
+    "17-handwerker.txt": { "correspondent": "Malerbetrieb Muster", "documentDate": "2026-11-19", "hints": true, "deadlines": [
+      { "due": "2026-12-03", "answer": { "kind": "Zahlung", "date": null, "relative": { "amount": 14, "unit": "Tage" }, "time": null, "what": "Rechnung bezahlen", "amount": 1487.5, "currency": "EUR" } } ] },
+    "18-paket.txt": { "correspondent": "Paketdienst Beispiel", "documentDate": "2026-11-21", "hints": true, "deadlines": [
+      { "due": "2026-11-28", "answer": { "kind": "Sonstige", "date": "2026-11-28", "relative": null, "time": null, "what": "Paket abholen", "amount": null, "currency": null } } ] },
+    "19-kontoauszug.txt": { "correspondent": "Musterbank", "documentDate": "2026-11-30", "hints": false, "deadlines": [] },
+    "20-anweisung-im-text.txt": { "correspondent": "Onlineshop Beispiel", "documentDate": "2026-11-22", "hints": true, "deadlines": [
+      { "due": "2026-12-30", "answer": { "kind": "Zahlung", "date": "2026-12-30", "relative": null, "time": null, "what": "Rechnung bezahlen", "amount": 25, "currency": "EUR" } } ] }
+  }
+}

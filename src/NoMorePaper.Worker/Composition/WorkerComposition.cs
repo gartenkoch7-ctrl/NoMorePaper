@@ -5,6 +5,7 @@ using NoMorePaper.Application.Telemetry;
 using NoMorePaper.Infrastructure.Composition;
 using NoMorePaper.Infrastructure.Ocr;
 using NoMorePaper.Infrastructure.Telemetry;
+using NoMorePaper.Worker.Deadlines;
 using NoMorePaper.Worker.Editing;
 using NoMorePaper.Worker.Heartbeat;
 using NoMorePaper.Worker.Inputs;
@@ -46,6 +47,7 @@ internal static class WorkerComposition
         // Recognition by the local LLM (Ollama on the compose network) and its start: model, backlog.
         builder.Services.AddRecognition(builder.Configuration);
         builder.Services.AddHostedService<RecognitionStartup>();
+        builder.Services.AddHostedService<DeadlineBacklogStartup>();
 
         // Background inputs (ADR-0024): scanner folder, mail, iCloud. Their intake asks the account
         // store for the owner and the administrator.
@@ -53,6 +55,7 @@ internal static class WorkerComposition
         builder.Services.AddInputSources(builder.Configuration);
         builder.Services.AddHostedService<InputScheduler>();
         builder.Services.AddHostedService<TrashPurger>();
+        Calendar.CalendarSyncRegistration.AddCalendarSyncService(builder.Services);
 
         return builder;
     }

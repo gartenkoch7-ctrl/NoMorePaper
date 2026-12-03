@@ -42,7 +42,9 @@ public sealed class WorkerCompositionTests : IDisposable
         var scope = app.Services.CreateAsyncScope();
         await using (scope)
         {
-            Assert.All(Enum.GetValues<JobStage>(), stage => Assert.NotNull(scope.ServiceProvider.GetKeyedService<IStageRunner>(stage)));
+            Assert.All(
+                Enum.GetValues<JobStage>(),
+                stage => Assert.NotNull(scope.ServiceProvider.GetKeyedService<IStageRunner>(stage)));
         }
 
         Assert.NotEmpty(app.Services.GetServices<IHostedService>());

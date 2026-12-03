@@ -11,7 +11,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$extensions = @('.cs', '.razor', '.ps1', '.js', '.css')
+$extensions = @('.cs', '.razor', '.ps1', '.js', '.css', '.py')
 # Exempt: generated code, build output, EF migrations, vendored libraries, minified files, lockfiles.
 # git ls-files always reports forward slashes, so the patterns use '/'.
 $excludePatterns = @(

@@ -582,6 +582,9 @@
   <data name="MembersRemoveExplain" xml:space="preserve">
     <value>The account is deleted and the person is signed out at once. This cannot be undone.</value>
   </data>
+  <data name="MembersRemoving" xml:space="preserve">
+    <value>Removing … this can take up to 20 seconds because the iCloud calendar is disconnected.</value>
+  </data>
   <data name="MembersRemoveConfirm" xml:space="preserve">
     <value>Yes, remove</value>
   </data>
@@ -2531,5 +2534,425 @@
   </data>
   <data name="SplitErrorAnswered" xml:space="preserve">
     <value>Somebody has answered the suggestion already. The list is reloaded.</value>
+  </data>
+  <data name="NavDeadlines" xml:space="preserve">
+    <value>Deadlines</value>
+  </data>
+  <data name="DlTitle" xml:space="preserve">
+    <value>Deadlines</value>
+  </data>
+  <data name="DlSettingsTitle" xml:space="preserve">
+    <value>Deadline settings</value>
+  </data>
+  <data name="DlSettingsLink" xml:space="preserve">
+    <value>Deadline settings</value>
+  </data>
+  <data name="DlSummary" xml:space="preserve">
+    <value>{0} newly recognized, {1} overdue, {2} open</value>
+  </data>
+  <data name="DlGroupNew" xml:space="preserve">
+    <value>Newly recognized ({0})</value>
+  </data>
+  <data name="DlGroupOverdue" xml:space="preserve">
+    <value>Overdue ({0})</value>
+  </data>
+  <data name="DlGroupWeek" xml:space="preserve">
+    <value>This week ({0})</value>
+  </data>
+  <data name="DlGroupLater" xml:space="preserve">
+    <value>Later ({0})</value>
+  </data>
+  <data name="DlGroupDone" xml:space="preserve">
+    <value>Done ({0})</value>
+  </data>
+  <data name="DlShowDone" xml:space="preserve">
+    <value>Show done ({0})</value>
+  </data>
+  <data name="DlHideDone" xml:space="preserve">
+    <value>Hide done</value>
+  </data>
+  <data name="DlLoading" xml:space="preserve">
+    <value>Loading deadlines …</value>
+  </data>
+  <data name="DlLoadError" xml:space="preserve">
+    <value>Deadlines could not be loaded: {0}</value>
+  </data>
+  <data name="DlEmpty" xml:space="preserve">
+    <value>No open deadlines.</value>
+  </data>
+  <data name="DlKindLine" xml:space="preserve">
+    <value>Kind: {0}</value>
+  </data>
+  <data name="DlBadgeAuto" xml:space="preserve">
+    <value>Recognized automatically</value>
+  </data>
+  <data name="DlInCalendar" xml:space="preserve">
+    <value>In calendar</value>
+  </data>
+  <data name="DlOverdueSince" xml:space="preserve">
+    <value>Overdue for {0} days</value>
+  </data>
+  <data name="DlOverdueSinceOne" xml:space="preserve">
+    <value>Overdue for 1 day</value>
+  </data>
+  <data name="DlDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="DlOpenDocument" xml:space="preserve">
+    <value>Open {0}</value>
+  </data>
+  <data name="DlConfirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="DlDismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="DlMarkDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="DlReopen" xml:space="preserve">
+    <value>Reopen</value>
+  </data>
+  <data name="DlEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="DlActionsFor" xml:space="preserve">
+    <value>Actions for {0}</value>
+  </data>
+  <data name="DlDismissQuestion" xml:space="preserve">
+    <value>Dismiss this deadline?</value>
+  </data>
+  <data name="DlDismissExplain" xml:space="preserve">
+    <value>The deadline is no longer shown. The document stays.</value>
+  </data>
+  <data name="DlCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="DlEditKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="DlEditDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="DlEditTime" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="DlEditWhat" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="DlEditWhatHint" xml:space="preserve">
+    <value>e.g. make the transfer</value>
+  </data>
+  <data name="DlSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="DlDateRequired" xml:space="preserve">
+    <value>Please enter a date.</value>
+  </data>
+  <data name="DlErrorConflict" xml:space="preserve">
+    <value>The document was just changed. The list is reloaded.</value>
+  </data>
+  <data name="DlErrorState" xml:space="preserve">
+    <value>The deadline has changed in the meantime. The list was reloaded.</value>
+  </data>
+  <data name="DlLeadRange" xml:space="preserve">
+    <value>The lead time is between 0 and 90 days.</value>
+  </data>
+  <data name="DlAdd" xml:space="preserve">
+    <value>Add deadline</value>
+  </data>
+  <data name="DlAddHeading" xml:space="preserve">
+    <value>Add deadline</value>
+  </data>
+  <data name="DlConfirmedNote" xml:space="preserve">
+    <value>Deadline confirmed.</value>
+  </data>
+  <data name="DlDismissedNote" xml:space="preserve">
+    <value>Deadline dismissed.</value>
+  </data>
+  <data name="DlDoneNote" xml:space="preserve">
+    <value>Deadline marked done.</value>
+  </data>
+  <data name="DlReopenedNote" xml:space="preserve">
+    <value>Deadline reopened.</value>
+  </data>
+  <data name="DlChangedNote" xml:space="preserve">
+    <value>Deadline saved.</value>
+  </data>
+  <data name="DlAddedNote" xml:space="preserve">
+    <value>Deadline added.</value>
+  </data>
+  <data name="DlAddedConfirmedNote" xml:space="preserve">
+    <value>The recognized deadline was confirmed.</value>
+  </data>
+  <data name="DlSimilarQuestion" xml:space="preserve">
+    <value>Is this deadline already there?</value>
+  </data>
+  <data name="DlSimilarText" xml:space="preserve">
+    <value>A deadline is already recognized for this day: {0}. Add another one anyway?</value>
+  </data>
+  <data name="DlSimilarAdd" xml:space="preserve">
+    <value>Add anyway</value>
+  </data>
+  <data name="DlSimilarBack" xml:space="preserve">
+    <value>Back to the form</value>
+  </data>
+  <data name="DlDocumentHeading" xml:space="preserve">
+    <value>Deadlines</value>
+  </data>
+  <data name="DlDocumentEmpty" xml:space="preserve">
+    <value>This document has no deadlines.</value>
+  </data>
+  <data name="DlUpcomingHeading" xml:space="preserve">
+    <value>Next deadlines</value>
+  </data>
+  <data name="DlOverdueCount" xml:space="preserve">
+    <value>{0} overdue</value>
+  </data>
+  <data name="DlAll" xml:space="preserve">
+    <value>All deadlines</value>
+  </data>
+  <data name="DlUpcomingEmpty" xml:space="preserve">
+    <value>No deadlines in the next 14 days.</value>
+  </data>
+  <data name="DlUpcomingError" xml:space="preserve">
+    <value>Deadlines could not be loaded.</value>
+  </data>
+  <data name="DlKindPayment" xml:space="preserve">
+    <value>Payment</value>
+  </data>
+  <data name="DlKindCancellation" xml:space="preserve">
+    <value>Cancellation</value>
+  </data>
+  <data name="DlKindAppointment" xml:space="preserve">
+    <value>Appointment</value>
+  </data>
+  <data name="DlKindExpiry" xml:space="preserve">
+    <value>Expiry</value>
+  </data>
+  <data name="DlKindObjection" xml:space="preserve">
+    <value>Objection</value>
+  </data>
+  <data name="DlKindSubmission" xml:space="preserve">
+    <value>Submission</value>
+  </data>
+  <data name="DlKindOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="DlKindsHeading" xml:space="preserve">
+    <value>Deadline kinds</value>
+  </data>
+  <data name="DlKindsIntro" xml:space="preserve">
+    <value>Choose which recognized deadlines go into the calendar automatically and how many days ahead you are reminded.</value>
+  </data>
+  <data name="DlKindsCaption" xml:space="preserve">
+    <value>Rules for recognized deadline kinds</value>
+  </data>
+  <data name="DlColKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="DlColAdoption" xml:space="preserve">
+    <value>Adoption</value>
+  </data>
+  <data name="DlColLead" xml:space="preserve">
+    <value>Lead time (days)</value>
+  </data>
+  <data name="DlAdoptionAutomatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="DlAdoptionAfterConfirmation" xml:space="preserve">
+    <value>After confirmation</value>
+  </data>
+  <data name="DlAdoptionNever" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="DlKindsLoading" xml:space="preserve">
+    <value>Loading settings …</value>
+  </data>
+  <data name="DlKindsLoadError" xml:space="preserve">
+    <value>The settings could not be loaded: {0}</value>
+  </data>
+  <data name="DlKindsSaved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="CalHeading" xml:space="preserve">
+    <value>iCloud calendar</value>
+  </data>
+  <data name="CalIntro" xml:space="preserve">
+    <value>Deadlines can be written as events into your iCloud calendar. The calendar only gets a title and a link back to NoMorePaper, never the content of the document.</value>
+  </data>
+  <data name="CalStatusNone" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="CalStatusOk" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="CalAppleId" xml:space="preserve">
+    <value>Apple ID</value>
+  </data>
+  <data name="CalPassword" xml:space="preserve">
+    <value>App-specific password</value>
+  </data>
+  <data name="CalPasswordHint" xml:space="preserve">
+    <value>Create it at appleid.apple.com, not your normal password</value>
+  </data>
+  <data name="CalConnect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="CalLastSync" xml:space="preserve">
+    <value>Last sync: {0}</value>
+  </data>
+  <data name="CalNeverSynced" xml:space="preserve">
+    <value>Not synced yet</value>
+  </data>
+  <data name="CalEventCount" xml:space="preserve">
+    <value>{0} events in the calendar</value>
+  </data>
+  <data name="CalEventCountOne" xml:space="preserve">
+    <value>1 event in the calendar</value>
+  </data>
+  <data name="CalStatusRejected" xml:space="preserve">
+    <value>Sign-in rejected</value>
+  </data>
+  <data name="CalStatusThrottled" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="CalStatusFailing" xml:space="preserve">
+    <value>Disturbed</value>
+  </data>
+  <data name="CalRejectedExplain" xml:space="preserve">
+    <value>Apple rejected the app-specific password. Enter a new one to renew the connection.</value>
+  </data>
+  <data name="CalReconnect" xml:space="preserve">
+    <value>Reconnect</value>
+  </data>
+  <data name="CalProblemThrottled" xml:space="preserve">
+    <value>iCloud asks for a pause. The sync continues later.</value>
+  </data>
+  <data name="CalProblemFailing" xml:space="preserve">
+    <value>Last sync failed: connection problem. It is tried again.</value>
+  </data>
+  <data name="CalDisconnect" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="CalDisconnectQuestion" xml:space="preserve">
+    <value>Disconnect the calendar?</value>
+  </data>
+  <data name="CalDisconnectExplain" xml:space="preserve">
+    <value>All events NoMorePaper made are deleted from the calendar.</value>
+  </data>
+  <data name="CalErrorAuth" xml:space="preserve">
+    <value>The Apple ID or password was not accepted. Use an app-specific password.</value>
+  </data>
+  <data name="CalErrorUnreachable" xml:space="preserve">
+    <value>iCloud cannot be reached. Please try again later.</value>
+  </data>
+  <data name="CalLoading" xml:space="preserve">
+    <value>Loading calendar …</value>
+  </data>
+  <data name="CalLoadError" xml:space="preserve">
+    <value>The calendar could not be loaded: {0}</value>
+  </data>
+  <data name="CalConnectedNote" xml:space="preserve">
+    <value>Calendar connected.</value>
+  </data>
+  <data name="CalDisconnectedNote" xml:space="preserve">
+    <value>Calendar disconnected.</value>
+  </data>
+  <data name="TokHeading" xml:space="preserve">
+    <value>Home Assistant</value>
+  </data>
+  <data name="TokIntro" xml:space="preserve">
+    <value>With an access key Home Assistant can read your deadlines. The key can only read and does not see private documents unless you allow it.</value>
+  </data>
+  <data name="TokCaption" xml:space="preserve">
+    <value>Access keys for Home Assistant</value>
+  </data>
+  <data name="TokColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="TokColCreated" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="TokColLastUsed" xml:space="preserve">
+    <value>Last used</value>
+  </data>
+  <data name="TokColPrivate" xml:space="preserve">
+    <value>Private deadlines</value>
+  </data>
+  <data name="TokColAction" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="TokNever" xml:space="preserve">
+    <value>never</value>
+  </data>
+  <data name="TokYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="TokNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="TokEmpty" xml:space="preserve">
+    <value>No access keys yet.</value>
+  </data>
+  <data name="TokRevoke" xml:space="preserve">
+    <value>Revoke</value>
+  </data>
+  <data name="TokRevokeFor" xml:space="preserve">
+    <value>Revoke key "{0}"</value>
+  </data>
+  <data name="TokNameLabel" xml:space="preserve">
+    <value>Name of the key</value>
+  </data>
+  <data name="TokNameHint" xml:space="preserve">
+    <value>e.g. hallway display</value>
+  </data>
+  <data name="TokIncludePrivate" xml:space="preserve">
+    <value>Also my private deadlines</value>
+  </data>
+  <data name="TokCreate" xml:space="preserve">
+    <value>Create new key</value>
+  </data>
+  <data name="TokCreatedHeading" xml:space="preserve">
+    <value>New access key</value>
+  </data>
+  <data name="TokCreatedWarning" xml:space="preserve">
+    <value>Copy the key now. It is shown only this once.</value>
+  </data>
+  <data name="TokSecretLabel" xml:space="preserve">
+    <value>Access key</value>
+  </data>
+  <data name="TokCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="TokCopied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="TokCopyFailed" xml:space="preserve">
+    <value>Copying did not work. Select the key and copy it by hand.</value>
+  </data>
+  <data name="TokRevokeQuestion" xml:space="preserve">
+    <value>Revoke the key "{0}"?</value>
+  </data>
+  <data name="TokRevokeExplain" xml:space="preserve">
+    <value>Home Assistant loses access at once.</value>
+  </data>
+  <data name="TokErrorLimit" xml:space="preserve">
+    <value>There are already as many keys as allowed. Revoke one first.</value>
+  </data>
+  <data name="TokErrorName" xml:space="preserve">
+    <value>Please enter a name of at most 60 characters.</value>
+  </data>
+  <data name="TokLoading" xml:space="preserve">
+    <value>Loading access keys …</value>
+  </data>
+  <data name="TokLoadError" xml:space="preserve">
+    <value>The access keys could not be loaded: {0}</value>
+  </data>
+  <data name="TokCreatedNote" xml:space="preserve">
+    <value>Access key created.</value>
+  </data>
+  <data name="TokRevokedNote" xml:space="preserve">
+    <value>Access key revoked.</value>
   </data>
 </root>

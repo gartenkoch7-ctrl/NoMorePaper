@@ -1,0 +1,7 @@
+# Applies to the Python of the Home Assistant integration (custom_components/, ha-integration/).
+target-version = "py313"
+line-length = 100
+src = ["."]
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "SIM"]

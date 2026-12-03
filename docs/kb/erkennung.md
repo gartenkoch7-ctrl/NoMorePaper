@@ -91,7 +91,10 @@ Gib jetzt das JSON aus. Übernimm für correspondent und documentType die Schrei
 
 ## Schema
 Ollama macht aus dem Schema eine Grammatik: Die Antwort hat genau diese Felder **in dieser Reihenfolge**.
-Typ-Listen mit `null`, `pattern`, `minItems`/`maxItems` und `enum` wurden von Ollama 0.40.16 angenommen.
+Typ-Listen mit `null`, `pattern`, `minItems`/`maxItems` und `enum` wurden von Ollama 0.40.16 angenommen. `maxLength` bei Zeichenketten hält Ollama 0.40.18 ein (geprüft in M5 mit erfundenem Text; die Fristen begrenzen damit `what`). Die Fristenstufe erlaubt
+`num_predict 800`: eine Frist mit allen Feldern und langem `what` kostet mit Ollamas Leerraum etwa 90 Tokens,
+fünf passen mit Reserve; eine abgeschnittene Antwort (`done_reason length`) scheitert bei Temperatur 0 in jedem
+Versuch gleich (Schätzung, nicht mit dem Standardmodell gemessen).
 
 ```json
 {
@@ -332,3 +335,8 @@ Typ-Listen mit `null`, `pattern`, `minItems`/`maxItems` und `enum` wurden von Ol
   als Code erprobt.
 - Zusammenfassung hart auf zwei Sätze begrenzen (geschätzt 5 s weniger) wurde nicht mehr gemessen.
 - `num_thread` weglassen wurde nicht gemessen.
+
+## Fristenstufe: Live-Messung (M5, 2026-12-03)
+- Modell `ministral-3:8b-instruct-2512-q4_K_M`, lokales Ollama 0.40.18, CPU; Testsatz `DeadlineLiveTests` (20 erfundene Dokumente, 16 erwartete Fristen).
+- **Erster Lauf:** 15 von 16 gefunden (94 %), aber 4 falsche (Ziel ≤ 2), Median 1,7 s je Dokument. Falsch waren: Lastschrift mit Fälligkeitstag (02), Ende der Mitgliedschaft nach bestätigter Kündigung (04), zusätzlich „Ablauf“ am Ende der Mindestlaufzeit (09), Paket-Abholfrist als „Termin“ statt „Sonstige“ (18).
+- **Prompt geschärft** (`DeadlinePrompt`: Lastschrift auch mit Fälligkeitstag keine Frist, Vertragsende nach Kündigung keine Frist, bei Mindestlaufzeit nur der Kündigungstag, Abholfrist = Sonstige). Danach **zwei Läufe hintereinander bestanden** (Ziel erreicht). Bei einem neuen Modell oder geänderten Prompt erneut messen: `NOMOREPAPER_TEST_OLLAMA=http://localhost:11434`.

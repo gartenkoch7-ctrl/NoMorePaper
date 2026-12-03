@@ -39,8 +39,13 @@ Ablauf und Status-Stufen: [KB ui-prozess.md](../../kb/ui-prozess.md). Stitch-Pro
 | 14 | Seiten bearbeiten (M4b) | `/dokumente/{id}/seiten` | [14-seiten-bearbeiten](14-seiten-bearbeiten/notizen.md) | umgesetzt (Abnahme offen: NVDA); Nachtrag P6 2026-11-24 |
 | 15 | Papierkorb (M4b) | `/papierkorb` | [15-papierkorb](15-papierkorb/notizen.md) | umgesetzt (Abnahme offen: NVDA); Nachtrag P6 2026-11-24 |
 | 16 | Fassungen im Viewer (M4b) | `/dokumente/{id}` | [16-fassungen](16-fassungen/notizen.md) | umgesetzt (Abnahme offen) |
+| 17 | Fristen (M5, Desktop + Mobil) | `/fristen` | [17-fristen](17-fristen/notizen.md) | umgesetzt (Abnahme offen); freigegeben 2026-12-02 |
+| 18 | Fristen-Einstellungen + iCloud-Kalender (M5) | `/fristen/einstellungen` | [18-fristen-einstellungen](18-fristen-einstellungen/notizen.md) | umgesetzt (Abnahme offen); freigegeben 2026-12-02 |
+| 19 | Startseite mit „Nächste Fristen“ + Seitenleiste „Fristen“ (M5, Nachtrag zu 05) | `/` | [19-startseite-fristen](19-startseite-fristen/notizen.md) | umgesetzt (Abnahme offen); freigegeben 2026-12-02 |
+| 20 | Viewer-Abschnitt „Fristen“ (M5, Nachtrag zu 03/16) | `/dokumente/{id}` | [20-viewer-fristen](20-viewer-fristen/notizen.md) | umgesetzt (Abnahme offen); freigegeben 2026-12-02 |
+| 21 | Konto v3 mit „Home Assistant“-Zugriffsschlüsseln (M5, Nachtrag zu 09) | `/konto` | [21-konto-v3](21-konto-v3/notizen.md) | umgesetzt (Abnahme offen); freigegeben 2026-12-02 |
 
-`code.html` von 05–16 wurde aus der Inline-Antwort von `download_file` übertragen (kein Direkt-Download
+`code.html` von 05–21 wurde aus der Inline-Antwort von `download_file` übertragen (kein Direkt-Download
 möglich, siehe KB [ui-prozess.md](../../kb/ui-prozess.md)); Tippfehler sind nicht ganz ausgeschlossen, Bild
 und Stitch bleiben maßgeblich. Start gibt es in Stitch 5×; gewählt `f4ee99bb…`, Gründe in
 [05-startseite/notizen.md](05-startseite/notizen.md). 07, 08 und 12–16 wurden als „… v2“, 10 als „… v3“ neu erzeugt (alte Screens

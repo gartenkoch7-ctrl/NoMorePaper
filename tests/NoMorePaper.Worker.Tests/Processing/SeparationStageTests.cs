@@ -29,7 +29,7 @@ public sealed class SeparationStageTests(PostgresFixture postgres)
         var id = await harness.AddQueuedDocumentAsync();
         harness.Separator.Behavior = _ => new SeparationAssessment([2], ["Stadtwerke München", "", "AOK Bayern"]);
 
-        Assert.Equal(3, await harness.ProcessAllAsync());
+        Assert.Equal(4, await harness.ProcessAllAsync()); // OCR, separation, recognition, deadlines
 
         var suggestion = (await harness.DocumentAsync(id)).SplitSuggestion!;
         Assert.Equal([new PageRange(1, 1), new PageRange(2, 2), new PageRange(3, 3)], suggestion.Parts);
@@ -46,7 +46,7 @@ public sealed class SeparationStageTests(PostgresFixture postgres)
         var id = await harness.AddQueuedDocumentAsync();
         harness.Separator.Behavior = FakeSeparationAssessor.Throws(new InvalidDataException("cut"));
 
-        Assert.Equal(3, await harness.ProcessAllAsync());
+        Assert.Equal(4, await harness.ProcessAllAsync()); // OCR, separation, recognition, deadlines
 
         Assert.Equal([new PageRange(1, 2), new PageRange(3, 3)], (await harness.DocumentAsync(id)).SplitSuggestion!.Parts);
         Assert.Single(harness.Recognizer.Requests);
@@ -59,7 +59,7 @@ public sealed class SeparationStageTests(PostgresFixture postgres)
         harness.Pages.Pages = [s_stack[0], s_stack[1]];
         var id = await harness.AddQueuedDocumentAsync();
 
-        Assert.Equal(3, await harness.ProcessAllAsync());
+        Assert.Equal(4, await harness.ProcessAllAsync()); // OCR, separation, recognition, deadlines
 
         Assert.Null((await harness.DocumentAsync(id)).SplitSuggestion);
         Assert.Equal(1, harness.Separator.Calls);

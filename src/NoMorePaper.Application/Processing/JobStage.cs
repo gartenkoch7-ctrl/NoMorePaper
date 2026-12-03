@@ -11,8 +11,8 @@ public enum JobStage
     Ocr,
 
     /// <summary>
-    /// Fields by the local LLM, after OCR; a failure for good only removes the job, the document stays
-    /// done without fields.
+    /// Fields by the local LLM, after OCR; after a failure for good the document stays done without fields
+    /// and the job moves on to <see cref="Deadlines"/> when its text was not looked at for deadlines yet.
     /// </summary>
     Recognition,
 
@@ -24,4 +24,10 @@ public enum JobStage
 
     /// <summary>Looks for documents in a multi-page scan (stack separation) with the local LLM, after OCR.</summary>
     Separation,
+
+    /// <summary>
+    /// Looks for deadlines with the local LLM, after recognition (M5, ADR-0028); also when the fields are
+    /// confirmed. A failure for good only removes the job, the document stays done.
+    /// </summary>
+    Deadlines,
 }

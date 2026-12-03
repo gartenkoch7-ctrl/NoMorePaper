@@ -1,0 +1,68 @@
+/* "Fristen" in the tab "Angaben" of the viewer (Stitch 20), M5 Spur A2. Reuses the entry and form styles of
+   deadlines.css; only the compact spacing and the add button live here. No outline rules (ADR-0026). */
+
+.dl-doc {
+    margin-top: var(--nmp-space-xl);
+}
+
+.dl-doc > h2 {
+    margin: 0 0 var(--nmp-space-md);
+}
+
+.dl-doc-empty {
+    margin: 0 0 var(--nmp-space-md);
+    color: var(--nmp-text-variant);
+}
+
+.dl-entry-compact {
+    padding: var(--nmp-space-md);
+}
+
+.dl-entry-compact .dl-date {
+    flex: 1 1 10rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+}
+
+.dl-entry-compact .dl-sentence {
+    font-size: 1rem;
+    line-height: 1.5rem;
+}
+
+.dl-entry-compact .dl-entry-foot {
+    margin-top: var(--nmp-space-md);
+}
+
+.dl-entry-compact .dl-actions {
+    flex: 1 1 100%;
+}
+
+.dl-doc-add {
+    margin-top: var(--nmp-space-md);
+}
+
+.dl-doc-add[aria-disabled="true"] {
+    border-color: var(--nmp-elevated-high);
+    background: var(--nmp-elevated-high);
+    color: var(--nmp-text-muted);
+    cursor: not-allowed;
+}
+
+/* The side column is narrow: the form fields stay in one column there. */
+.dl-doc .dl-form-fields {
+    grid-template-columns: 1fr;
+}
+
+.dl-doc .dl-form {
+    padding: var(--nmp-space-md);
+    background: var(--nmp-surface-container);
+    border-radius: var(--nmp-radius-lg);
+}
+
+/* While the "already there?" question is open the form is read-only: the answer must send what was asked about. */
+.dl-doc-lock {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}

@@ -65,6 +65,16 @@ Blöcke M4b ([Detailplan](../plan/features/m4b-scan-bearbeitung-detail.md)), bel
 
 Block der Startseite (M4u Spur E): Web.Client 4950–4999 (Startseite).
 
+Blöcke M5 ([Detailplan](../plan/features/m5-fristen-kalender-ha-detail.md)), reserviert in Schritt 0:
+- Server 1800–1849 (Fristen, `DeadlinesLog`), 1850–1879 (Kalender, `CalendarLog`), 1900–1949 (Token und `/api/v1`,
+  `IntegrationLog`).
+- Worker 2700–2749 (Kalender-Abgleich, `CalendarSyncLog`), 2750–2769 (Fristen-Bestand, `DeadlineBacklogLog`).
+- Infrastructure 3050–3099 (3051 App-Adresse `LinksLog`; CalDAV `CalDavLog` ab 3052), 3450–3469 (LLM-Prüfung der Fristen,
+  `DeadlineAssessorLog`).
+- Web.Client 4050–4099 (Fristen, Start, Viewer), 4150–4179 (Kalender-Abschnitt), 4250–4279 (Zugriffsschlüssel).
+- Application 5800–5829 (Stufe `Deadlines`, `DeadlineStageLog`), 5830–5869 (Fristen, `DeadlineLog`), 5900–5949 (Kalender),
+  5950–5979 (Token).
+
 ## Katalog
 
 ### Log-Ereignisse
@@ -100,6 +110,15 @@ Block der Startseite (M4u Spur E): Web.Client 4950–4999 (Startseite).
 | 1700 | Debug | `Server/Trash/TrashLog` | Papierkorb aufgelistet: Anzahl Einträge |
 | 1701 | Information | `Server/Trash/TrashLog` | Papierkorb-Anfrage beantwortet: Aktion, Eintrag-Id, Ergebnis |
 | 1702 | Information | `Server/Trash/TrashLog` | Papierkorb geleert: Anzahl Einträge endgültig entfernt |
+| 1800 | Debug | `Server/Deadlines/DeadlinesLog` | Fristen aufgelistet: Umfang (`open`, `with-done`, `upcoming`, `document`), Anzahl Einträge |
+| 1801 | Information | `Server/Deadlines/DeadlinesLog` | Fristenanfrage beantwortet: Aktion (`add`, `change`, `confirm`, `dismiss`, `done`, `reopen`), Frist- bzw. Dokument-Id, Ergebnis |
+| 1802 | Information | `Server/Deadlines/DeadlinesLog` | Anfrage zu den Fristarten beantwortet: Aktion, Ergebnis |
+| 1850 | Debug | `Server/Calendar/CalendarLog` | Kalender verbinden beantwortet: Ergebnis (`Connected`, `InvalidAppleId`, `InvalidPassword`, `AuthRefused`, `Unreachable`, `AccountGone`); nie Apple-ID oder Passwort |
+| 1851 | Debug | `Server/Calendar/CalendarLog` | Kalender trennen beantwortet: Ergebnis (`Disconnected`, `NotConnected`, `Unreachable` = 502, `AccountGone`) |
+| 1852 | Debug | `Server/Calendar/CalendarLog` | Kalender verbinden abgelehnt: Inhalt der Anfrage leer (`null`); unlesbares JSON lehnt schon das Framework mit 400 ab, ohne dieses Ereignis |
+| 1900 | Warning | `Server/Integration/IntegrationLog` | Anfrage an `/api/v1` abgelehnt: Grund (`other-scheme`, `malformed`, `unknown`); nie das Token. Zähler `nomorepaper.api_tokens.rejected` |
+| 1901 | Debug | `Server/Integration/IntegrationLog` | Anfrage an `/api/v1` angenommen: Konto-Id und Schlüssel-Id |
+| 1902 | Information | `Server/Integration/IntegrationLog` | Anfrage an `/api/v1` ohne `Authorization`-Header abgelehnt (Browser oder vergessene Einstellung, Grund `missing` im Zähler) |
 | 2000 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat gestartet, Intervall in s |
 | 2001 | Warning | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nicht geschrieben (nur der erste Fehler eines Ausfalls) |
 | 2002 | Information | `Worker/Heartbeat/HeartbeatLog` | Heartbeat nach einem Ausfall wieder geschrieben |
@@ -131,9 +150,28 @@ Block der Startseite (M4u Spur E): Web.Client 4950–4999 (Startseite).
 | 2500 | Information | `Worker/Trash/TrashPurgerLog` | Endgültiges Löschen gestartet: Intervall in h |
 | 2501 | Information | `Worker/Trash/TrashPurgerLog` | Endgültiges Löschen gelaufen: Anzahl Einträge, Dauer in ms |
 | 2502 | Error | `Worker/Trash/TrashPurgerLog` | Endgültiges Löschen fehlgeschlagen: Ausnahmetyp; nächster Lauf zum nächsten Termin |
+| 2700 | Information | `Worker/Calendar/CalendarSyncLog` | Kalender-Abgleich gestartet: Intervall in min (5) |
+| 2702 | Error | `Worker/Calendar/CalendarSyncLog` | Lauf des Kalender-Abgleichs fehlgeschlagen (nur Ausnahmetyp, z. B. Datenbank nicht erreichbar); nächster Lauf im Takt, der Worker läuft weiter |
+| 2750 | Information | `Worker/Deadlines/DeadlineBacklogLog` | Fristen-Bestand eingereiht (einmal je Worker-Start): Anzahl Dokumente der letzten 12 Monate |
+| 2751 | Warning | `Worker/Deadlines/DeadlineBacklogLog` | Fristen-Bestand nicht einreihbar (nur Ausnahmetyp); nächster Versuch in s |
 | 3000 | Information | `Infrastructure/Persistence/PersistenceLog` | Migration beginnt, Anzahl bekannter Migrationen |
 | 3001 | Information | `Infrastructure/Persistence/PersistenceLog` | Schema aktuell, Dauer in ms |
 | 3002 | Error | `Infrastructure/Persistence/PersistenceLog` | Migration fehlgeschlagen |
+| 3051 | Warning | `Infrastructure/Links/LinksLog` | App-Adresse `NoMorePaper:PublicUrl` fehlt (`missing`) oder ist keine gültige https-Adresse (`invalid`); Termine und `/api/v1` ohne Link. Einmal je Prozessstart, nie die Adresse selbst |
+| 3052 | Information | `Infrastructure/Calendar/CalDavLog` | Eigener Kalender „NoMorePaper“ unter den Kalendern gefunden: Anzahl Kalender (nie Namen oder Adressen) |
+| 3053 | Information | `Infrastructure/Calendar/CalDavLog` | Eigenen Kalender angelegt (`MKCALENDAR`) |
+| 3054 | Warning | `Infrastructure/Calendar/CalDavLog` | Anlegen des Kalenders abgelehnt: HTTP-Status; er muss auf einem Gerät angelegt werden |
+| 3055 | Warning | `Infrastructure/Calendar/CalDavLog` | iCloud hat die Zugangsdaten abgelehnt (401/403): Vorgang |
+| 3056 | Warning | `Infrastructure/Calendar/CalDavLog` | iCloud bittet um Pause (429/503): Status, Vorgang, `Retry-After` in s (wird gelesen und geloggt, die Pause im Abgleich ist fest 30 min) |
+| 3057 | Warning | `Infrastructure/Calendar/CalDavLog` | Unerwartete Antwort: Vorgang, Grund, HTTP-Status |
+| 3058 | Warning | `Infrastructure/Calendar/CalDavLog` | iCloud nicht erreichbar: Vorgang, Ausnahmetyp |
+| 3059 | Warning | `Infrastructure/Calendar/CalDavLog` | Zeitlimit überschritten: Vorgang, Limit in s (30) |
+| 3060 | Warning | `Infrastructure/Calendar/CalDavLog` | Fehler auf der Seite von iCloud (5xx): Status, Vorgang |
+| 3061 | Warning | `Infrastructure/Calendar/CalDavLog` | Eine Adresse außerhalb des Kalenderdienstes (nicht https oder fremde Domain) wurde nicht benutzt: Vorgang, Grund (`scheme`, `host`); die Zugangsdaten gingen nicht dorthin |
+| 3062 | Debug | `Infrastructure/Calendar/CalDavLog` | Termin geschrieben: Bedingung (`New`, `Matching`, `Always`), HTTP-Status |
+| 3063 | Information | `Infrastructure/Calendar/CalDavLog` | Schreiben verweigert (412): der Termin wurde im Kalender geändert oder war schon da; der Abgleich schreibt ohne Bedingung über |
+| 3064 | Debug | `Infrastructure/Calendar/CalDavLog` | Termin gelöscht: HTTP-Status |
+| 3065 | Debug | `Infrastructure/Calendar/CalDavLog` | Versionen der Termine gelistet (`REPORT`): Anzahl |
 | 3100 | Information | `Infrastructure/Documents/DocumentStorageLog` | Datei gespeichert: Art, Dokument-Id, Bereich (`inbox`/`archive`), Größe in Bytes |
 | 3101 | Warning | `Infrastructure/Documents/DocumentStorageLog` | Speichern fehlgeschlagen (nur Ausnahmetyp, keine Meldung mit Pfad); die halbe Datei wurde verworfen |
 | 3102 | Information | `Infrastructure/Documents/DocumentStorageLog` | Original vom Eingang ins Archiv verschoben |
@@ -152,6 +190,8 @@ Block der Startseite (M4u Spur E): Web.Client 4950–4999 (Startseite).
 | 3400 | Information | `Infrastructure/Composition/KeyRingCertificateGuard` | Schlüsselring mit Zertifikat verschlüsselt, Fingerabdruck (kein Geheimnis) |
 | 3401 | Warning | `Infrastructure/Composition/KeyRingCertificateGuard` | Kein Zertifikat konfiguriert, Schlüsselring unverschlüsselt (nur Development) |
 | 3410 | Warning | `Infrastructure/Composition/UnencryptedKeyRevocation` | Unverschlüsselte Schlüssel von vor dem Zertifikat (vor M2) widerrufen: Anzahl; alle Sitzungen enden einmal |
+| 3450 | Information | `Infrastructure/Recognition/DeadlineAssessorLog` | Modell hat die Ausschnitte nach Fristen gelesen: Länge der Ausschnitte (Zeichen), Prompt-Tokens, Dauer in ms, Zahl der Fristen |
+| 3451 | Information | `Infrastructure/Processing/DeadlineQueueLog` | Eine Bearbeitung hat die Fristenstufe des Dokuments übernommen (Id); ein laufender Versuch verliert seinen Anspruch |
 | 3520 | Information | `Infrastructure/Recognition/OllamaLog` | Modell hat geantwortet: Dauer in ms, Tokens der Anfrage und der Antwort, Ladezeit des Modells in ms |
 | 3521 | Warning | `Infrastructure/Recognition/OllamaLog` | Antwort des Modells unbrauchbar: Grund (`done-reason-length`, `done-reason-other`, `no-content`, `invalid-response`) |
 | 3522 | Warning | `Infrastructure/Recognition/OllamaLog` | LLM-Dienst antwortete mit HTTP-Status (nur der Statuscode, nie der Text) |
@@ -208,6 +248,27 @@ Block der Startseite (M4u Spur E): Web.Client 4950–4999 (Startseite).
 | 4001 | Warning | `Web.Client/Telemetry/WebClientLog` | Gespeicherte Sprache wird nicht unterstützt, Standard wird genommen |
 | 4002 | Warning | `Web.Client/Telemetry/WebClientLog` | Sprachpräferenz nicht lesbar oder nicht speicherbar |
 | 4003 | Information | `Web.Client/Telemetry/WebClientLog` | Sprachwechsel angefordert |
+| 4050 | Debug | `Web.Client/Deadlines/DeadlinesLog` | Seite „Fristen“ geladen: Anzahl offene, Anzahl erledigte |
+| 4051 | Information | `Web.Client/Deadlines/DeadlinesLog` | Frist bestätigt |
+| 4052 | Information | `Web.Client/Deadlines/DeadlinesLog` | Frist verworfen |
+| 4053 | Information | `Web.Client/Deadlines/DeadlinesLog` | Frist erledigt |
+| 4054 | Information | `Web.Client/Deadlines/DeadlinesLog` | Frist wieder geöffnet |
+| 4055 | Information | `Web.Client/Deadlines/DeadlinesLog` | Frist geändert: Art (`Payment`, `Appointment`, …) |
+| 4056 | Warning | `Web.Client/Deadlines/DeadlinesLog` | Aktion an einer Frist fehlgeschlagen: Aktion (`confirm`, `dismiss`, `done`, `reopen`, `edit`); Status steht in 4790 |
+| 4057 | Information | `Web.Client/Deadlines/DeadlinesLog` | Aktion an einer Frist mit 409 abgelehnt (Dokument geändert oder in Bearbeitung); Liste neu geladen: Aktion |
+| 4058 | Debug | `Web.Client/Deadlines/DeadlinesLog` | Schalter „Erledigte zeigen“ umgestellt: `true`/`false` |
+| 4059 | Debug | `Web.Client/Deadlines/DeadlinesLog` | Fristformular nicht gesendet, Pflichtfeld fehlt: Feld (`date`) |
+| 4060 | Debug | `Web.Client/Deadlines/DeadlinesLog` | Fristarten-Einstellungen geladen: Anzahl Arten |
+| 4061 | Information | `Web.Client/Deadlines/DeadlinesLog` | Fristarten-Einstellungen gespeichert: Anzahl `Automatic`, Anzahl `Never` |
+| 4062 | Warning | `Web.Client/Deadlines/DeadlinesLog` | Fristarten-Einstellungen nicht gespeichert: Grund (`invalid-lead`, `refused`) |
+| 4063 | Debug | `Web.Client/Deadlines/DeadlinesLog` | Karte „Nächste Fristen“ der Startseite geladen: Anzahl gezeigt, Anzahl überfällig |
+| 4064 | Warning | `Web.Client/Deadlines/DeadlinesLog` | Karte „Nächste Fristen“ nicht geladen; Status steht in 4790 |
+| 4065 | Debug | `Web.Client/Deadlines/DeadlinesLog` | Fristen eines Dokuments im Viewer geladen: Anzahl |
+| 4066 | Information | `Web.Client/Deadlines/DeadlinesLog` | Frist im Viewer von Hand hinzugefügt: Art |
+| 4067 | Warning | `Web.Client/Deadlines/DeadlinesLog` | Frist im Viewer nicht hinzugefügt: Konflikt (`true` bei 409); Status steht in 4790 |
+| 4068 | Warning | `Web.Client/Deadlines/DeadlinesLog` | Fristen eines Dokuments im Viewer nicht geladen; Status steht in 4790 |
+| 4069 | Information | `Web.Client/Deadlines/DeadlinesLog` | Handfrist im Viewer ähnelt einer erkannten: Rückfrage gestellt |
+| 4070 | Information | `Web.Client/Deadlines/DeadlinesLog` | Handfrist im Viewer war die erkannte: stattdessen bestätigt |
 | 4100 | Information | `Web.Client/Documents/DocumentsLog` | Upload gestartet (Größe in Bytes) |
 | 4101 | Information | `Web.Client/Documents/DocumentsLog` | Upload vom Server angenommen |
 | 4102 | Warning | `Web.Client/Documents/DocumentsLog` | Upload abgelehnt (Grund: `empty`, `too-large`, `duplicate`) |
@@ -221,6 +282,12 @@ Block der Startseite (M4u Spur E): Web.Client 4950–4999 (Startseite).
 | 4110 | Debug | `Web.Client/Documents/DocumentsLog` | Zähler der Dokumentliste geladen (Treffer, Anzahl Arten; Fehler: 4103/4104 mit Vorgang `counts`) |
 | 4111 | Debug | `Web.Client/Documents/DocumentsLog` | Dokumentliste blättert (Seite, Zeilen pro Seite) |
 | 4112 | Information | `Web.Client/Documents/DocumentsLog` | Dokumentliste auf Tabelle oder Kacheln umgeschaltet (`table`/`tiles`) |
+| 4150 | Debug | `Web.Client/Calendar/CalendarSectionLog` | Abschnitt „iCloud-Kalender“ geladen: Status (`NotConnected`, `Ok`, `AuthFailed`, `Throttled`, `Failing`); Fehler: 4790/4791 mit Vorgang `calendar` |
+| 4151 | Information | `Web.Client/Calendar/CalendarSectionLog` | Kalender verbunden |
+| 4152 | Debug | `Web.Client/Calendar/CalendarSectionLog` | Kalender nicht verbunden: abgelehntes Feld (`appleId`, `appPassword`, `none`); Status steht in 4790/4791 mit Vorgang `calendar-connect` |
+| 4153 | Debug | `Web.Client/Calendar/CalendarSectionLog` | Kalender nicht verbunden, Pflichtfeld leer: Feld (`apple-id`, `password`); nichts gesendet |
+| 4154 | Information | `Web.Client/Calendar/CalendarSectionLog` | Kalender getrennt |
+| 4155 | Debug | `Web.Client/Calendar/CalendarSectionLog` | Kalender nicht getrennt; Status steht in 4790/4791 mit Vorgang `calendar-disconnect` |
 | 4200 | Information | `Web.Client/Viewer/ViewerLog` | Viewer hat ein Dokument geöffnet (Seitenzahl, Renderer `webgl2`/`fallback`) |
 | 4201 | Warning | `Web.Client/Viewer/ViewerLog` | WebGL2 nicht nutzbar, Rückfall auf den CSS-Filter (Grund: `no-webgl2`, `shader-error`, `context-lost`, `restore-failed`) |
 | 4202 | Debug | `Web.Client/Viewer/ViewerLog` | sichtbarer Ausschnitt einer Seite gerendert (Dauer in ms, gerundet) |
@@ -239,6 +306,13 @@ Block der Startseite (M4u Spur E): Web.Client 4950–4999 (Startseite).
 | 4215 | Warning | `Web.Client/Viewer/ViewerLog` | Kopieren des erkannten Textes ging nicht: Ausnahmetyp |
 | 4216 | Information | `Web.Client/Viewer/ViewerLog` | Vollbild des Viewers umgeschaltet: `on` oder `off` |
 | 4217 | Warning | `Web.Client/Viewer/ViewerLog` | Vollbild des Viewers fehlgeschlagen: Fehlertyp |
+| 4250 | Information | `Web.Client/Accounts/ApiTokensLog` | Zugriffsschlüssel geladen: Anzahl |
+| 4251 | Information | `Web.Client/Accounts/ApiTokensLog` | Zugriffsschlüssel erstellt: mit privaten Fristen `true`/`false` (nie Schlüssel oder Name) |
+| 4252 | Information | `Web.Client/Accounts/ApiTokensLog` | Zugriffsschlüssel widerrufen |
+| 4253 | Warning | `Web.Client/Accounts/ApiTokensLog` | Aufruf an den Zugriffsschlüsseln fehlgeschlagen: Vorgang (`list`, `create`, `revoke`); Status steht in 4790 |
+| 4254 | Debug | `Web.Client/Accounts/ApiTokensLog` | Schlüssel in die Zwischenablage kopiert |
+| 4255 | Warning | `Web.Client/Accounts/ApiTokensLog` | Kopieren des Schlüssels fehlgeschlagen (Ausnahmetyp) |
+| 4256 | Debug | `Web.Client/Accounts/ApiTokensLog` | Einmalanzeige des Schlüssels verworfen, weil ein anderer Schlüssel erfolgreich widerrufen wurde |
 | 4300 | Information | `Web.Client/Editing/PageEditorLog` | Seiten bearbeiten geladen: Seitenzahl |
 | 4301 | Information | `Web.Client/Editing/PageEditorLog` | Seiten bearbeiten gespeichert: Schritte, Teile |
 | 4302 | Information | `Web.Client/Editing/PageEditorLog` | Anhängen eines Dokuments angefordert |
@@ -293,7 +367,7 @@ Block der Startseite (M4u Spur E): Web.Client 4950–4999 (Startseite).
 | 4720 | Information | `Web.Client/Pages/MailSettingsLog` | Seite „Mail-Eingang“ geladen: ob ein Passwort gespeichert ist |
 | 4721 | Information | `Web.Client/Pages/MailSettingsLog` | Postfach gespeichert: ob ein neues Passwort dabei war |
 | 4722 | Information | `Web.Client/Pages/MailSettingsLog` | Verbindung getestet: ob die Anmeldung klappte |
-| 4790 | Warning | `Web.Client/Inputs/InputsLog` | Aufruf der Eingangs-/Einstellungs-API fehlgeschlagen: Vorgang (`preferences`, `save-preferences`, `inputs`, `owner-check`, `hand-over`, `mail-settings`, `save-mail-settings`, `test-mail-settings`), HTTP-Status |
+| 4790 | Warning | `Web.Client/Inputs/InputsLog` | Aufruf der Eingangs-/Einstellungs-API fehlgeschlagen: Vorgang (`preferences`, `save-preferences`, `inputs`, `owner-check`, `hand-over`, `mail-settings`, `save-mail-settings`, `test-mail-settings`; Fristen (`DeadlinesApi`): `deadlines`, `deadlines-upcoming`, `deadlines-document`, `deadline-add`, `deadline-confirm`, `deadline-dismiss`, `deadline-done`, `deadline-reopen`, `deadline-change`, `deadline-kinds`, `deadline-kinds-save`; Zugriffsschlüssel (`ApiTokensApi`): `api-tokens`, `api-token-create`, `api-token-revoke`), HTTP-Status |
 | 4791 | Warning | `Web.Client/Inputs/InputsLog` | Eingangs-/Einstellungs-API nicht erreichbar: Vorgang, Ausnahmetyp |
 | 4800 | Debug | `Web.Client/Trash/TrashLog` | Papierkorb geladen: Anzahl Einträge |
 | 4801 | Information | `Web.Client/Trash/TrashLog` | Papierkorb-Eintrag wiederhergestellt |
@@ -325,6 +399,7 @@ Block der Startseite (M4u Spur E): Web.Client 4950–4999 (Startseite).
 | 5112 | Information | `Application/Accounts/AccountsLog` | Hinweis auf Zurücksetzen durch den Verwalter bestätigt: Konto-Id |
 | 5113 | Warning | `Application/Accounts/AccountsLog` | Änderung abgelehnt, weil das angemeldete Konto entfernt wurde (Cookie noch nicht geprüft): Konto-Id, Vorgang (`upload`, `set-privacy`, `change-password`, `acknowledge-reset`, `edit-fields`, `confirm`, `set-editors`, `keep-duplicate`, `delete-duplicate`, `create-entry`, `rename-entry`, `merge-entries`) |
 | 5114 | Information | `Application/Accounts/AccountsLog` | Einstellung „Nach dem Bearbeiten behalten“ geändert: Konto-Id, Fassungsregel (`VersionPolicy`: `KeepBoth`, `EditedOnly`, `OriginalOnly`) |
+| 5115 | Warning | `Application/Accounts/AccountsLog` | Mitglied entfernt, obwohl sein iCloud-Kalender nicht getrennt werden konnte (M5; nur nach gelungenem Löschen des Kontos, direkt vor 5104): Konto-Id des Verwalters, Id des Mitglieds, Grund (`unreachable` = Netz/Drosselung, `timeout` = Zeitbudget von 20 s verbraucht (zählt ab Beginn des Trennens, bricht aber nur iCloud-Anfragen ab), `reconnected` = das Mitglied hat dreimal während des Trennens neu verbunden, sonst Ausnahmetyp), Anzahl gemerkter Termine, die höchstens im Kalender bleiben (ein abgebrochener Durchgang behält schon gelöschte gemerkt; `(null)`, wenn nicht zählbar). Entfernen hat Vorrang; das Löschen des Kontos nimmt Verbindung und gemerkte Termine mit. Bei Netz/Drosselung steht vorher 5920; gelingt das Trennen, steht statt 5115 nur 5919 (beide mit der Id des Mitglieds) |
 | 5120 | Information | `Application/Documents/DocumentPrivacyLog` | Besitzer hat „privat“ umgestellt: Dokument-Id, neuer Wert, Konto-Id |
 | 5200 | Information | `Application/Recognition/RecognitionLog` | Erkennung beginnt: Dokument-Id, Versuch Nr. |
 | 5201 | Information | `Application/Recognition/RecognitionLog` | Dokument erkannt: Dauer in ms, Anzahl Beispiele, Anzahl von den Prüfungen verworfener Werte |
@@ -414,6 +489,53 @@ Block der Startseite (M4u Spur E): Web.Client 4950–4999 (Startseite).
 | 5708 | Error | `Application/Separation/SeparationLog` | Ergebnis der Trennung nicht speicherbar: Ausnahmetyp |
 | 5710 | Information | `Application/Separation/SeparationLog` | Konto hat den Trennvorschlag angenommen: Konto-Id, Dokument-Id, Teile |
 | 5711 | Information | `Application/Separation/SeparationLog` | Konto hat den Trennvorschlag verworfen: Konto-Id, Dokument-Id |
+| 5800 | Information | `Application/Deadlines/DeadlineStageLog` | Fristensuche beginnt: Dokument-Id, Versuch |
+| 5801 | Information | `Application/Deadlines/DeadlineStageLog` | Fristen gefunden: Dokument-Id, Anzahl, Dauer in ms, Zahl der von den Prüfungen verworfenen Werte |
+| 5802 | Information | `Application/Deadlines/DeadlineStageLog` | Kein Signalwort mit Datum; das LLM wurde nicht gefragt: Dokument-Id |
+| 5803 | Information | `Application/Deadlines/DeadlineStageLog` | Fristenstufe übersprungen: Dokument-Id, Grund (`no-owner`/`no-text`) |
+| 5804 | Debug | `Application/Deadlines/DeadlineStageLog` | Wert einer erkannten Frist verworfen, der Text belegt ihn nicht: Feld (`kind`/`date`/`past`/`time`/`amount`), Dokument-Id |
+| 5805 | Warning | `Application/Deadlines/DeadlineStageLog` | LLM beschäftigt; Fristen warten auf den nächsten Anspruch: Dokument-Id, zurückgegeben (ja/nein) |
+| 5806 | Warning | `Application/Deadlines/DeadlineStageLog` | Fristenversuch fehlgeschlagen: Versuch, Dokument-Id, technischer Grund (Ausnahmetyp, bei `RecognitionException` mit festem Text wie HTTP-Status), nächster Versuch |
+| 5807 | Warning | `Application/Deadlines/DeadlineStageLog` | Fristenstufe nach dem letzten Versuch aufgegeben; das Dokument bleibt fertig |
+| 5808 | Warning | `Application/Deadlines/DeadlineStageLog` | Fristenversuch hat den Anspruch verloren; Ergebnis verworfen |
+| 5809 | Error | `Application/Deadlines/DeadlineStageLog` | Ergebnis der Fristenstufe nicht speicherbar: Ausnahmetyp; der Auftrag läuft nach Ablauf der Sperre erneut |
+| 5830 | Information | `Application/Deadlines/DeadlineLog` | Frist bestätigt: Frist-, Dokument-, Konto-Id |
+| 5831 | Information | `Application/Deadlines/DeadlineLog` | Frist verworfen: Frist-, Dokument-, Konto-Id |
+| 5832 | Information | `Application/Deadlines/DeadlineLog` | Frist erledigt: Frist-, Dokument-, Konto-Id |
+| 5833 | Information | `Application/Deadlines/DeadlineLog` | Frist wieder geöffnet: Frist-, Dokument-, Konto-Id |
+| 5834 | Information | `Application/Deadlines/DeadlineLog` | Frist geändert: Frist-, Dokument-, Konto-Id, Art (nie Text, Datum, Betrag) |
+| 5835 | Information | `Application/Deadlines/DeadlineLog` | Frist von Hand angelegt: Frist-, Dokument-, Konto-Id, Art |
+| 5836 | Warning | `Application/Deadlines/DeadlineLog` | Friständerung abgelehnt: Konto-Id, Ergebnis (`NotFound`, `Invalid`, `Conflict`), Aktion, Frist-Id (leer beim Anlegen); ein unsichtbares oder nicht bearbeitbares Dokument meldet `DocumentChangeGuard` mit der Dokument-Id (Klassifizierungs-Ereignis) |
+| 5837 | Information | `Application/Deadlines/DeadlineLog` | Fristarten eines Kontos gespeichert: Konto-Id, Anzahl Arten |
+| 5838 | Warning | `Application/Deadlines/DeadlineLog` | Änderung der Fristarten abgelehnt: Konto-Id, Ergebnis |
+| 5839 | Information | `Application/Deadlines/DeadlineLog` | Frist von Hand angelegt, die das Dokument genau so schon automatisch erkannt offen hat (gleiche Art, Datum, Uhrzeit und Beschreibung): statt einer zweiten wurde die erkannte bestätigt; Frist-, Dokument-, Konto-Id, Art |
+| 5900 | Debug | `Application/Calendar/CalendarSyncLog` | Abgleich eines Kontos beginnt: Konto-Id, ob die Versionen verglichen werden (täglich) |
+| 5901 | Information/Debug | `Application/Calendar/CalendarSyncLog` | Kalender eines Kontos abgeglichen: Konto-Id, geschrieben, gelöscht, unverändert, Dauer in ms (Information nur, wenn etwas geschrieben oder gelöscht wurde; der Abgleich läuft alle 5 min). Auch wenn Termine übersprungen wurden (dann folgt 5903) oder die Verbindung erst beim Festhalten des Ergebnisses als getrennt erkannt wird (dann folgt 5907); fällt die Trennung schon beim Schreiben oder vor dem Löschen auf, steht nur 5907; ein übersprungener Termin wird im nächsten Lauf wieder versucht. Wurde er beim täglichen Vergleich übersprungen, gilt der Vergleich als nicht erledigt: Dann vergleicht jeder Lauf die Versionen, bis alle Termine angenommen sind |
+| 5902 | Debug | `Application/Calendar/CalendarSyncLog` | Kalender nicht abgeglichen: Konto-Id, Status (`AuthFailed` bis zur neuen Eingabe, `Throttled` 30 min ab der letzten Meldung) |
+| 5903 | Warning | `Application/Calendar/CalendarSyncLog` | Abgleich eines Kontos fehlgeschlagen: Konto-Id, Problemwort (`auth`/`refused`/`conflict`/`throttled`/`no-calendar`/`network`/`protocol`/`secret`/`host`), neuer Status; ist die Verbindung inzwischen getrennt oder neu verbunden, statt dessen 5907 |
+| 5904 | Warning | `Application/Calendar/CalendarSyncLog` | Gespeicherte Kalender-Zugangsdaten nicht lesbar (Schlüssel verloren oder Daten beschädigt): Konto-Id; Status `AuthFailed`, Problem `secret` |
+| 5905 | Error | `Application/Calendar/CalendarSyncLog` | Host kann keine Termine schreiben (Zeitzone unbekannt): Ausnahmetyp; Status `Failing`, Problem `host`; nach dem Beheben den Worker neu starten (die Zeitzone wird nur einmal je Prozess gesucht) |
+| 5906 | Information | `Application/Calendar/CalendarSyncLog` | Kalender unter neuer Adresse gefunden: Konto-Id. Anderer Pfad (gelöscht und neu angelegt): die alten Termine werden, soweit möglich, aus dem alten Kalender genommen und alle neu geschrieben. Gleicher Pfad auf anderem iCloud-Host: die Termine bleiben, nur ihre Adressen wechseln den Host; der nächste Lauf vergleicht die Versionen |
+| 5907 | Information | `Application/Calendar/CalendarSyncLog` | Kalender während des Abgleichs getrennt oder ein anderer verbunden: Konto-Id; ein noch nicht geschriebener Termin wird nicht geschrieben, ein gerade geschriebener wieder gelöscht |
+| 5908 | Debug | `Application/Calendar/CalendarSyncLog` | Termin im Kalender nicht wie erwartet (412, oder 404 beim Ändern eines Termins, der auf einem Gerät gelöscht wurde): Konto-Id; er wird überschrieben |
+| 5909 | Debug | `Application/Calendar/CalendarSyncLog` | Abgleich aller Konten fertig: Konten, abgeglichen, fehlgeschlagen, Dauer in ms |
+| 5910 | Error | `Application/Calendar/CalendarSyncLog` | Abgleich eines Kontos mit Ausnahme abgebrochen: Konto-Id, Ausnahmetyp; die anderen Konten laufen weiter. Die Verbindung bekommt, wenn möglich, Status `Failing`, Problem `internal` (ein Konto mit `AuthFailed` wird gar nicht erst abgeglichen) |
+| 5911 | Information | `Application/Calendar/CalendarSyncLog` | Täglicher Vergleich: Anzahl im Kalender fehlender oder geänderter Termine, Konto-Id; sie werden neu geschrieben |
+| 5912 | Debug | `Application/Calendar/CalendarSyncLog` | Kalender hat einen Termin nicht angenommen oder den täglichen Versionsvergleich nicht beantwortet: Konto-Id, Aktion (`put`/`delete`/`report`; bei `report` laufen Schreiben und Löschen ohne Vergleich weiter, der Vergleich bleibt fällig), Problem (`CalendarProblem`: `Refused` = 403/507, `Protocol` = andere Antwort, `NoCalendar` = 404/409 eines Termins, während der Kalender antwortet); die anderen laufen weiter, am Ende 5903 mit dem ersten Problemwort (`refused`/`protocol`), der Termin wird im nächsten Lauf wieder versucht |
+| 5913 | Warning | `Application/Calendar/CalendarSyncLog` | Termin, der während des Trennens geschrieben wurde, nicht wieder löschbar: Konto-Id, Problem (`CalendarProblem`); er bleibt im alten Kalender |
+| 5916 | Information | `Application/Calendar/CalendarConnectLog` | Kalender verbunden (iCloud hat die Zugangsdaten angenommen, beide verschlüsselt gespeichert): Konto-Id; nie Apple-ID, Passwort oder Kalenderadresse |
+| 5917 | Information | `Application/Calendar/CalendarConnectLog` | Kalender verbinden fehlgeschlagen, nichts gespeichert: Konto-Id, Problem (`CalendarProblem`; `Auth` → Feld Passwort, alles andere → „nicht erreichbar“ am Feld Apple-ID) |
+| 5918 | Debug | `Application/Calendar/CalendarConnectLog` | Kalender verbinden abgelehnt, ohne iCloud zu fragen: Apple-ID oder Passwort leer oder zu lang (254/128 Zeichen); Konto-Id, Ergebnis (`InvalidAppleId`/`InvalidPassword`) |
+| 5919 | Information/Warning | `Application/Calendar/CalendarConnectLog` | Kalender getrennt, Verbindung und gemerkte Termine entfernt: Konto-Id, Anzahl gelöschter Termine, Anzahl im Kalender gebliebener (Warning, wenn > 0; auch Termine, die ein laufender Abgleich nach drei Durchgängen noch schrieb). Vorgemerkte, nie geschriebene Termine zählen nicht. Die Verbindung geht erst, wenn kein neu gemerkter Termin mehr da ist (Zeilensperre gegen den Abgleich); wurde inzwischen neu verbunden (anderer Tab), bleibt die neue Verbindung und es gibt kein 5919. Auch beim Entfernen eines Mitglieds durch den Verwalter (Konto-Id = Mitglied) |
+| 5920 | Warning | `Application/Calendar/CalendarConnectLog` | Trennen verschoben, iCloud nicht erreichbar (`Network`/`Throttled`): Konto-Id, Problem; die Verbindung bleibt, damit die Termine später noch gelöscht werden können; auch die in diesem Durchgang schon gelöschten bleiben gemerkt (der nächste Versuch findet sie mit 404; der tägliche Vergleich 5911 kann sie bis dahin wieder anlegen). Beim Entfernen eines Mitglieds folgt 5115: Die Verbindung geht dann mit dem Konto, die Termine bleiben im Kalender |
+| 5921 | Warning | `Application/Calendar/CalendarConnectLog` | Termine beim Trennen nicht löschbar: Konto-Id, erstes Problemwort (`auth`/`refused`/`protocol`/…/`secret` = Zugangsdaten nicht lesbar); sie bleiben im Kalender, die Verbindung wird trotzdem entfernt |
+| 5950 | Information | `Application/Integration/IntegrationLog` | Zugriffsschlüssel angelegt: Konto-Id, Schlüssel-Id, ob private Fristen eingeschlossen sind; nie Name oder Token |
+| 5951 | Warning | `Application/Integration/IntegrationLog` | Zugriffsschlüssel nicht angelegt: Konto-Id, Grund (`invalid-name`, `limit`) |
+| 5952 | Information | `Application/Integration/IntegrationLog` | Zugriffsschlüssel widerrufen: Konto-Id, Schlüssel-Id |
+| 5953 | Warning | `Application/Integration/IntegrationLog` | Widerruf eines Schlüssels, den das Konto nicht hat: Konto-Id, Schlüssel-Id |
+| 5954 | Debug | `Application/Integration/IntegrationLog` | Schlüssel benutzt, Zeit der letzten Benutzung (auf die Stunde) geschrieben: Schlüssel-Id, Konto-Id, Stunde |
+| 5955 | Debug | `Application/Integration/IntegrationLog` | `/api/v1/summary` beantwortet: Konto-Id, Zu prüfen, Neue (7 Tage), Offene, Überfällige |
+| 5956 | Debug | `Application/Integration/IntegrationLog` | `/api/v1/deadlines` beantwortet: Konto-Id, Anzahl gelieferte von Anzahl offener Fristen |
 
 Web.Client: Die Ereignisse erscheinen nur in der Browser-Konsole und enthalten nur Sprachkürzel,
 Größen, Anzahlen, Statuscodes, Dauern und technische Fehlernamen – nie Dateinamen, Titel,
@@ -435,6 +557,8 @@ In WASM gibt es keine `ActivitySource` und kein `Meter` (kein Exporter).
 | `nomorepaper.processing.document` | `NoMorePaper.Application` | ein Verarbeitungsversuch eines Dokuments (OCR, Archiv speichern, abschließen); Tag `nomorepaper.processing.attempt` |
 | `nomorepaper.recognition.document` | `NoMorePaper.Application` | ein Erkennungsversuch (Listen, Beispiele, LLM, Prüfungen, Zuordnung); Tag `nomorepaper.recognition.attempt` |
 | `nomorepaper.separation.document` | `NoMorePaper.Application` | ein Versuch der Stapel-Trennung (Seitenzeichen, LLM, Vorschlag speichern); Tag `nomorepaper.separation.attempt` |
+| `nomorepaper.deadlines.document` | `NoMorePaper.Application` | ein Versuch der Fristenstufe (Vorfilter, LLM, Prüfungen, Ersetzen); Tag `nomorepaper.deadlines.attempt` |
+| `nomorepaper.calendar.sync` | `NoMorePaper.Application` | Abgleich des Kalenders eines Kontos (`SyncCalendar`); Tag `nomorepaper.calendar.full` (Versionsvergleich ja/nein); Status `Error`, wenn der Abgleich fehlschlug oder abbrach |
 
 ### Messwerte
 
@@ -462,6 +586,12 @@ In WASM gibt es keine `ActivitySource` und kein `Meter` (kein Exporter).
 | `nomorepaper.recognition.llm_duration` | Histogram (s) | `NoMorePaper.Infrastructure` | Dauer einer Anfrage an das lokale LLM (`/api/chat`) |
 | `nomorepaper.separation.completed` | Counter | `NoMorePaper.Application` | beendete Trennstufen, Tag `nomorepaper.separation.outcome` (`suggested`/`none`/`skipped`) |
 | `nomorepaper.separation.duration` | Histogram (s) | `NoMorePaper.Application` | Dauer eines Trennversuchs, Tag `nomorepaper.separation.outcome` (`suggested`/`none`) |
+| `nomorepaper.deadlines.completed` | Counter | `NoMorePaper.Application` | beendete Fristenstufen, Tag `nomorepaper.deadlines.outcome` (`found`/`none`/`no-hints`/`skipped` = ohne Besitzer oder Text/`given_up` = nach dem letzten Fehlversuch) |
+| `nomorepaper.deadlines.duration` | Histogram (s) | `NoMorePaper.Application` | Dauer eines Fristenversuchs, Tag `nomorepaper.deadlines.outcome` (wie oben, dazu `retry` = Fehlversuch mit weiteren Versuchen) |
+| `nomorepaper.deadlines.rejected_values` | Counter | `NoMorePaper.Application` | von den Prüfungen verworfene Fristen oder Werte, Tag `nomorepaper.deadlines.field` (`kind`/`date`/`past`/`time`/`amount`) |
+| `nomorepaper.calendar.writes` | Counter | `NoMorePaper.Application` | in Kalender geschriebene oder dort gelöschte Termine, Tag `nomorepaper.calendar.operation` (`put`/`delete`) |
+| `nomorepaper.calendar.failed` | Counter | `NoMorePaper.Application` | fehlgeschlagene Abgleiche eines Kontos, Tag `nomorepaper.calendar.problem` (`auth`/`throttled`/`network`/`protocol`; `internal` = Abgleich mit unerwartetem Fehler abgebrochen, siehe 5910) |
+| `nomorepaper.api_tokens.rejected` | Counter | `NoMorePaper.Server` | abgelehnte Anfragen an `/api/v1`, Tag `nomorepaper.api_tokens.reason` (`missing`/`other-scheme`/`malformed`/`unknown`) |
 
 ## Health
 - **Server** `/health`: 200, wenn die Datenbank erreichbar ist, sonst 503.

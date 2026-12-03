@@ -582,6 +582,9 @@
   <data name="MembersRemoveExplain" xml:space="preserve">
     <value>Das Konto wird gelöscht und die Person ist sofort abgemeldet. Das kann nicht rückgängig gemacht werden.</value>
   </data>
+  <data name="MembersRemoving" xml:space="preserve">
+    <value>Wird entfernt … das kann bis zu 20 Sekunden dauern, weil der iCloud-Kalender getrennt wird.</value>
+  </data>
   <data name="MembersRemoveConfirm" xml:space="preserve">
     <value>Ja, entfernen</value>
   </data>
@@ -2531,5 +2534,425 @@
   </data>
   <data name="SplitErrorAnswered" xml:space="preserve">
     <value>Jemand hat den Vorschlag schon beantwortet. Die Liste wird neu geladen.</value>
+  </data>
+  <data name="NavDeadlines" xml:space="preserve">
+    <value>Fristen</value>
+  </data>
+  <data name="DlTitle" xml:space="preserve">
+    <value>Fristen</value>
+  </data>
+  <data name="DlSettingsTitle" xml:space="preserve">
+    <value>Fristen-Einstellungen</value>
+  </data>
+  <data name="DlSettingsLink" xml:space="preserve">
+    <value>Fristen-Einstellungen</value>
+  </data>
+  <data name="DlSummary" xml:space="preserve">
+    <value>{0} neu erkannt, {1} überfällig, {2} offen</value>
+  </data>
+  <data name="DlGroupNew" xml:space="preserve">
+    <value>Neu erkannt ({0})</value>
+  </data>
+  <data name="DlGroupOverdue" xml:space="preserve">
+    <value>Überfällig ({0})</value>
+  </data>
+  <data name="DlGroupWeek" xml:space="preserve">
+    <value>Diese Woche ({0})</value>
+  </data>
+  <data name="DlGroupLater" xml:space="preserve">
+    <value>Später ({0})</value>
+  </data>
+  <data name="DlGroupDone" xml:space="preserve">
+    <value>Erledigt ({0})</value>
+  </data>
+  <data name="DlShowDone" xml:space="preserve">
+    <value>Erledigte zeigen ({0})</value>
+  </data>
+  <data name="DlHideDone" xml:space="preserve">
+    <value>Erledigte verbergen</value>
+  </data>
+  <data name="DlLoading" xml:space="preserve">
+    <value>Fristen werden geladen …</value>
+  </data>
+  <data name="DlLoadError" xml:space="preserve">
+    <value>Fristen konnten nicht geladen werden: {0}</value>
+  </data>
+  <data name="DlEmpty" xml:space="preserve">
+    <value>Keine offenen Fristen.</value>
+  </data>
+  <data name="DlKindLine" xml:space="preserve">
+    <value>Art: {0}</value>
+  </data>
+  <data name="DlBadgeAuto" xml:space="preserve">
+    <value>Automatisch erkannt</value>
+  </data>
+  <data name="DlInCalendar" xml:space="preserve">
+    <value>Im Kalender</value>
+  </data>
+  <data name="DlOverdueSince" xml:space="preserve">
+    <value>Überfällig seit {0} Tagen</value>
+  </data>
+  <data name="DlOverdueSinceOne" xml:space="preserve">
+    <value>Überfällig seit 1 Tag</value>
+  </data>
+  <data name="DlDone" xml:space="preserve">
+    <value>Erledigt</value>
+  </data>
+  <data name="DlOpenDocument" xml:space="preserve">
+    <value>{0} öffnen</value>
+  </data>
+  <data name="DlConfirm" xml:space="preserve">
+    <value>Bestätigen</value>
+  </data>
+  <data name="DlDismiss" xml:space="preserve">
+    <value>Verwerfen</value>
+  </data>
+  <data name="DlMarkDone" xml:space="preserve">
+    <value>Erledigt</value>
+  </data>
+  <data name="DlReopen" xml:space="preserve">
+    <value>Wieder öffnen</value>
+  </data>
+  <data name="DlEdit" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="DlActionsFor" xml:space="preserve">
+    <value>Aktionen für {0}</value>
+  </data>
+  <data name="DlDismissQuestion" xml:space="preserve">
+    <value>Frist verwerfen?</value>
+  </data>
+  <data name="DlDismissExplain" xml:space="preserve">
+    <value>Die Frist wird nicht mehr angezeigt. Das Dokument bleibt.</value>
+  </data>
+  <data name="DlCancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="DlEditKind" xml:space="preserve">
+    <value>Art</value>
+  </data>
+  <data name="DlEditDate" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="DlEditTime" xml:space="preserve">
+    <value>Uhrzeit</value>
+  </data>
+  <data name="DlEditWhat" xml:space="preserve">
+    <value>Beschreibung</value>
+  </data>
+  <data name="DlEditWhatHint" xml:space="preserve">
+    <value>z. B. Überweisung tätigen</value>
+  </data>
+  <data name="DlSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="DlDateRequired" xml:space="preserve">
+    <value>Bitte ein Datum angeben.</value>
+  </data>
+  <data name="DlErrorConflict" xml:space="preserve">
+    <value>Das Dokument wurde gerade geändert. Die Liste wird neu geladen.</value>
+  </data>
+  <data name="DlErrorState" xml:space="preserve">
+    <value>Die Frist hat sich inzwischen geändert. Die Liste wurde neu geladen.</value>
+  </data>
+  <data name="DlLeadRange" xml:space="preserve">
+    <value>Der Vorlauf liegt zwischen 0 und 90 Tagen.</value>
+  </data>
+  <data name="DlAdd" xml:space="preserve">
+    <value>Frist hinzufügen</value>
+  </data>
+  <data name="DlAddHeading" xml:space="preserve">
+    <value>Frist hinzufügen</value>
+  </data>
+  <data name="DlConfirmedNote" xml:space="preserve">
+    <value>Frist bestätigt.</value>
+  </data>
+  <data name="DlDismissedNote" xml:space="preserve">
+    <value>Frist verworfen.</value>
+  </data>
+  <data name="DlDoneNote" xml:space="preserve">
+    <value>Frist erledigt.</value>
+  </data>
+  <data name="DlReopenedNote" xml:space="preserve">
+    <value>Frist wieder geöffnet.</value>
+  </data>
+  <data name="DlChangedNote" xml:space="preserve">
+    <value>Frist gespeichert.</value>
+  </data>
+  <data name="DlAddedNote" xml:space="preserve">
+    <value>Frist hinzugefügt.</value>
+  </data>
+  <data name="DlAddedConfirmedNote" xml:space="preserve">
+    <value>Die erkannte Frist wurde bestätigt.</value>
+  </data>
+  <data name="DlSimilarQuestion" xml:space="preserve">
+    <value>Diese Frist gibt es schon?</value>
+  </data>
+  <data name="DlSimilarText" xml:space="preserve">
+    <value>Für diesen Tag steht schon eine erkannte Frist: {0}. Trotzdem eine weitere Frist hinzufügen?</value>
+  </data>
+  <data name="DlSimilarAdd" xml:space="preserve">
+    <value>Trotzdem hinzufügen</value>
+  </data>
+  <data name="DlSimilarBack" xml:space="preserve">
+    <value>Zurück zum Formular</value>
+  </data>
+  <data name="DlDocumentHeading" xml:space="preserve">
+    <value>Fristen</value>
+  </data>
+  <data name="DlDocumentEmpty" xml:space="preserve">
+    <value>Für dieses Dokument gibt es keine Fristen.</value>
+  </data>
+  <data name="DlUpcomingHeading" xml:space="preserve">
+    <value>Nächste Fristen</value>
+  </data>
+  <data name="DlOverdueCount" xml:space="preserve">
+    <value>{0} überfällig</value>
+  </data>
+  <data name="DlAll" xml:space="preserve">
+    <value>Alle Fristen</value>
+  </data>
+  <data name="DlUpcomingEmpty" xml:space="preserve">
+    <value>Keine Fristen in den nächsten 14 Tagen.</value>
+  </data>
+  <data name="DlUpcomingError" xml:space="preserve">
+    <value>Fristen konnten nicht geladen werden.</value>
+  </data>
+  <data name="DlKindPayment" xml:space="preserve">
+    <value>Zahlung</value>
+  </data>
+  <data name="DlKindCancellation" xml:space="preserve">
+    <value>Kündigung</value>
+  </data>
+  <data name="DlKindAppointment" xml:space="preserve">
+    <value>Termin</value>
+  </data>
+  <data name="DlKindExpiry" xml:space="preserve">
+    <value>Ablauf</value>
+  </data>
+  <data name="DlKindObjection" xml:space="preserve">
+    <value>Widerspruch</value>
+  </data>
+  <data name="DlKindSubmission" xml:space="preserve">
+    <value>Einreichen</value>
+  </data>
+  <data name="DlKindOther" xml:space="preserve">
+    <value>Sonstige</value>
+  </data>
+  <data name="DlKindsHeading" xml:space="preserve">
+    <value>Fristarten</value>
+  </data>
+  <data name="DlKindsIntro" xml:space="preserve">
+    <value>Lege fest, welche erkannten Fristen automatisch in den Kalender kommen und wie viele Tage vorher erinnert wird.</value>
+  </data>
+  <data name="DlKindsCaption" xml:space="preserve">
+    <value>Regeln für erkannte Fristarten</value>
+  </data>
+  <data name="DlColKind" xml:space="preserve">
+    <value>Art</value>
+  </data>
+  <data name="DlColAdoption" xml:space="preserve">
+    <value>Übernahme</value>
+  </data>
+  <data name="DlColLead" xml:space="preserve">
+    <value>Vorlauf (Tage)</value>
+  </data>
+  <data name="DlAdoptionAutomatic" xml:space="preserve">
+    <value>Automatisch</value>
+  </data>
+  <data name="DlAdoptionAfterConfirmation" xml:space="preserve">
+    <value>Nach Bestätigung</value>
+  </data>
+  <data name="DlAdoptionNever" xml:space="preserve">
+    <value>Nie</value>
+  </data>
+  <data name="DlKindsLoading" xml:space="preserve">
+    <value>Einstellungen werden geladen …</value>
+  </data>
+  <data name="DlKindsLoadError" xml:space="preserve">
+    <value>Die Einstellungen konnten nicht geladen werden: {0}</value>
+  </data>
+  <data name="DlKindsSaved" xml:space="preserve">
+    <value>Gespeichert</value>
+  </data>
+  <data name="CalHeading" xml:space="preserve">
+    <value>iCloud-Kalender</value>
+  </data>
+  <data name="CalIntro" xml:space="preserve">
+    <value>Fristen können als Termine in deinen iCloud-Kalender geschrieben werden. Im Kalender stehen nur Titel und ein Link zurück zu NoMorePaper, nie der Inhalt des Dokuments.</value>
+  </data>
+  <data name="CalStatusNone" xml:space="preserve">
+    <value>Nicht verbunden</value>
+  </data>
+  <data name="CalStatusOk" xml:space="preserve">
+    <value>Verbunden</value>
+  </data>
+  <data name="CalAppleId" xml:space="preserve">
+    <value>Apple-ID</value>
+  </data>
+  <data name="CalPassword" xml:space="preserve">
+    <value>App-spezifisches Passwort</value>
+  </data>
+  <data name="CalPasswordHint" xml:space="preserve">
+    <value>Erzeuge es unter appleid.apple.com, nicht dein normales Passwort</value>
+  </data>
+  <data name="CalConnect" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="CalLastSync" xml:space="preserve">
+    <value>Letzter Abgleich: {0}</value>
+  </data>
+  <data name="CalNeverSynced" xml:space="preserve">
+    <value>Noch kein Abgleich</value>
+  </data>
+  <data name="CalEventCount" xml:space="preserve">
+    <value>{0} Termine im Kalender</value>
+  </data>
+  <data name="CalEventCountOne" xml:space="preserve">
+    <value>1 Termin im Kalender</value>
+  </data>
+  <data name="CalStatusRejected" xml:space="preserve">
+    <value>Anmeldung abgelehnt</value>
+  </data>
+  <data name="CalStatusThrottled" xml:space="preserve">
+    <value>Pausiert</value>
+  </data>
+  <data name="CalStatusFailing" xml:space="preserve">
+    <value>Gestört</value>
+  </data>
+  <data name="CalRejectedExplain" xml:space="preserve">
+    <value>Apple hat das App-spezifische Passwort abgelehnt. Gib ein neues ein, um die Verbindung zu erneuern.</value>
+  </data>
+  <data name="CalReconnect" xml:space="preserve">
+    <value>Neu verbinden</value>
+  </data>
+  <data name="CalProblemThrottled" xml:space="preserve">
+    <value>iCloud bittet um eine Pause. Der Abgleich wird später fortgesetzt.</value>
+  </data>
+  <data name="CalProblemFailing" xml:space="preserve">
+    <value>Letzter Abgleich fehlgeschlagen: Verbindung gestört. Es wird erneut versucht.</value>
+  </data>
+  <data name="CalDisconnect" xml:space="preserve">
+    <value>Trennen</value>
+  </data>
+  <data name="CalDisconnectQuestion" xml:space="preserve">
+    <value>Kalender trennen?</value>
+  </data>
+  <data name="CalDisconnectExplain" xml:space="preserve">
+    <value>Alle von NoMorePaper angelegten Termine werden aus dem Kalender gelöscht.</value>
+  </data>
+  <data name="CalErrorAuth" xml:space="preserve">
+    <value>Apple-ID oder Passwort wurden nicht akzeptiert. Nimm ein app-spezifisches Passwort.</value>
+  </data>
+  <data name="CalErrorUnreachable" xml:space="preserve">
+    <value>iCloud ist nicht erreichbar. Bitte später erneut versuchen.</value>
+  </data>
+  <data name="CalLoading" xml:space="preserve">
+    <value>Kalender wird geladen …</value>
+  </data>
+  <data name="CalLoadError" xml:space="preserve">
+    <value>Der Kalender konnte nicht geladen werden: {0}</value>
+  </data>
+  <data name="CalConnectedNote" xml:space="preserve">
+    <value>Kalender verbunden.</value>
+  </data>
+  <data name="CalDisconnectedNote" xml:space="preserve">
+    <value>Kalender getrennt.</value>
+  </data>
+  <data name="TokHeading" xml:space="preserve">
+    <value>Home Assistant</value>
+  </data>
+  <data name="TokIntro" xml:space="preserve">
+    <value>Mit einem Zugriffsschlüssel kann Home Assistant deine Fristen lesen. Der Schlüssel darf nur lesen und sieht keine privaten Dokumente, außer du erlaubst es.</value>
+  </data>
+  <data name="TokCaption" xml:space="preserve">
+    <value>Zugriffsschlüssel für Home Assistant</value>
+  </data>
+  <data name="TokColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="TokColCreated" xml:space="preserve">
+    <value>Angelegt</value>
+  </data>
+  <data name="TokColLastUsed" xml:space="preserve">
+    <value>Zuletzt benutzt</value>
+  </data>
+  <data name="TokColPrivate" xml:space="preserve">
+    <value>Private Fristen</value>
+  </data>
+  <data name="TokColAction" xml:space="preserve">
+    <value>Aktion</value>
+  </data>
+  <data name="TokNever" xml:space="preserve">
+    <value>noch nie</value>
+  </data>
+  <data name="TokYes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="TokNo" xml:space="preserve">
+    <value>Nein</value>
+  </data>
+  <data name="TokEmpty" xml:space="preserve">
+    <value>Noch keine Zugriffsschlüssel.</value>
+  </data>
+  <data name="TokRevoke" xml:space="preserve">
+    <value>Widerrufen</value>
+  </data>
+  <data name="TokRevokeFor" xml:space="preserve">
+    <value>Schlüssel „{0}“ widerrufen</value>
+  </data>
+  <data name="TokNameLabel" xml:space="preserve">
+    <value>Name des Schlüssels</value>
+  </data>
+  <data name="TokNameHint" xml:space="preserve">
+    <value>z. B. Flur-Display</value>
+  </data>
+  <data name="TokIncludePrivate" xml:space="preserve">
+    <value>Auch meine privaten Fristen</value>
+  </data>
+  <data name="TokCreate" xml:space="preserve">
+    <value>Neuen Schlüssel erstellen</value>
+  </data>
+  <data name="TokCreatedHeading" xml:space="preserve">
+    <value>Neuer Zugriffsschlüssel</value>
+  </data>
+  <data name="TokCreatedWarning" xml:space="preserve">
+    <value>Kopiere den Schlüssel jetzt. Er wird nur dieses eine Mal angezeigt.</value>
+  </data>
+  <data name="TokSecretLabel" xml:space="preserve">
+    <value>Zugriffsschlüssel</value>
+  </data>
+  <data name="TokCopy" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="TokCopied" xml:space="preserve">
+    <value>Kopiert</value>
+  </data>
+  <data name="TokCopyFailed" xml:space="preserve">
+    <value>Kopieren ging nicht. Markiere den Schlüssel und kopiere ihn von Hand.</value>
+  </data>
+  <data name="TokRevokeQuestion" xml:space="preserve">
+    <value>Schlüssel „{0}“ widerrufen?</value>
+  </data>
+  <data name="TokRevokeExplain" xml:space="preserve">
+    <value>Home Assistant verliert sofort den Zugriff.</value>
+  </data>
+  <data name="TokErrorLimit" xml:space="preserve">
+    <value>Es gibt schon so viele Schlüssel, wie erlaubt sind. Widerrufe zuerst einen.</value>
+  </data>
+  <data name="TokErrorName" xml:space="preserve">
+    <value>Bitte einen Namen mit höchstens 60 Zeichen angeben.</value>
+  </data>
+  <data name="TokLoading" xml:space="preserve">
+    <value>Zugriffsschlüssel werden geladen …</value>
+  </data>
+  <data name="TokLoadError" xml:space="preserve">
+    <value>Die Zugriffsschlüssel konnten nicht geladen werden: {0}</value>
+  </data>
+  <data name="TokCreatedNote" xml:space="preserve">
+    <value>Zugriffsschlüssel erstellt.</value>
+  </data>
+  <data name="TokRevokedNote" xml:space="preserve">
+    <value>Zugriffsschlüssel widerrufen.</value>
   </data>
 </root>

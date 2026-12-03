@@ -1,0 +1,7 @@
+Example Software Ltd · 1 Sample Road · London
+Invoice INV-2026-118
+Invoice date: November 10, 2026
+
+Annual licence "Notes Pro" 49.00 EUR
+Amount due: 49.00 EUR
+Payment due by December 10, 2026. Please transfer the amount to the account below.

@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect NoMorePaper",
+        "description": "Enter the address of your NoMorePaper server (in the Tailscale network) and an API key. You create the key in NoMorePaper under Account.",
+        "data": {
+          "url": "Server address",
+          "token": "API key"
+        },
+        "data_description": {
+          "url": "For example https://nomorepaper.your-tailnet.ts.net",
+          "token": "Starts with nmp_"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Enter a new API key",
+        "description": "The key for {url} was revoked or is no longer valid. Create a new key in NoMorePaper under Account and enter it here.",
+        "data": {
+          "token": "API key"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "The address must start with http:// or https://.",
+      "invalid_auth": "The server did not accept the API key.",
+      "cannot_connect": "The server could not be reached. Is Home Assistant in the Tailscale network?",
+      "invalid_response": "The server answered, but not like NoMorePaper. Check the address."
+    },
+    "abort": {
+      "already_configured": "This server is already set up.",
+      "reauth_successful": "The new API key was saved."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "to_review": { "name": "To review" },
+      "new_documents": { "name": "New documents (7 days)" },
+      "open_deadlines": { "name": "Open deadlines" },
+      "overdue_deadlines": { "name": "Overdue deadlines" },
+      "next_deadline": { "name": "Next deadline" },
+      "reminders_today": { "name": "Reminders today" }
+    },
+    "calendar": {
+      "deadlines": { "name": "NoMorePaper deadlines" }
+    }
+  }
+}

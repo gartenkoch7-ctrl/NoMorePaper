@@ -64,6 +64,12 @@ docker compose up -d --build
   DE und EN unabhängig von der Browsersprache funktionieren.
 - **(g) Logging:** Analyzer CA1848 erzwingt `[LoggerMessage]` statt direkter Logger-Aufrufe
   (Regeln in [telemetrie.md](telemetrie.md)).
+- **(h) Uhrzeitfeld (M5):** `<input type="time" @bind="TimeOnly?" @bind:format="HH:mm">` übernahm in den UI-Tests
+  den per Playwright eingetragenen Wert nicht (gesendet wurde der alte). `DeadlineEditForm` setzt deshalb `value`
+  selbst und liest `@onchange` mit `TimeOnly.TryParse` (invariante Kultur). Ursache nicht geklärt.
+- **(i) Feste Uhr in UI-Tests (M5):** `page.Clock.SetFixedTimeAsync("2026-12-14T12:00:00")` vor dem Laden der Seite
+  wirkt auch in Blazor WASM (`TimeProvider.System.GetLocalNow()`); Timer laufen weiter
+  (`tests/NoMorePaper.UI.Tests/Deadlines/FakeDeadlines.cs`).
 
 ## CI
 Datei: [.github/workflows/ci.yml](../../.github/workflows/ci.yml). Läuft auf `ubuntu-latest`,

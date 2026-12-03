@@ -49,6 +49,10 @@ internal sealed class FakeFields(Guid id, DocumentFieldsDto fields, bool isMine 
         var file = new DocumentFileDto("brief.png", "image/png", 3, "0");
         var detail = new DocumentDetailDto(Id, "Stromrechnung", DateTimeOffset.UtcNow, DocumentProcessingState.Queued, null, file, null, false, isMine);
         await Mocks.RespondAsync(page, "GET", $"/api/documents/{Id}", 200, detail);
+        // The section "Fristen" of the viewer asks too; none here.
+        await page.RouteAsync(new Regex($"/api/documents/{Id}/deadlines$"), route => route.Request.Method == "GET"
+            ? route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = "[]" })
+            : route.FallbackAsync());
         await page.RouteAsync(new Regex($"/api/documents/{Id}/fields$"), route => route.Request.Method == "GET"
             ? route.FulfillAsync(new RouteFulfillOptions
             {

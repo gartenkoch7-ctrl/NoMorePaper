@@ -1,0 +1,81 @@
+@page "/fristen"
+
+@* All deadlines the account sees (Stitch 17). Groups are sections named by their H2 with the count; the
+   done ones load with the list and show behind a switch. Every action is said in the live region and focus
+   lands at the same place of the list (DeadlineFocus). *@
+<PageTitle>@L["DlTitle"]</PageTitle>
+
+<div class="dl-head">
+    <MudText Typo="Typo.h2" HtmlTag="h1" id="@DeadlineFocus.Heading" tabindex="-1">@L["DlTitle"]</MudText>
+    <a class="dl-settings-link" href="@DocumentLinks.DeadlineSettings"><MudIcon Icon="@Icons.Material.Outlined.Settings" aria-hidden="true" />@L["DlSettingsLink"]</a>
+</div>
+
+<LiveRegion @ref="_status" />
+<LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+
+@if (_loading)
+{
+    <p role="status">@L["DlLoading"]</p>
+}
+else if (_loadError is not null)
+{
+    <div data-ready><NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["DlLoadError", _loadError]" /></div>
+    <button type="button" id="@DeadlineFocus.Retry" class="nmp-button" @onclick="ReloadAsync">@L["Retry"]</button>
+}
+else
+{
+    @if (_groups.HasOpen)
+    {
+        <p class="dl-summary" data-ready>@L["DlSummary", _groups.New.Count, _groups.OverdueCount(_today), _groups.OpenCount(_today)]</p>
+    }
+    else
+    {
+        <p class="dl-empty" data-ready>
+            <MudIcon Icon="@Icons.Material.Outlined.EventAvailable" aria-hidden="true" />
+            <span>@L["DlEmpty"]</span>
+        </p>
+    }
+
+    @* Keyed, so a group that empties does not hand its entries (and an open form in them) to the next group. *@
+    @foreach (var group in DeadlineGroups.OpenGroups.Where(group => _groups[group].Count > 0))
+    {
+        <section @key="group" class="dl-group" aria-labelledby="@DeadlineFocus.Group(group)">
+            @GroupContent(group)
+        </section>
+    }
+
+    @if (_groups.Done.Count > 0)
+    {
+        <button type="button" id="@DeadlineFocus.DoneToggle" class="nmp-button dl-done-toggle"
+                aria-expanded="@(_showDone ? "true" : "false")" aria-controls="@(_showDone ? DeadlineFocus.DoneSection : null)"
+                aria-disabled="@(_busy ? "true" : null)"
+                @onclick="ToggleDone">
+            <MudIcon Icon="@(_showDone ? Icons.Material.Outlined.ExpandLess : Icons.Material.Outlined.ExpandMore)" aria-hidden="true" />
+            <span>@(_showDone ? L["DlHideDone"] : L["DlShowDone", _groups.Done.Count])</span>
+        </button>
+        @if (_showDone)
+        {
+            <section class="dl-group" id="@DeadlineFocus.DoneSection" aria-labelledby="@DeadlineFocus.Group(DeadlineGroup.Done)">
+                @GroupContent(DeadlineGroup.Done)
+            </section>
+        }
+    }
+}
+
+@code {
+    private RenderFragment GroupContent(DeadlineGroup group) => __builder =>
+    {
+        var items = _groups[group];
+        <MudText Typo="Typo.h3" HtmlTag="h2" id="@DeadlineFocus.Group(group)" tabindex="-1">@L[GroupKey(group), items.Count]</MudText>
+        <ul class="dl-list">
+            @foreach (var deadline in items)
+            {
+                <li @key="deadline.Id">
+                    <DeadlineEntry Deadline="deadline" Group="group" Today="_today" Busy="_busy"
+                                   Editing="_editing.Contains(deadline.Id)" Asking="_asking == deadline.Id"
+                                   OnAction="action => OnActionAsync(deadline, action)" OnSave="values => SaveAsync(deadline, values)" />
+                </li>
+            }
+        </ul>
+    };
+}

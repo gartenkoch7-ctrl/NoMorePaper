@@ -28,7 +28,8 @@ public sealed partial class JobQueue
             }
 
             await ReplacePagesAsync(claim.DocumentId, pages, cancellationToken).ConfigureAwait(false);
-            db.ProcessingJobs.Remove(job);
+            var document = await FindDocumentAsync(claim.DocumentId, cancellationToken).ConfigureAwait(false);
+            await EndOrLookForDeadlinesAsync(job, document, likeBacklog: true, cancellationToken).ConfigureAwait(false);
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             return true;

@@ -59,7 +59,7 @@ innen 0,25 rem. Knöpfe 38 px hoch.
 
 ## Rahmen der Seite
 
-- Seitenleiste 18 rem links, darin Start, Hinzufügen, Dokumente, Zu prüfen (n); unten abgesetzt
+- Seitenleiste 18 rem links, darin Start, Hinzufügen, Dokumente, Zu prüfen (n), Fristen (M5); unten abgesetzt
   Einstellungen. Aktueller Punkt: hellere Fläche, weißer Text, Rand und `aria-current="page"`.
 - Kopf 4 rem: Suche, Knopf „Hochladen“ (weiß), Konto, Sprache. Unter 1024 px: Knopf „Menü“ (mit Text,
   `aria-expanded`), die Navigation liegt dann unter dem Kopf.
@@ -193,6 +193,32 @@ Wo die Umsetzung bewusst von einer Notiz abweicht, gilt diese Liste:
 - Abweichungen: Der Textanfang „beginnt mit …“ aus dem Entwurf fehlt, weil `SplitSuggestionDto` kein Textstück
   trägt (Contract-Änderung nötig, offen). Bei nur einem Teil sagt der Text „1 Dokumente“; das Backend erzeugt
   diesen Fall nicht (offen).
+
+## Fristen, Kalender, Zugriffsschlüssel (M5, Entwürfe 17–21)
+
+Fachlich: [fristen.md](fristen.md). Alle Seiten folgen dem [UI-Prozess](ui-prozess.md); die Entwürfe sind freigegeben,
+die Abnahme (NVDA, Tastaturweg, Zoom) steht noch aus.
+- **`/fristen`** (Entwurf 17, `Pages/Deadlines.razor`): H1 „Fristen“, Link „Einstellungen“, Zusammenfassung („n neu erkannt, n überfällig,
+  n offen“), Gruppen als `section` mit H2 und Anzahl: Neu erkannt, Überfällig, Diese Woche, Später; „Erledigt“ hinter einem
+  Schalter (`aria-expanded`). Eintrag `DeadlineEntry` (`article`, H3 = Datum lang, Satz, Art, Abzeichen mit Symbol + Wort:
+  „Automatisch erkannt“, „Im Kalender“, „Überfällig seit n Tagen“, „Erledigt“); Knopfgruppe (`role="group"`, Name mit Satz und
+  Datum) nur für Konten mit Bearbeitungsrecht; Verwerfen mit neutraler `ConfirmBox` in der Zeile; Bearbeiten im Formular
+  `DeadlineEditForm` in der Zeile (Art, Datum, Uhrzeit nur bei Termin, Beschreibung). `DeadlineFocus` setzt den Fokus nach jeder
+  Aktion an dieselbe Stelle der Liste (sonst auf die H2 der Gruppe), `LiveRegion` sagt das Ergebnis an. Gruppierung und Satz sind
+  reine Logik (`DeadlineGroups`, `DeadlineSentence`, Tests in `Web.Client.Tests`).
+- **`/fristen/einstellungen`** (Entwurf 18, `Pages/DeadlineSettings.razor`, Pfad „Fristen › Einstellungen“): `DeadlineKindsSection`
+  (Tabelle mit `caption`, `th scope`, je Zeile `select` Übernahme und Zahlenfeld Vorlauf 0–90 mit eigenem Namen je Zeile; ein
+  „Speichern“; ab 375 px als Liste, die Tabellenrollen stehen darum ausdrücklich im Markup) und `CalendarSection` (nicht
+  verbunden: Erklärung, Apple-ID, app-spezifisches Passwort `type=password`, „Verbinden“; verbunden: Status mit Symbol + Wort,
+  letzter Abgleich, Anzahl Termine, Problemzeile, „Trennen“ mit neutraler Rückfrage; das Passwort wird nie wieder angezeigt).
+- **Startseite** (Entwurf 19): `Start/StartDeadlinesCard` („Nächste Fristen“, bis 5 Einträge mit Datum – lang für Screenreader,
+  kurz sichtbar –, Satz und Link, „n überfällig“ als Abzeichen, „Alle Fristen“).
+- **Viewer** (Entwurf 20): `Deadlines/DocumentDeadlines`, Abschnitt „Fristen“ (H2) im Reiter „Angaben“ zwischen den Angaben und den
+  Fassungen; kompakte Einträge ohne Dokumentlink, „Frist hinzufügen“ öffnet das Formular in der Seite.
+- **Konto** (Entwurf 21): Karte „Home Assistant“ (`Accounts/ApiTokensCard`): Tabelle der Schlüssel, Formular „Neuer Schlüssel“,
+  einmalige Anzeige in `NoticeBox` mit schreibgeschütztem Feld und „Kopieren“ (Clipboard-API, mit Ansage), „Widerrufen“ mit
+  `ConfirmBox`. Der Schlüssel liegt nur im Speicher der Komponente, nie in Log, URL oder Fehlertext.
+- Neue Stile: `deadlines.css`, `deadline-doc.css`, `deadline-settings.css`, `api-tokens.css`, ergänzt `start.css`.
 
 ## Nicht aus Stitch übernommen
 

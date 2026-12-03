@@ -40,6 +40,9 @@ internal sealed class DocumentConfiguration : IEntityTypeConfiguration<Document>
             .HasColumnName("failure_reason")
             .HasMaxLength(Document.MaxFailureReasonLength);
 
+        // Deadlines (M5): documents from before were never looked at (null); catching up on them goes by it.
+        builder.Property(document => document.DeadlineScanAt).HasColumnName("deadline_scan_at");
+
         // No foreign key to users: documents outlive a removed member (their private ones stay hidden),
         // and M1 documents have no owner until the household is set up.
         builder.Property(document => document.OwnerId).HasColumnName("owner_id");

@@ -1,0 +1,185 @@
+/* Zugriffsschlüssel für Home Assistant (Stitch 21), M5 Spur C (P3b). */
+
+.account-grid .account-tokens {
+    grid-column: 1 / -1;
+}
+
+.tok-intro {
+    margin: 0 0 var(--nmp-space-md);
+    color: var(--nmp-text-variant);
+}
+
+.tok-empty {
+    margin: 0 0 var(--nmp-space-md);
+}
+
+.account-tokens .live-region {
+    margin: 0;
+}
+
+.account-tokens .live-region:not(:empty) {
+    margin: var(--nmp-space-sm) 0;
+}
+
+.tok-card {
+    margin-bottom: var(--nmp-space-lg);
+    padding: var(--nmp-space-sm) var(--nmp-space-md);
+    background: var(--nmp-surface-container);
+    border-radius: var(--nmp-radius-lg);
+}
+
+.tok-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tok-table caption {
+    padding: var(--nmp-space-sm) 0;
+    color: var(--nmp-text-variant);
+    font: 400 0.6875rem/1rem var(--nmp-font-mono);
+    letter-spacing: 0.05em;
+    text-align: start;
+    text-transform: uppercase;
+}
+
+.tok-table :is(th, td) {
+    padding: 0.75rem 1rem;
+    text-align: start;
+    vertical-align: middle;
+}
+
+.tok-table thead th {
+    background: var(--nmp-paper-low);
+    color: var(--nmp-text-variant);
+    font: 400 0.625rem/0.875rem var(--nmp-font-mono);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.tok-table tbody th {
+    color: var(--nmp-primary);
+    font-weight: 500;
+}
+
+.tok-table tbody tr + tr :is(th, td) {
+    border-top: 1px solid var(--nmp-border);
+}
+
+.tok-table td {
+    font-family: var(--nmp-font-mono);
+    font-size: 0.75rem;
+}
+
+.tok-table :is(th, td):last-child {
+    text-align: end;
+}
+
+.tok-private {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nmp-space-xs);
+}
+
+.tok-private .mud-icon-root {
+    font-size: 1rem;
+}
+
+.tok-table .tok-confirm-row > td {
+    padding: var(--nmp-space-sm) 0 var(--nmp-space-md);
+    text-align: start;
+}
+
+/* While busy (aria-disabled keeps focus, unlike disabled); looks like a disabled button in design.css. */
+.account-tokens .nmp-button[aria-disabled="true"] {
+    border-color: var(--nmp-elevated-high);
+    background: var(--nmp-elevated-high);
+    color: var(--nmp-text-muted);
+    cursor: not-allowed;
+}
+
+.tok-form {
+    max-width: 36rem;
+    margin-bottom: var(--nmp-space-lg);
+}
+
+.tok-submit {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--nmp-space-md);
+}
+
+.tok-created h3 {
+    margin: 0 0 var(--nmp-space-sm);
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    font-weight: 500;
+}
+
+.tok-created .nmp-notice-body,
+.tok-created .tok-secret {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.tok-created .nmp-notice-body {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.tok-secret .form-input {
+    font-family: var(--nmp-font-mono);
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+}
+
+.tok-copied {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nmp-space-xs);
+    font-family: var(--nmp-font-mono);
+    font-size: 0.75rem;
+}
+
+.tok-copied .mud-icon-root {
+    font-size: 1.125rem;
+}
+
+/* Narrow screens: one block per key, each value with its column name before it. */
+@media (max-width: 47.99rem) {
+    .tok-table,
+    .tok-table tbody,
+    .tok-table tr,
+    .tok-table th,
+    .tok-table td {
+        display: block;
+    }
+
+    .tok-table thead {
+        display: none;
+    }
+
+    .tok-table tbody tr:not(.tok-confirm-row) {
+        padding: var(--nmp-space-md) 0;
+    }
+
+    .tok-table tbody tr + tr :is(th, td) {
+        border-top: 0;
+    }
+
+    .tok-table tbody tr:not(.tok-confirm-row) + tr:not(.tok-confirm-row) {
+        border-top: 1px solid var(--nmp-border);
+    }
+
+    .tok-table :is(th, td) {
+        padding: 0.25rem 0;
+    }
+
+    .tok-table td[data-label]::before {
+        content: attr(data-label) ": ";
+        color: var(--nmp-text-variant);
+    }
+
+    .tok-table :is(th, td):last-child {
+        text-align: start;
+    }
+}

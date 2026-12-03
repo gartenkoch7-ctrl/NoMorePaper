@@ -70,3 +70,7 @@
   nötig, wenn der Nutzer das Mockup exakt an die App angleichen will.
 
 Status: freigegeben durch den Nutzer (2026-11-23); Restpunkte werden beim Umsetzen behoben
+
+## Nachtrag 2026-12-03: Wartezustand beim Entfernen (M5-Folgeaufgabe)
+- Stitch-Screen „Mitglieder v3“ (`ffaa133b205a423089da35ec6528cb22`) in Stitch erweitert: beide Knöpfe der Rückfrage wie deaktiviert (aria-disabled), darunter Symbol + Satz „Wird entfernt … das kann bis zu 20 Sekunden dauern, weil der iCloud-Kalender getrennt wird.“
+- Umsetzung: `ConfirmBox` (Parameter `Busy`, `BusyText`), Klicks und Escape werden währenddessen ignoriert; Fokus bleibt. Von der Abnahme noch zu bestätigen.

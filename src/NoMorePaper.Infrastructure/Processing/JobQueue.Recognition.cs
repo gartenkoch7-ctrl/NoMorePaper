@@ -8,7 +8,7 @@ using NoMorePaper.Infrastructure.Persistence;
 namespace NoMorePaper.Infrastructure.Processing;
 
 // The recognition stage of the queue and the backlog; claiming, failing and handing back are shared
-// with OCR in JobQueue.cs.
+// with OCR in JobQueue.cs. Recognition hands its job on to the deadline stage (JobQueue.Deadlines.cs).
 public sealed partial class JobQueue
 {
     /// <inheritdoc />
@@ -40,10 +40,9 @@ public sealed partial class JobQueue
             }
 
             var commit = RecognitionCommit.JobRemoved;
+            var document = await FindDocumentAsync(claim.DocumentId, cancellationToken).ConfigureAwait(false);
             if (fields is not null)
             {
-                var document = await FindDocumentAsync(claim.DocumentId, cancellationToken).ConfigureAwait(false);
-
                 // Shared since the fields were made from the owner's private view (ADR-0023, addendum),
                 // or handed over to another account since they were made from the previous owner's lists
                 // (ADR-0024): checked under the row lock, so neither can slip in before the commit.
@@ -68,7 +67,8 @@ public sealed partial class JobQueue
                 }
             }
 
-            db.ProcessingJobs.Remove(job);
+            // Deadlines follow, also for fields confirmed meanwhile: they never change the fields (M5).
+            await MoveOnToDeadlinesAsync(job, document, cancellationToken).ConfigureAwait(false);
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             return commit;
@@ -79,7 +79,8 @@ public sealed partial class JobQueue
     public async Task<bool> RequeueRecognitionAsync(Guid documentId, CancellationToken cancellationToken)
     {
         // In the caller's transaction (ExecuteSql joins it): a new unclaimed job, or the recognition job
-        // reset: a running attempt loses its claim and its result is discarded. A page analysis (an edit
+        // reset: a running attempt loses its claim and its result is discarded. A job at the deadline stage
+        // goes back to recognition the same way (M5), the deadlines follow it again. A page analysis (an edit
         // job without planned edit, M4b) becomes the recognition; the backlog reads its pages on a later
         // start. An OCR or separation job is left alone, recognition follows it with the owner of that
         // moment; so it does a planned edit, which is told to recognize afterwards (EndEditAsync).
@@ -87,7 +88,7 @@ public sealed partial class JobQueue
         var edit = nameof(JobStage.Edit);
         var done = nameof(ProcessingState.Done);
         var now = time.GetUtcNow();
-        // {0} stage, {1} now, {2} document, {3} Done, {4} edit.
+        // {0} stage, {1} now, {2} document, {3} Done, {4} edit, {5} deadlines.
         var changed = await db.Database.ExecuteSqlAsync(
             FormattableStringFactory.Create(
                 $$"""
@@ -97,7 +98,7 @@ public sealed partial class JobQueue
                 ON CONFLICT (document_id) DO UPDATE SET
                     stage = {0}, priority = 0, attempt = 0, next_attempt_at = EXCLUDED.next_attempt_at,
                     claim_id = NULL, locked_until = NULL, last_error = NULL
-                WHERE processing_jobs.stage = {0}
+                WHERE processing_jobs.stage IN ({0}, {5})
                    OR (processing_jobs.stage = {4}
                        AND NOT EXISTS (SELECT 1 FROM document_edits e WHERE e.document_id = processing_jobs.document_id))
                 """,
@@ -105,8 +106,15 @@ public sealed partial class JobQueue
                 now,
                 documentId,
                 done,
-                edit),
+                edit,
+                nameof(JobStage.Deadlines)),
             cancellationToken).ConfigureAwait(false);
+        if (changed > 0)
+        {
+            // The deadlines follow recognition again, also when it is given up (EndOrLookForDeadlinesAsync).
+            await ForgetDeadlineScanAsync(documentId, cancellationToken).ConfigureAwait(false);
+        }
+
         var afterEdit = await db.Database.ExecuteSqlAsync(
             $"UPDATE document_edits SET recognize_after = TRUE WHERE document_id = {documentId}",
             cancellationToken).ConfigureAwait(false);

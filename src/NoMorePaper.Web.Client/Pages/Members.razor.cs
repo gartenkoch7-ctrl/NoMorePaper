@@ -24,6 +24,7 @@ public sealed partial class Members
     private LinkDto? _resetLink;
     private AccountDto? _resetFor;
     private AccountDto? _removing;
+    private bool _removeBusy;
     private string? _loadError;
     private bool _loading = true;
     private Func<ValueTask>? _focusAfterRender;
@@ -96,6 +97,11 @@ public sealed partial class Members
 
     private void AskRemove(AccountDto member)
     {
+        if (_removeBusy)
+        {
+            return;
+        }
+
         // ConfirmBox moves the focus to its heading itself.
         _removing = member;
     }
@@ -113,7 +119,15 @@ public sealed partial class Members
             return;
         }
 
+        if (_removeBusy)
+        {
+            return;
+        }
+
+        // Removing disconnects the member's iCloud calendar first (up to 20 s): say so instead of a frozen box.
+        _removeBusy = true;
         var result = await Api.RemoveMemberAsync(member.Id);
+        _removeBusy = false;
         _removing = null;
         if (!result.IsSuccess)
         {

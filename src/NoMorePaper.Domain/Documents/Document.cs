@@ -52,6 +52,9 @@ public sealed partial class Document
     /// <summary>Technical reason of the last failure (no document content); <c>null</c> unless failed.</summary>
     public string? FailureReason { get; private set; }
 
+    /// <summary>When the deadline stage last looked at the text, in UTC; <c>null</c> while it never did (M5).</summary>
+    public DateTimeOffset? DeadlineScanAt { get; private set; }
+
     /// <summary>Creates a queued document; the time comes from the caller's clock.</summary>
     /// <param name="ownerId">The account that received it.</param>
     /// <param name="isPrivate">Whether only <paramref name="ownerId"/> may see it.</param>
@@ -114,6 +117,9 @@ public sealed partial class Document
         FailureReason = reason.Length > MaxFailureReasonLength ? reason[..MaxFailureReasonLength] : reason;
         State = ProcessingState.Failed;
     }
+
+    /// <summary>Notes that the deadline stage looked at the text, whether it found deadlines or not.</summary>
+    public void MarkDeadlinesScanned(DateTimeOffset at) => DeadlineScanAt = at.ToUniversalTime();
 
     private void RequireState(string operation, params ProcessingState[] allowed)
     {

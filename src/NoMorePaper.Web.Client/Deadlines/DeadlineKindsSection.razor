@@ -1,0 +1,81 @@
+
+@* "Fristarten" of the deadline settings (Stitch 18): per kind whether its deadlines go into the calendar and how
+   many days ahead the reminder comes. A table with caption and header cells; each field has its own label that
+   names the kind ("Zahlung: Übernahme"), shown above the field where the table turns into a list on narrow
+   screens and hidden visually beside the column headers otherwise. One "Speichern" for all rows. The table roles
+   are written out: the narrow layout changes the display of the cells, which drops the native roles. *@
+<section class="dl-kinds" aria-labelledby="dl-kinds-heading">
+    <MudText Typo="Typo.h3" HtmlTag="h2" id="dl-kinds-heading">@L["DlKindsHeading"]</MudText>
+    <p class="dl-kinds-intro">@L["DlKindsIntro"]</p>
+
+    @if (_loading)
+    {
+        <p role="status">@L["DlKindsLoading"]</p>
+    }
+    else if (_loadError is not null)
+    {
+        <div data-ready><NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["DlKindsLoadError", _loadError]" /></div>
+        <button type="button" id="dl-kinds-retry" class="nmp-button" @onclick="ReloadAsync">@L["Retry"]</button>
+    }
+    else
+    {
+        <form class="dl-kinds-form" novalidate @onsubmit="SaveAsync" data-ready>
+            <div class="dl-kinds-card">
+                <table class="dl-kinds-table" role="table">
+                    <caption>@L["DlKindsCaption"]</caption>
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th scope="col" role="columnheader">@L["DlColKind"]</th>
+                            <th scope="col" role="columnheader">@L["DlColAdoption"]</th>
+                            <th scope="col" role="columnheader">@L["DlColLead"]</th>
+                        </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                        @foreach (var row in _rows)
+                        {
+                            var id = "dl-kind-" + row.Kind.ToString().ToLowerInvariant();
+                            var name = L[DeadlineSentence.KindKey(row.Kind)].Value;
+                            <tr @key="row.Kind" role="row">
+                                <th scope="row" role="rowheader">@name</th>
+                                <td role="cell">
+                                    <label class="dl-cell-label" for="@(id)-adoption"><span class="nmp-visually-hidden">@name: </span>@L["DlColAdoption"]</label>
+                                    <select id="@(id)-adoption" class="form-input" value="@row.Adoption" @onchange="e => AdoptionChanged(row, e)">
+                                        @foreach (var adoption in Enum.GetValues<DeadlineAdoptionDto>())
+                                        {
+                                            <option value="@adoption">@L["DlAdoption" + adoption]</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td role="cell">
+                                    <label class="dl-cell-label" for="@(id)-lead"><span class="nmp-visually-hidden">@name: </span>@L["DlColLead"]</label>
+                                    <input id="@(id)-lead" class="form-input dl-lead" type="number" inputmode="numeric" min="0" max="90" step="1"
+                                           value="@row.Initial" @oninput="e => LeadChanged(row, e)"
+                                           aria-invalid="@(row.Invalid ? "true" : null)"
+                                           aria-describedby="@(row.Invalid ? id + "-lead-error" : null)" />
+                                    @if (row.Invalid)
+                                    {
+                                        <p id="@(id)-lead-error" class="dl-field-error">
+                                            <MudIcon Icon="@Icons.Material.Filled.Error" aria-hidden="true" />
+                                            <span>@L["DlLeadRange"]</span>
+                                        </p>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+            <div class="dl-kinds-actions">
+                <button type="submit" class="nmp-button nmp-button-primary" aria-disabled="@(_busy ? "true" : null)">@L["DlSave"]</button>
+                <div class="dl-kinds-saved">
+                    @if (_saved)
+                    {
+                        <MudIcon Icon="@Icons.Material.Outlined.CheckCircle" aria-hidden="true" />
+                    }
+                    <LiveRegion @ref="_status" />
+                </div>
+            </div>
+        </form>
+    }
+</section>

@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "NoMorePaper verbinden",
+        "description": "Gib die Adresse deines NoMorePaper-Servers (im Tailscale-Netz) und einen Zugriffsschlüssel ein. Den Schlüssel legst du in NoMorePaper unter „Konto“ an.",
+        "data": {
+          "url": "Serveradresse",
+          "token": "Zugriffsschlüssel"
+        },
+        "data_description": {
+          "url": "Zum Beispiel https://nomorepaper.dein-tailnet.ts.net",
+          "token": "Beginnt mit nmp_"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neuen Zugriffsschlüssel eingeben",
+        "description": "Der Schlüssel für {url} wurde widerrufen oder gilt nicht mehr. Lege in NoMorePaper unter „Konto“ einen neuen an und gib ihn hier ein.",
+        "data": {
+          "token": "Zugriffsschlüssel"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Die Adresse muss mit http:// oder https:// beginnen.",
+      "invalid_auth": "Der Server hat den Zugriffsschlüssel nicht angenommen.",
+      "cannot_connect": "Der Server ist nicht erreichbar. Ist Home Assistant im Tailscale-Netz?",
+      "invalid_response": "Der Server antwortet, aber nicht wie NoMorePaper. Prüfe die Adresse."
+    },
+    "abort": {
+      "already_configured": "Dieser Server ist schon eingerichtet.",
+      "reauth_successful": "Der neue Zugriffsschlüssel wurde gespeichert."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "to_review": { "name": "Zu prüfen" },
+      "new_documents": { "name": "Neue Dokumente (7 Tage)" },
+      "open_deadlines": { "name": "Offene Fristen" },
+      "overdue_deadlines": { "name": "Überfällige Fristen" },
+      "next_deadline": { "name": "Nächste Frist" },
+      "reminders_today": { "name": "Erinnerungen heute" }
+    },
+    "calendar": {
+      "deadlines": { "name": "NoMorePaper Fristen" }
+    }
+  }
+}

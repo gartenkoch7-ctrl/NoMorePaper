@@ -47,6 +47,8 @@ internal static class ViewerPages
         {
             var page = session.Page;
             var id = detail?.Id ?? Guid.NewGuid();
+            // No deadlines unless a test brings its own answer: its routes come later and win.
+            await ApiMocks.RespondAsync(page, new Regex($"/api/documents/{id}/deadlines$"), "GET", Array.Empty<object>());
             if (prepare is not null)
             {
                 await prepare(page);

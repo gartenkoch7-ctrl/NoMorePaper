@@ -1,0 +1,93 @@
+@using System.Globalization
+@inject IStringLocalizer<Strings> L
+@inject DeadlinesApi Api
+@inject ILogger<StartDeadlinesCard> Logger
+@inject IJSRuntime Js
+
+@* The next deadlines (Stitch screen 19): up to five rows with date, sentence and a link to the document, and
+   how many are overdue as symbol and words. The date is read in long form by screen readers (the short one is
+   decoration). A failure is a notice without Announce, see StartRecent. *@
+<section class="start-card" aria-labelledby="start-deadlines-heading">
+    <div class="start-card-head">
+        <MudText Typo="Typo.h3" HtmlTag="h2" id="start-deadlines-heading" tabindex="-1">@L["DlUpcomingHeading"]</MudText>
+        @if (_upcoming is { Overdue: > 0 })
+        {
+            <span class="dl-overdue"><Badge Icon="@Icons.Material.Filled.Warning" Text="@L["DlOverdueCount", _upcoming.Overdue]" /></span>
+        }
+    </div>
+    @if (_loading)
+    {
+        <p role="status">@L["DlLoading"]</p>
+    }
+    else if (_upcoming is null)
+    {
+        <NoticeBox Kind="NoticeKind.Error" Message="@L["DlUpcomingError"]">
+            <button type="button" id="start-deadlines-retry" class="nmp-button" @onclick="RetryAsync">@L["Retry"]</button>
+        </NoticeBox>
+    }
+    else
+    {
+        @if (_upcoming.Next.Count == 0)
+        {
+            <p class="start-deadlines-empty">@L["DlUpcomingEmpty"]</p>
+        }
+        else
+        {
+            <ul class="start-deadlines">
+                @foreach (var deadline in _upcoming.Next)
+                {
+                    <li class="start-deadline">
+                        <time class="start-deadline-date" datetime="@deadline.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
+                            <span aria-hidden="true">@deadline.DueDate.ToString("ddd", CultureInfo.CurrentCulture), @deadline.DueDate.ToString("d", CultureInfo.CurrentCulture)</span>
+                            <span class="nmp-visually-hidden">@deadline.DueDate.ToString("D", CultureInfo.CurrentCulture)</span>
+                        </time>
+                        <span class="start-deadline-sentence">@Sentence(deadline)</span>
+                        <a class="start-link" href="@DocumentLinks.Viewer(deadline.DocumentId)">@L["DlOpenDocument", deadline.DocumentTitle]</a>
+                    </li>
+                }
+            </ul>
+        }
+        <a class="start-link" href="@DocumentLinks.Deadlines">@L["DlAll"]</a>
+    }
+</section>
+
+@code {
+    private UpcomingDeadlinesDto? _upcoming;
+    private bool _loading = true;
+
+    private PendingFocus _focus = default!;
+
+    protected override Task OnInitializedAsync()
+    {
+        _focus = new PendingFocus(Js);
+        return LoadAsync();
+    }
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => _focus.ApplyAsync();
+
+    // "Erneut versuchen" disappears with the notice, so focus must not stay on it: back to the heading of the
+    // card, or to the button again when the reload failed once more.
+    private async Task RetryAsync()
+    {
+        await LoadAsync();
+        _focus.On(_upcoming is null ? "start-deadlines-retry" : "start-deadlines-heading");
+    }
+
+    private string Sentence(DeadlineDto deadline) =>
+        DeadlineSentence.For(deadline, L[DeadlineSentence.KindKey(deadline.Kind)], CultureInfo.CurrentCulture);
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.UpcomingAsync();
+        _loading = false;
+        _upcoming = result.IsSuccess ? result.Value : null;
+        if (_upcoming is null)
+        {
+            Logger.StartDeadlinesLoadFailed();
+            return;
+        }
+
+        Logger.StartDeadlinesLoaded(_upcoming.Next.Count, _upcoming.Overdue);
+    }
+}

@@ -46,6 +46,9 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       NoMorePaper__KeyRingCertificatePath: /run/secrets/keyring.pfx
       NoMorePaper__KeyRingCertificatePassword: ${NOMOREPAPER_KEYRING_CERT_PASSWORD:?Set NOMOREPAPER_KEYRING_CERT_PASSWORD in .env}
+      # Address of the app in the tailnet, for links in calendar events and Home Assistant (M5).
+      NoMorePaper__PublicUrl: ${NOMOREPAPER_PUBLIC_URL:-}
+      NoMorePaper__TimeZone: ${NOMOREPAPER_TIME_ZONE:-Europe/Berlin}
       # Host names served (docs/kb/betrieb.md); add the Tailscale MagicDNS name there.
       AllowedHosts: ${NOMOREPAPER_ALLOWED_HOSTS:-localhost;127.0.0.1}
       # tailscale serve on the host reaches the container through Docker's NAT, i.e. from the bridge
@@ -77,6 +80,9 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       NoMorePaper__KeyRingCertificatePath: /run/secrets/keyring.pfx
       NoMorePaper__KeyRingCertificatePassword: ${NOMOREPAPER_KEYRING_CERT_PASSWORD:?Set NOMOREPAPER_KEYRING_CERT_PASSWORD in .env}
+      # Address of the app in the tailnet, for links in calendar events and Home Assistant (M5).
+      NoMorePaper__PublicUrl: ${NOMOREPAPER_PUBLIC_URL:-}
+      NoMorePaper__TimeZone: ${NOMOREPAPER_TIME_ZONE:-Europe/Berlin}
       # Recognition by the local LLM (docs/kb/erkennung.md); the Worker downloads the model on its first start.
       NoMorePaper__Recognition__Endpoint: http://ollama:11434
       NoMorePaper__Recognition__Model: ${NOMOREPAPER_LLM_MODEL:-ministral-3:8b-instruct-2512-q4_K_M}

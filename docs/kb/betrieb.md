@@ -85,6 +85,30 @@ Netzwerk-Scanner legen ihre Scans per SMB in die Freigabe `scan`; der Worker lie
   (siehe Probelauf in [eingaenge.md](eingaenge.md)).
 - Braucht Docker Compose ≥ 2.23 (`configs` mit `content`, Secrets aus Umgebungsvariablen).
 
+## Fristen, Kalender und Home Assistant (M5)
+Fachliches: [fristen.md](fristen.md), Entscheidung [ADR-0028](../adr/0028-fristen-kalender-integrations-api.md).
+
+- **`NoMorePaper:PublicUrl`** (`.env`: `NOMOREPAPER_PUBLIC_URL`, Compose reicht es an Server **und** Worker): Adresse der App im
+  Tailnet, nur https, z. B. `https://nomorepaper.<tailnet>.ts.net`. Daraus bauen Termine und `/api/v1` den Link
+  `…/dokumente/{id}`. Leer oder ungültig heißt: kein Link (Warnung 3051 einmal je Prozessstart), alles andere läuft.
+- **`NoMorePaper:TimeZone`** (Umgebungsvariable `NoMorePaper__TimeZone`, IANA-Name, Werk `Europe/Berlin`): Uhrzeit von Terminen und
+  Alarm 9:00 der in iCloud geschriebenen Termine. Sie wird erst beim Schreiben gesucht; ist sie unbekannt, meldet der Worker
+  5905 (Error), der Abgleich steht auf `Failing` (Problem `host`), Löschen geht weiter. Compose reicht die Variable **noch nicht**
+  durch: für eine andere Zone als Werk `NoMorePaper__TimeZone` unter `environment` des Workers eintragen. Sie wirkt **nicht** auf
+  die Tage „heute“ der Seiten und von `/api/v1` (siehe „Offene Punkte“ in [fristen.md](fristen.md)).
+- ⚠️ **Zeitzonendaten:** `Dockerfile.server` baut auf `aspnet:10.0-alpine`, das keine Zeitzonendaten (`tzdata`) mitbringt. Der
+  Server schreibt keine Termine und braucht die Zone nicht; den Worker (`aspnet:10.0`, Ubuntu) betrifft es nicht, wenn das Image
+  `tzdata` hat ⚠️ unverifiziert. Wer die Zone auch im Server brauchen sollte, installiert `tzdata` im Image.
+- **Home Assistant im Tailnet:** Home Assistant erreicht den Server **nur über Tailscale** (Tailscale-Add-on in HA, Adresse
+  `https://nomorepaper.<tailnet>.ts.net`); es gibt keinen Zugang über das Heimnetz. Der Hostname muss in
+  `NOMOREPAPER_ALLOWED_HOSTS` stehen (siehe oben). Einrichtung der Integration: [ha-integration/README.md](../../ha-integration/README.md).
+  Ein Token öffnet nur `/api/v1` (lesend); es wird in der App unter „Konto“ angelegt und kann dort widerrufen werden.
+- **iCloud-Kalender:** Jedes Konto verbindet seinen Kalender selbst unter „Fristen → Einstellungen“ mit Apple-ID und einem
+  **app-spezifischen Passwort** (appleid.apple.com, „App-spezifische Passwörter“). Beide sind mit dem Schlüsselring
+  verschlüsselt; ohne Zertifikat und Schlüsselring-Backup sind sie nach einem Restore verloren (siehe oben, ADR-0015).
+  Server (Verbinden, Trennen) und Worker (Abgleich) müssen `https://caldav.icloud.com/` und die `*.icloud.com`-Server erreichen; sie sind der einzige Weg, auf dem Titel und
+  Link einer Frist das Netz verlassen (ADR-0012).
+
 ## Prüfliste nach Änderungen
 - [ ] `docker compose ps`: `db`, `server`, `worker` healthy.
 - [ ] Server-Log enthält „Key ring is encrypted with the certificate …“ (Ereignis 3400), keine Warnung 3401.
@@ -98,3 +122,5 @@ Netzwerk-Scanner legen ihre Scans per SMB in die Freigabe `scan`; der Worker lie
 - [ ] Mit Scanner: `docker compose --profile scanner ps` zeigt `samba` healthy; `smbclient //<host>/scan -N -c ls`
       (ohne Anmeldung) endet mit `NT_STATUS_ACCESS_DENIED`; eine Testdatei in `\\<host>\scan\<anmeldename>` ist nach etwa einer Minute weg
       und als Dokument da.
+- [ ] Mit Fristen: `NOMOREPAPER_PUBLIC_URL` gesetzt (kein Log 3051); Kalender verbunden zeigt „Ok“; in HA zeigt „NoMorePaper“
+      Sensoren und den Kalender „NoMorePaper Fristen“.

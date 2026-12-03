@@ -91,15 +91,22 @@ public sealed partial class JobQueue
             return;
         }
 
-        db.ProcessingJobs.Remove(job);
+        var document = await FindDocumentAsync(job.DocumentId, cancellationToken).ConfigureAwait(false);
 
-        // Recognition is an extra: without it the document is still done, only without fields.
+        // Recognition and deadlines are extras: without them the document is still done, only without fields
+        // or new deadlines. The deadlines need no fields, so they may follow a given-up recognition (the deadline
+        // backlog leaves unrecognized documents to the recognition backlog, which tries them at every start).
         if (job.Stage == JobStage.Recognition)
         {
+            await EndOrLookForDeadlinesAsync(job, document, likeBacklog: false, cancellationToken).ConfigureAwait(false);
             return;
         }
 
-        var document = await FindDocumentAsync(job.DocumentId, cancellationToken).ConfigureAwait(false);
+        db.ProcessingJobs.Remove(job);
+        if (job.Stage == JobStage.Deadlines)
+        {
+            return;
+        }
 
         // Queued: the attempt failed before it could even mark the document as processing.
         if (document.State == ProcessingState.Queued)
