@@ -42,8 +42,10 @@ public sealed class WorkerCompositionTests : IDisposable
         var scope = app.Services.CreateAsyncScope();
         await using (scope)
         {
+            // M6 step 0 only names the stage Contracts; its runner comes with track B, and until then no job is
+            // moved there. Track B removes this exception.
             Assert.All(
-                Enum.GetValues<JobStage>(),
+                Enum.GetValues<JobStage>().Where(stage => stage != JobStage.Contracts),
                 stage => Assert.NotNull(scope.ServiceProvider.GetKeyedService<IStageRunner>(stage)));
         }
 

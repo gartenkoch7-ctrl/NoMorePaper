@@ -32,7 +32,7 @@ Beschreibt, wie ein Dokument im Worker verarbeitet wird. Entscheidung und Begrü
 
 ## Stufen (M4b)
 
-`processing_jobs.stage` kennt `Recognition`, `Edit`, `Separation` und `Deadlines` (M5) (`JobStage`). Jede Stufe hat einen
+`processing_jobs.stage` kennt `Recognition`, `Edit`, `Separation`, `Deadlines` (M5) und `Contracts` (M6) (`JobStage`). Jede Stufe hat einen
 Ausführer `IStageRunner` (`RunAsync(queue, claim, stoppingToken)`), registriert als Schlüsseldienst je
 Stufe. `ProcessNextDocument` löst den Ausführer über den Scope des Auftrags auf und ruft ihn auf; fehlt er,
 schreibt die Verarbeitung Fehler 5000 (`StageRunnerMissing`), und der Versuch zählt als fehlgeschlagen.
@@ -55,6 +55,10 @@ schreibt die Verarbeitung Fehler 5000 (`StageRunnerMissing`), und der Versuch z�
   der Rückstand beim nächsten Start nach. Ohne Text oder Besitzer gibt es keinen Auftrag; ohne Text gehen die offenen
   automatischen Fristen gleich mit (der Text, aus dem sie stammen, ist weg), ohne auf das Modell zu warten. Scheitert
   der letzte Versuch der Stufe, wird nur der Auftrag entfernt.
+- `Contracts` (M6, ADR-0029): Vertrag, Zählerstand und Tarif aus Rechnungen und Vertragsschreiben, hinter `Deadlines`.
+  Seit Schritt 0 nur als Wert vorhanden (Name ≤ 16 Zeichen, `JobStageTests`); den Ausführer und die Weiche bringt
+  Spur B. Bis dahin kommt kein Auftrag in diese Stufe, und `WorkerCompositionTests` nimmt sie von der Prüfung
+  „jede Stufe hat einen Ausführer“ aus. Spur B entfernt diese Ausnahme.
 - Eine Bearbeitung übernimmt einen wartenden Erkennungs- oder Trennauftrag des Dokuments (3976): die Erkennung folgt
   der Bearbeitung. Einen Fristenauftrag übernimmt sie auch, wenn ein Worker ihn hält (3451); dessen Versuch verliert
   den Anspruch, die Fristen folgen der Bearbeitung. Läuft ein anderer Auftrag des Dokuments oder wartet einer, wird
