@@ -103,6 +103,52 @@ public sealed class HistoryPageTests(ServerFixture server)
     }
 
     [Fact]
+    public async Task ANewModel_StartsTheChartsTabStopAtTheFirstPointAgain()
+    {
+        await using var session = await new FakeHistory().OpenAsync(server);
+        var page = session.Page;
+        var points = page.Locator(Point);
+        await Assertions.Expect(points).ToHaveCountAsync(3);
+        await points.First.FocusAsync();
+        await page.Keyboard.PressAsync("End");
+        await Assertions.Expect(points.Last).ToHaveAttributeAsync("tabindex", "0");
+
+        await page.Locator("#hist-view").SelectOptionAsync("Consumption");
+
+        await Assertions.Expect(points).ToHaveCountAsync(2);
+        await Assertions.Expect(page.Locator($"{Point}[tabindex='0']")).ToHaveCountAsync(1);
+        await Assertions.Expect(points.First).ToHaveAttributeAsync("tabindex", "0");
+    }
+
+    [Fact]
+    public async Task TryAgain_WhenItWorked_MovesFocusToTheHeading_AndSaysSo()
+    {
+        await using var session = await new FakeHistory { FailRequests = 1 }.OpenAsync(server);
+        var page = session.Page;
+        await Assertions.Expect(page.Locator("#hist-retry")).ToBeVisibleAsync();
+
+        await page.Locator("#hist-retry").ClickAsync();
+
+        await Assertions.Expect(page.Locator(Point)).ToHaveCountAsync(3);
+        await Assertions.Expect(page.Locator("#hist-retry")).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator("#hist-heading")).ToBeFocusedAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Verlauf aktualisiert");
+    }
+
+    [Fact]
+    public async Task TryAgain_WhenItFailsAgain_KeepsTheFocusOnTheButton()
+    {
+        await using var session = await new FakeHistory { FailRequests = 2 }.OpenAsync(server);
+        var page = session.Page;
+        await Assertions.Expect(page.Locator("#hist-retry")).ToBeVisibleAsync();
+
+        await page.Locator("#hist-retry").ClickAsync();
+
+        await Assertions.Expect(page.Locator("#hist-retry")).ToBeFocusedAsync();
+        await Assertions.Expect(page.Locator(Point)).ToHaveCountAsync(0);
+    }
+
+    [Fact]
     public async Task WithTooFewValues_ItSaysSo_AndLinksToTheMeasurement()
     {
         var fake = new FakeHistory { OneValue = true };

@@ -2,8 +2,10 @@ using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using Microsoft.JSInterop;
 using NoMorePaper.Contracts.Supply;
 using NoMorePaper.Web.Client.Accessibility;
+using NoMorePaper.Web.Client.Classification;
 using NoMorePaper.Web.Client.Contracts;
 using NoMorePaper.Web.Client.Design;
 using NoMorePaper.Web.Client.Localization;
@@ -13,6 +15,7 @@ namespace NoMorePaper.Web.Client.Supply.History;
 /// <summary><c>/vertraege/{id}/verlauf</c>: summary, chart and table of a contract's prices and consumption.</summary>
 public sealed partial class HistoryPage
 {
+    private PendingFocus _focus = default!;
     private LiveRegion? _status;
     private UtilityHistoryDto? _data;
     private HistoryFormat? _format;
@@ -33,11 +36,17 @@ public sealed partial class HistoryPage
 
     [Inject] private ILogger<HistoryPage> Logger { get; set; } = default!;
 
+    [Inject] private IJSRuntime Js { get; set; } = default!;
+
     private string Commodity => _data is null ? string.Empty : L[ContractLabels.CommodityKey(_data.Commodity)];
 
     private string Heading => _data is null ? L["HistCrumb"] : L["HistTitle", Commodity];
 
     private string Title => _data is null ? L["HistCrumb"] : L["HistPageTitle", Commodity, _data.Provider];
+
+    protected override void OnInitialized() => _focus = new PendingFocus(Js);
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => _focus.ApplyAsync();
 
     protected override async Task OnParametersSetAsync()
     {
@@ -106,6 +115,22 @@ public sealed partial class HistoryPage
         {
             await _status.Announce(L["HistUpdated", L["HistRange" + shown.Range], L["HistView" + shown.View]]);
         }
+    }
+
+    // The button vanishes when it worked: focus goes to the heading (and the live region says so), else it stays put.
+    private async Task RetryAsync()
+    {
+        // Loading state first: the old error goes away and a repeated one is inserted anew, so it is announced again.
+        _loading = true;
+        var mine = _version + 1;
+        await ChangedAsync();
+        if (mine != _version)
+        {
+            // A newer choice overtook this retry; the focus stays where the user put it.
+            return;
+        }
+
+        _focus.On(_loadError is null ? "hist-heading" : "hist-retry");
     }
 
     private void SetPath()

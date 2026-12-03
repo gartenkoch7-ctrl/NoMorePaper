@@ -56,7 +56,7 @@ public sealed class HistorySource
     public DateOnly? FirstDay { get; }
 
     /// <summary>The figures of <paramref name="period"/>; each is <c>null</c> where the data does not give it.</summary>
-    /// <param name="partial">It is the running month or year, cut off at today (<see cref="PeriodFigures.Partial"/>).</param>
+    /// <param name="partial">It ends before its natural end: cut short at today or at the contract's last day (<see cref="PeriodFigures.Partial"/>).</param>
     public PeriodFigures Figures(BillingPeriod period, bool partial = false)
     {
         ArgumentNullException.ThrowIfNull(period);

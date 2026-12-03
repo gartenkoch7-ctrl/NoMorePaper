@@ -88,18 +88,19 @@ public sealed class GetContractHistoryTests
     }
 
     [Fact]
-    public async Task AContractThatEndsToday_HasNoRunningMonth()
+    public async Task AContractThatEndsToday_ItsLastMonthIsPartial()
     {
         var data = new HistoryData().Tariff(new DateOnly(2026, 1, 1), null, 0.30m);
         data.Contract.End(new DateOnly(2026, 12, 14), HistoryData.At);
 
         var history = await Get(data, data.Owner).GetAsync(data.Contract.Id, HistoryRange.TwelveMonths, HistoryView.WorkingPrice, Ct);
 
-        Assert.False(history!.Points[^1].Figures.Partial);
+        Assert.True(history!.Points[^1].Figures.Partial);
+        Assert.False(history.Points[^2].Figures.Partial);
     }
 
     [Fact]
-    public async Task AnEndedContract_EndsOnItsLastDay()
+    public async Task AnEndedContract_EndsOnItsLastDay_AFullLastMonthIsNotPartial()
     {
         var data = new HistoryData().Tariff(new DateOnly(2026, 1, 1), null, 0.30m);
         data.Contract.End(new DateOnly(2026, 4, 30), HistoryData.At);
@@ -108,6 +109,51 @@ public sealed class GetContractHistoryTests
 
         Assert.Equal(new DateOnly(2026, 4, 30), history!.Points[^1].Figures.Period.To);
         Assert.Equal(4, history.Points.Count);
+        Assert.All(history.Points, point => Assert.False(point.Figures.Partial));
+    }
+
+    [Fact]
+    public async Task AContractEndedMidMonth_HasAPartialLastMonth_WhichIsNotComparedByConsumption()
+    {
+        // Values every month end and on the last day: April has 14 days of consumption, far less than a full month.
+        var data = new HistoryData().Tariff(new DateOnly(2026, 1, 1), null, 0.30m)
+            .MonthEnds(new DateOnly(2026, 1, 31), 3, 1000m, 300m).Reading(new DateOnly(2026, 4, 14), 1740m);
+        data.Contract.End(new DateOnly(2026, 4, 14), HistoryData.At);
+
+        var history = await Get(data, data.Owner).GetAsync(data.Contract.Id, HistoryRange.ThreeYears, HistoryView.Consumption, Ct);
+
+        var april = history!.Points[^1];
+        Assert.True(april.Figures.Partial);
+        Assert.Equal(new DateOnly(2026, 4, 14), april.Figures.Period.To);
+        Assert.Equal(140m, april.Figures.Consumption);
+        Assert.Null(april.Change);
+        Assert.Equal((new DateOnly(2026, 3, 1), 300m, 2), (history.Summary!.LastFrom, history.Summary.LastValue, history.Summary.Count));
+    }
+
+    [Fact]
+    public async Task AllOverManyYears_ShowsYears_AndTheLastYearOfAnEndedContractIsPartial()
+    {
+        var data = new HistoryData().Tariff(new DateOnly(2021, 1, 1), null, 0.30m);
+        data.Contract.End(new DateOnly(2026, 6, 14), HistoryData.At);
+
+        var history = await Get(data, data.Owner).GetAsync(data.Contract.Id, HistoryRange.All, HistoryView.WorkingPrice, Ct);
+
+        Assert.Equal(HistoryStep.Year, history!.Step);
+        Assert.Equal(6, history.Points.Count);
+        Assert.Equal(new DateOnly(2026, 6, 14), history.Points[^1].Figures.Period.To);
+        Assert.True(history.Points[^1].Figures.Partial);
+        Assert.All(history.Points.Take(5), point => Assert.False(point.Figures.Partial));
+    }
+
+    [Fact]
+    public async Task AllOverManyYears_TheRunningYearIsPartial()
+    {
+        var data = new HistoryData().Tariff(new DateOnly(2021, 1, 1), null, 0.30m);
+
+        var history = await Get(data, data.Owner).GetAsync(data.Contract.Id, HistoryRange.All, HistoryView.WorkingPrice, Ct);
+
+        Assert.Equal(HistoryStep.Year, history!.Step);
+        Assert.True(history.Points[^1].Figures.Partial);
     }
 
     [Fact]

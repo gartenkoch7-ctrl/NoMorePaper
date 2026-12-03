@@ -28,6 +28,9 @@ internal sealed class FakeHistory
     /// <summary>Only the first month: too few values for chart and summary.</summary>
     public bool OneValue { get; set; }
 
+    /// <summary>How many of the first requests fail with a server error.</summary>
+    public int FailRequests { get; set; }
+
     public async Task<BrowserSession> OpenAsync(ServerFixture server, string culture = SupportedCultures.German)
     {
         var accounts = new FakeAccounts();
@@ -43,6 +46,11 @@ internal sealed class FakeHistory
     {
         var query = new Uri(route.Request.Url).Query.TrimStart('?');
         Queries.Add(query);
+        if (Queries.Count <= FailRequests)
+        {
+            return route.FulfillAsync(new RouteFulfillOptions { Status = 500, ContentType = "application/json", Body = "{}" });
+        }
+
         var values = query.Split('&').Select(part => part.Split('=')).ToDictionary(part => part[0], part => part[1]);
         var history = History(Enum.Parse<HistoryRangeDto>(values["range"]), Enum.Parse<HistoryViewDto>(values["view"]));
         return route.FulfillAsync(new RouteFulfillOptions

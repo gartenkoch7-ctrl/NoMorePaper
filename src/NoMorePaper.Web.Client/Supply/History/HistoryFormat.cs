@@ -52,7 +52,7 @@ public sealed class HistoryFormat(UtilityHistoryDto history, CultureInfo culture
 
     /// <summary>
     /// The figure of <paramref name="view"/> of a point as chart, change and summary use it; <c>null</c> without it. The
-    /// running period has no consumption or effective price here (only some days of it, see <see cref="HistoryPointDto.Partial"/>).
+    /// cut-short period (today or the contract end) has no consumption or effective price here (only some days of it, see <see cref="HistoryPointDto.Partial"/>).
     /// </summary>
     public static decimal? ValueOf(HistoryViewDto view, HistoryPointDto point)
     {
