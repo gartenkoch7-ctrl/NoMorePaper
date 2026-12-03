@@ -65,3 +65,11 @@ und Freigabe durch den Nutzer stehen aus (AGENTS.md §2.5, UI-Prozess).
   Preiserhöhung anbieten); der Hinweis „Preiserhöhung“ erscheint nur dort, nicht noch einmal im Abschnitt „Hinweise“.
 - **Messung (22e):** Fehlertexte stehen mit Symbol am Feld (Zählerstand, Tag), nicht nur in der Ansage; Pfad enthält den
   Vertrag („Verträge › Anbieter – Sparte › Messung erfassen“).
+
+## Nachträge v2 (2026-12-03, Review-Fixes) – Freigabe durch den Nutzer offen
+Bilder: `screen-22b-v2.png`, `screen-22e-v2.png`, `screen-22h-v2.png`.
+| Screen | Stitch-ID | Änderung |
+|---|---|---|
+| 22b v2 Vertrag | `c3f9e342779145fc8ec943c9a9f3fbd6` | Knopf „Tarife vergleichen“ im Preishinweis; Hinweis nur dort |
+| 22e v2 Messung | `6539c3a6d3ce44bf9b1415312a5b0434` | Fehlertexte mit Symbol am Feld; Pfad mit Vertrag |
+| 22h v2 Zählerquelle | `30e9579024f1456781c73f8b4ad54f06` | Knopf „Zuordnen“ je Sensor |

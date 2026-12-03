@@ -62,6 +62,7 @@ public sealed partial class EfContractStore
         await new ContractFindings(db).ForgetAsync(documentId, cancellationToken).ConfigureAwait(false);
         await db.Tariffs.Where(tariff => tariff.DocumentId == documentId).ExecuteUpdateAsync(set => set.SetProperty(tariff => tariff.DocumentId, (Guid?)null), cancellationToken).ConfigureAwait(false);
         await db.Readings.Where(reading => reading.DocumentId == documentId).ExecuteUpdateAsync(set => set.SetProperty(reading => reading.DocumentId, (Guid?)null), cancellationToken).ConfigureAwait(false);
+        await db.Set<ContractPriceAlertRow>().Where(alert => alert.DocumentId == documentId).ExecuteUpdateAsync(set => set.SetProperty(alert => alert.DocumentId, (Guid?)null), cancellationToken).ConfigureAwait(false);
         var orphans = db.Contracts.Where(contract => contractIds.Contains(contract.Id) && contract.State == ContractState.Suggested
             && !db.Set<ContractDocumentRow>().Any(link => link.ContractId == contract.Id)
             && !db.Tariffs.Any(tariff => tariff.ContractId == contract.Id)

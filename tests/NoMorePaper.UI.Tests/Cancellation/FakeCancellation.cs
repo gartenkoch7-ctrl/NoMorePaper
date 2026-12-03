@@ -61,7 +61,7 @@ internal sealed class FakeCancellation
     /// <summary>How many times "create" was asked.</summary>
     public int CreateCount => Calls.Count(call => call.StartsWith("POST", StringComparison.Ordinal) && call.EndsWith("/cancellation", StringComparison.Ordinal));
 
-    public static PostalAddressDto Sender =>new("Anna Beispiel", "Musterweg 12", "12345", "Beispielstadt");
+    public static PostalAddressDto Sender => new("Anna Beispiel", "Musterweg 12", "12345", "Beispielstadt");
 
     public void SetSupplyPoint(PostalAddressDto supplyPoint) => Addresses = Addresses with { SupplyPoint = supplyPoint };
 
