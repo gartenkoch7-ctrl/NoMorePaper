@@ -1,0 +1,20 @@
+{{SenderName}}
+{{SenderStreet}}
+{{SenderPostalCode}} {{SenderCity}}
+{{CustomerNumberLine?}}
+
+{{Provider}}
+
+{{SenderCity}}, {{LetterDate}}
+
+Sonderkündigung meines {{CommodityName}}vertrags{{ContractNumberClause?}}
+
+Sehr geehrte Damen und Herren,
+
+Sie haben mir eine Preiserhöhung{{PriceClause?}} angekündigt. Deshalb kündige ich meinen {{CommodityName}}vertrag{{ContractNumberClause?}} hiermit außerordentlich zum nächstmöglichen Zeitpunkt.
+
+Bitte senden Sie mir eine schriftliche Bestätigung der Kündigung und des Beendigungstermins zu.
+
+Mit freundlichen Grüßen
+
+{{SenderName}}

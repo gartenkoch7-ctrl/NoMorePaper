@@ -1,0 +1,95 @@
+@using NoMorePaper.Contracts.Cancellation
+@inject IStringLocalizer<Strings> L
+
+@* The sender's fields (Stitch 22f, 22h): name, street, postcode, city and, on the cancellation page, the customer number.
+   Every field has its label; a missing mandatory value says so in symbol and words next to the label (never colour
+   alone) and the field is described by it. Values are committed on leaving the field, so a preview is not asked
+   for at every key. The address is personal data: it stays in this form and is never logged. *@
+<div class="kd-fields">
+    <div class="form-field">
+        <div class="kd-label-row">
+            <label for="@Id("name")">@L["KdName"]</label>
+            @MissingMark(LetterFieldDto.SenderName, "name")
+        </div>
+        <input id="@Id("name")" class="form-input" type="text" maxlength="100" autocomplete="name" placeholder="@L["KdNamePlaceholder"]"
+               aria-required="@RequiredValue" aria-invalid="@Invalid(LetterFieldDto.SenderName)" aria-describedby="@Described(LetterFieldDto.SenderName, "name")"
+               @bind="Form.Name" @bind:after="ChangedAsync" />
+    </div>
+    <div class="form-field">
+        <div class="kd-label-row">
+            <label for="@Id("street")">@L["KdStreet"]</label>
+            @MissingMark(LetterFieldDto.SenderStreet, "street")
+        </div>
+        <input id="@Id("street")" class="form-input" type="text" maxlength="100" autocomplete="street-address"
+               aria-required="@RequiredValue" aria-invalid="@Invalid(LetterFieldDto.SenderStreet)" aria-describedby="@Described(LetterFieldDto.SenderStreet, "street")"
+               @bind="Form.Street" @bind:after="ChangedAsync" />
+    </div>
+    <div class="kd-row">
+        <div class="form-field">
+            <div class="kd-label-row">
+                <label for="@Id("plz")">@L["KdPostalCode"]</label>
+                @MissingMark(LetterFieldDto.SenderPostalCode, "plz")
+            </div>
+            <input id="@Id("plz")" class="form-input" type="text" inputmode="numeric" maxlength="10" autocomplete="postal-code"
+                   aria-required="@RequiredValue" aria-invalid="@Invalid(LetterFieldDto.SenderPostalCode)" aria-describedby="@Described(LetterFieldDto.SenderPostalCode, "plz")"
+                   @bind="Form.PostalCode" @bind:after="ChangedAsync" />
+        </div>
+        <div class="form-field">
+            <div class="kd-label-row">
+                <label for="@Id("city")">@L["KdCity"]</label>
+                @MissingMark(LetterFieldDto.SenderCity, "city")
+            </div>
+            <input id="@Id("city")" class="form-input" type="text" maxlength="100" autocomplete="address-level2"
+                   aria-required="@RequiredValue" aria-invalid="@Invalid(LetterFieldDto.SenderCity)" aria-describedby="@Described(LetterFieldDto.SenderCity, "city")"
+                   @bind="Form.City" @bind:after="ChangedAsync" />
+        </div>
+    </div>
+    @if (ShowCustomerNumber)
+    {
+        <div class="form-field">
+            <label for="@Id("customer")">@L["KdCustomerNumber"]</label>
+            <input id="@Id("customer")" class="form-input" type="text" maxlength="64" autocomplete="off" aria-describedby="@Id("customer-hint")"
+                   @bind="Form.CustomerNumber" @bind:after="ChangedAsync" />
+            <p id="@Id("customer-hint")" class="form-hint">@L["KdCustomerNumberHint"]</p>
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Unique id prefix on the page; the inputs are "{Prefix}-name|street|plz|city|customer".</summary>
+    [Parameter, EditorRequired] public string Prefix { get; set; } = string.Empty;
+
+    /// <summary>True on the cancellation page, where the sender is mandatory; in the settings every field may stay empty.</summary>
+    [Parameter] public bool Required { get; set; }
+
+    private string? RequiredValue => Required ? "true" : null;
+
+    [Parameter, EditorRequired] public SenderForm Form { get; set; } = default!;
+
+    /// <summary>Mandatory values that are missing, as the server named them; empty in the settings, where nothing is mandatory.</summary>
+    [Parameter] public IReadOnlyList<LetterFieldDto> Missing { get; set; } = [];
+
+    [Parameter] public bool ShowCustomerNumber { get; set; }
+
+    /// <summary>A value was changed and committed (the field was left).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private string Id(string name) => $"{Prefix}-{name}";
+
+    private string? Invalid(LetterFieldDto field) => Missing.Contains(field) ? "true" : null;
+
+    private string? Described(LetterFieldDto field, string name) => Missing.Contains(field) ? Id(name + "-missing") : null;
+
+    private Task ChangedAsync() => OnChanged.InvokeAsync();
+
+    private RenderFragment MissingMark(LetterFieldDto field, string name) => __builder =>
+    {
+        if (Missing.Contains(field))
+        {
+            <span id="@Id(name + "-missing")" class="kd-missing">
+                <MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" aria-hidden="true" />
+                <span>@L["KdMissing"]</span>
+            </span>
+        }
+    };
+}

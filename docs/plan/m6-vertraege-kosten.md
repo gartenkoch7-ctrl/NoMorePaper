@@ -90,9 +90,9 @@ Daraus abgeleitet (Planer, vor der Umsetzung gegen den M5-Stand prüfen):
 - [ ] Lokaler Vergleich: Wunschpreis, Anstieg gegen frühere Tarife
 
 ### E. Kündigung (nach A)
-- [ ] Vorlagen (ordentlich, Sonderkündigung, Umzug) als Dateien mit Platzhaltern; Absender je Konto
-- [ ] Vorschau/Bearbeiten, PDF-Erzeugung (kein LLM), als Dokument am Vertrag ablegen
-- [ ] Hinweis „keine Rechtsberatung“ im Dialog
+- [x] Vorlagen (ordentlich, Sonderkündigung, Umzug) als Dateien mit Platzhaltern; Absender je Konto
+- [x] Vorschau (Text nur lesbar, Bearbeiten über die Absenderfelder), PDF-Erzeugung (kein LLM), als Dokument am Vertrag ablegen — siehe [kuendigung.md](../kb/kuendigung.md)
+- [x] Hinweis „keine Rechtsberatung“ im Dialog
 
 ### F. CHECK24-Weitergabe (nach A, klein)
 - [x] Bestätigungsdialog mit **wörtlicher** Adresse, Sparte-Auswahl, Wasser ohne Vergleich

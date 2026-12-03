@@ -1,0 +1,117 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+using NoMorePaper.Contracts.Cancellation;
+using NoMorePaper.Contracts.Contracts;
+using NoMorePaper.UI.Tests.Accounts;
+using NoMorePaper.UI.Tests.Contracts;
+using NoMorePaper.UI.Tests.Hosting;
+using NoMorePaper.Web.Client.Localization;
+
+namespace NoMorePaper.UI.Tests.Cancellation;
+
+/// <summary>
+/// An in-browser stand-in for the cancellation and address API beside <see cref="FakeContracts"/>: the preview names the
+/// missing sender values and puts the kind and the name into a short text, "create" refuses what the real server refuses
+/// and answers a document id. It records the calls and the bodies, so a test sees what the page sent.
+/// </summary>
+internal sealed class FakeCancellation
+{
+    private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
+
+    public FakeCancellation(FakeContracts contracts, PostalAddressDto? sender = null)
+    {
+        Contracts = contracts;
+        Addresses = new AccountAddressesDto(sender, null);
+    }
+
+    public FakeContracts Contracts { get; }
+
+    public AccountAddressesDto Addresses { get; private set; }
+
+    public Guid DocumentId { get; } = Guid.NewGuid();
+
+    /// <summary>The changing calls as "METHOD path".</summary>
+    public List<string> Calls { get; } = [];
+
+    /// <summary>The request bodies of the changing calls.</summary>
+    public List<string> Bodies { get; } = [];
+
+    /// <summary>Answer of "create" and "PUT addresses"; 200-299 applies it.</summary>
+    public int ActionStatus { get; set; } = 201;
+
+    public static PostalAddressDto Sender => new("Anna Beispiel", "Musterweg 12", "12345", "Beispielstadt");
+
+    public void SetSupplyPoint(PostalAddressDto supplyPoint) => Addresses = Addresses with { SupplyPoint = supplyPoint };
+
+    public async Task<BrowserSession> OpenAsync(ServerFixture server, string path, string culture = SupportedCultures.German)
+    {
+        var accounts = new FakeAccounts();
+        return await server.OpenAsync(path, culture, signedIn: true, prepare: async page =>
+        {
+            await page.Clock.SetFixedTimeAsync(FakeContracts.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) + "T12:00:00");
+            await accounts.InstallAsync(page, signedIn: true);
+            await Contracts.InstallAsync(page);
+            await page.RouteAsync(new Regex(@"/api/addresses$"), HandleAddressesAsync);
+            await page.RouteAsync(new Regex(@"/api/contracts/[0-9a-f-]{36}/cancellation(/preview)?$"), HandleLetterAsync);
+        });
+    }
+
+    private Task HandleAddressesAsync(IRoute route)
+    {
+        var request = route.Request;
+        if (request.Method == "GET")
+        {
+            return JsonAsync(route, 200, Addresses);
+        }
+
+        Calls.Add($"{request.Method} {new Uri(request.Url).AbsolutePath}");
+        Bodies.Add(request.PostData ?? string.Empty);
+        if (ActionStatus is >= 200 and < 300)
+        {
+            Addresses = JsonSerializer.Deserialize<AccountAddressesDto>(request.PostData!, _json)!;
+            return route.FulfillAsync(new RouteFulfillOptions { Status = 204 });
+        }
+
+        return JsonAsync(route, ActionStatus, new { });
+    }
+
+    private Task HandleLetterAsync(IRoute route)
+    {
+        var request = route.Request;
+        var create = !request.Url.EndsWith("/preview", StringComparison.Ordinal);
+        var body = JsonSerializer.Deserialize<CancellationRequestDto>(request.PostData!, _json)!;
+        var missing = new List<LetterFieldDto>();
+        if (string.IsNullOrWhiteSpace(body.Sender.Name))
+        {
+            missing.Add(LetterFieldDto.SenderName);
+        }
+
+        if (string.IsNullOrWhiteSpace(body.Sender.Street))
+        {
+            missing.Add(LetterFieldDto.SenderStreet);
+        }
+
+        var text = $"{body.Sender.Name}\n{body.Sender.Street}\n\nKündigung ({body.Kind})\n\nKunde: {body.CustomerNumber}";
+        if (!create)
+        {
+            return JsonAsync(route, 200, new CancellationPreviewDto(text, missing));
+        }
+
+        Calls.Add($"POST {new Uri(request.Url).AbsolutePath}");
+        Bodies.Add(request.PostData!);
+        if (missing.Count > 0)
+        {
+            return JsonAsync(route, 400, new { });
+        }
+
+        return ActionStatus is >= 200 and < 300 ? JsonAsync(route, 201, new CancellationCreatedDto(DocumentId)) : JsonAsync(route, ActionStatus, new { });
+    }
+
+    private static Task JsonAsync(IRoute route, int status, object body) => route.FulfillAsync(new RouteFulfillOptions
+    {
+        Status = status,
+        ContentType = status >= 400 ? "application/problem+json" : "application/json",
+        Body = JsonSerializer.Serialize(status >= 400 ? new { } : body, _json),
+    });
+}

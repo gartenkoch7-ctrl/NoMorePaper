@@ -59,6 +59,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IDocumentFieldsStore, EfDocumentFieldsStore>();
         services.AddScoped<IDeadlineStore, EfDeadlineStore>();
         services.AddScoped<IContractStore, Contracts.EfContractStore>();
+        services.AddScoped<Application.Cancellation.IAccountAddressStore, Cancellation.EfAccountAddressStore>();
         services.AddSingleton<IAppLinks>(provider => new ConfiguredAppLinks(
             configuration[InfrastructureSettings.PublicUrlKey], provider.GetRequiredService<ILogger<ConfiguredAppLinks>>()));
         services.AddInputs();

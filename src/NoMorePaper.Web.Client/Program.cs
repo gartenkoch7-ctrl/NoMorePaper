@@ -44,6 +44,7 @@ builder.Services.AddScoped<NoMorePaper.Web.Client.Contracts.ContractsApi>();
 builder.Services.AddScoped<CalendarApi>();
 builder.Services.AddScoped<ApiTokensApi>();
 builder.Services.AddScoped<NoMorePaper.Web.Client.Check24.Check24Api>();
+builder.Services.AddScoped<NoMorePaper.Web.Client.Cancellation.CancellationApi>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ViewerInterop>();
 builder.Services.AddScoped<ThumbnailRenderer>();
