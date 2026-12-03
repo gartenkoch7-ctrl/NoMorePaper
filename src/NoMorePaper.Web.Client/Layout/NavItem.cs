@@ -1,6 +1,6 @@
 namespace NoMorePaper.Web.Client.Layout;
 
-/// <summary>The six main items of the side navigation.</summary>
+/// <summary>The main items of the side navigation.</summary>
 public enum NavItem
 {
     Start,
@@ -8,5 +8,6 @@ public enum NavItem
     Documents,
     Review,
     Deadlines,
+    Contracts,
     Settings,
 }

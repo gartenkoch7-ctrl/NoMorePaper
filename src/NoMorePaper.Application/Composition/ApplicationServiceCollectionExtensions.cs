@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NoMorePaper.Application.Accounts;
 using NoMorePaper.Application.Classification;
+using NoMorePaper.Application.Contracts;
 using NoMorePaper.Application.Deadlines;
 using NoMorePaper.Application.Documents;
 using NoMorePaper.Application.Editing;
@@ -43,6 +44,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddAccounts();
         services.AddClassification();
         services.AddDeadlines();
+        services.AddContracts();
         services.AddIntegration();
         Calendar.CalendarUseCases.AddCalendarSettings(services);
         return services;

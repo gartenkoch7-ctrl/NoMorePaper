@@ -18,6 +18,7 @@ public static class NavSection
             "dokumente" or "suche" => NavItem.Documents,
             "zu-pruefen" => NavItem.Review,
             "fristen" => NavItem.Deadlines,
+            "vertraege" => NavItem.Contracts,
             "einstellungen" or "konto" or "eingaenge" or "listen" or "papierkorb" or "mitglieder" => NavItem.Settings,
             _ => null,
         };

@@ -1,0 +1,96 @@
+using NoMorePaper.Application.Contracts;
+using NoMorePaper.Domain.Contracts;
+using NoMorePaper.Domain.Supply;
+
+namespace NoMorePaper.Application.Tests.Contracts;
+
+/// <summary>Contracts in memory with the visibility rule of the real store: own, or not private.</summary>
+internal sealed class FakeContractStore : IContractStore
+{
+    private readonly List<ContractBundle> _bundles = [];
+
+    public int Saves { get; private set; }
+
+    public Dictionary<Guid, DocumentLinkResult> LinkResults { get; } = [];
+
+    public List<(Guid Contract, Guid Document)> Linked { get; } = [];
+
+    public List<ContractDocumentView> Documents { get; } = [];
+
+    public bool ConfirmedLinks { get; private set; }
+
+    public bool MeterAdded { get; private set; }
+
+    public bool HasMeter { get; set; } = true;
+
+    public UtilityContract Add(UtilityContract contract, IReadOnlyList<Tariff>? tariffs = null)
+    {
+        _bundles.Add(new ContractBundle(contract, null, tariffs ?? [], []));
+        return contract;
+    }
+
+    public IReadOnlyList<UtilityContract> Contracts => [.. _bundles.Select(bundle => bundle.Contract)];
+
+    public Task<IReadOnlyList<ContractBundle>> ListVisibleAsync(Guid viewerId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<ContractBundle>>([.. _bundles.Where(bundle => Sees(bundle.Contract, viewerId))]);
+
+    public Task<ContractBundle?> GetAsync(Guid contractId, Guid viewerId, CancellationToken cancellationToken) =>
+        Task.FromResult(_bundles.FirstOrDefault(bundle => bundle.Contract.Id == contractId && Sees(bundle.Contract, viewerId)));
+
+    public Task<IReadOnlyList<ContractDocumentView>> DocumentsAsync(Guid contractId, Guid viewerId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<ContractDocumentView>>([.. Documents]);
+
+    public Task<PriceAlertView?> OpenPriceAlertAsync(Guid contractId, CancellationToken cancellationToken) =>
+        Task.FromResult<PriceAlertView?>(null);
+
+    public Task<UtilityContract?> FindAsync(Guid contractId, Guid viewerId, CancellationToken cancellationToken) =>
+        Task.FromResult(_bundles.Select(bundle => bundle.Contract).FirstOrDefault(contract => contract.Id == contractId && Sees(contract, viewerId)));
+
+    public Task<bool> HasMeterAsync(Guid contractId, CancellationToken cancellationToken) => Task.FromResult(HasMeter);
+
+    public Task AddAsync(UtilityContract contract, Meter meter, CancellationToken cancellationToken)
+    {
+        _bundles.Add(new ContractBundle(contract, meter, [], []));
+        return Task.CompletedTask;
+    }
+
+    public Task AddMeterAsync(Meter meter, CancellationToken cancellationToken)
+    {
+        MeterAdded = true;
+        return Task.CompletedTask;
+    }
+
+    public Task RemoveAsync(UtilityContract contract, CancellationToken cancellationToken)
+    {
+        _bundles.RemoveAll(bundle => bundle.Contract == contract);
+        return Task.CompletedTask;
+    }
+
+    public Task<DocumentLinkResult> LinkDocumentAsync(Guid contractId, Guid documentId, Guid viewerId, DateTimeOffset at, CancellationToken cancellationToken)
+    {
+        var result = LinkResults.GetValueOrDefault(documentId, DocumentLinkResult.Linked);
+        if (result == DocumentLinkResult.Linked)
+        {
+            Linked.Add((contractId, documentId));
+        }
+
+        return Task.FromResult(result);
+    }
+
+    public Task<bool> UnlinkDocumentAsync(Guid contractId, Guid documentId, CancellationToken cancellationToken) =>
+        Task.FromResult(Linked.RemoveAll(link => link == (contractId, documentId)) > 0);
+
+    public Task ConfirmLinksAsync(Guid contractId, CancellationToken cancellationToken)
+    {
+        ConfirmedLinks = true;
+        return Task.CompletedTask;
+    }
+
+    public Task SaveAsync(CancellationToken cancellationToken)
+    {
+        Saves++;
+        return Task.CompletedTask;
+    }
+
+    private static bool Sees(UtilityContract contract, Guid viewerId) => contract.OwnerId == viewerId || !contract.IsPrivate;
+}

@@ -2,7 +2,7 @@
 @inject IStringLocalizer<Strings> L
 @inject ReviewCounter Review
 
-@* Side navigation after Stitch screens 02 and 19: six main items, "Settings" set apart at the bottom.
+@* Side navigation after Stitch screens 02 and 19: main items, "Settings" set apart at the bottom.
    Symbols are decoration; the text is the name. The current item has aria-current="page". *@
 <nav id="@Id" class="side-nav @(Open ? null : "side-nav-closed")" aria-label="@L["MainNavigation"]"
      @onkeydown="OnKeyDownAsync">
@@ -20,6 +20,7 @@
             <li>@Link("dokumente", NavItem.Documents, Icons.Material.Outlined.Description, L["NavDocuments"])</li>
             <li>@Link("zu-pruefen", NavItem.Review, Icons.Material.Outlined.FactCheck, ReviewLabel)</li>
             <li>@Link("fristen", NavItem.Deadlines, Icons.Material.Outlined.EventNote, L["NavDeadlines"])</li>
+            <li>@Link("vertraege", NavItem.Contracts, Icons.Material.Outlined.ReceiptLong, L["NavContracts"])</li>
         </ul>
     </div>
     <div class="side-nav-bottom">
