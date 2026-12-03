@@ -44,6 +44,7 @@ public sealed partial class CancellationPage
     private IReadOnlyList<LetterFieldDto> _missing = [];
     private CancellationKindDto _kind = CancellationKindDto.Ordinary;
     private int _previewVersion;
+    private bool _creating;
     private string? _loadError;
     private string? _previewError;
     private bool _loading = true;
@@ -163,6 +164,25 @@ public sealed partial class CancellationPage
 
     private async Task CreateAsync()
     {
+        // A second click while the previews run must not start a second run: the two would keep making each other stale.
+        if (_busy || _creating)
+        {
+            return;
+        }
+
+        _creating = true;
+        try
+        {
+            await CreateCoreAsync();
+        }
+        finally
+        {
+            _creating = false;
+        }
+    }
+
+    private async Task CreateCoreAsync()
+    {
         if (_busy)
         {
             return;
@@ -171,9 +191,17 @@ public sealed partial class CancellationPage
         _error?.Clear();
         _status?.Clear();
         // Fields commit on change, so a click on the button can overtake the preview request: ask again with the final values.
-        if (!await PreviewAsync())
+        // If the user changed something while this ran, ask again until the preview matches what is on the page
+        // (bounded, so an endless stream of changes cannot hold the click for ever).
+        var current = false;
+        for (var attempt = 0; attempt < 5 && !current; attempt++)
         {
-            // The user changed something while this ran; the newer preview shows it and a new click makes the letter.
+            current = await PreviewAsync();
+        }
+
+        if (!current)
+        {
+            await _error!.Announce(L["KdChangedMeanwhile"]);
             return;
         }
 

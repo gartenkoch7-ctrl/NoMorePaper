@@ -115,9 +115,16 @@ public sealed partial class HaSourceCard
         }
 
         _error?.Clear();
-        _busy = true;
         var picked = Chosen(mapping);
         var chosen = string.IsNullOrEmpty(picked) ? null : picked;
+        if (chosen == mapping.Sensor)
+        {
+            // Nothing to store: said instead of a silent click, and no request.
+            await AnnounceAsync(L["HaSensorUnchanged"]);
+            return;
+        }
+
+        _busy = true;
         var result = await Api.SetMappingAsync(mapping.ContractId, chosen);
         if (!result.IsSuccess)
         {

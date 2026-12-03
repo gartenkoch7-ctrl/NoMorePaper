@@ -14,7 +14,7 @@
 }
 else if (_data is null)
 {
-    <div data-ready><NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["ReadLoadError", _loadError ?? string.Empty]" /></div>
+    <div data-ready><NoticeBox @key="_attempt" Kind="NoticeKind.Error" Announce="true" Message="@L["ReadLoadError", _loadError ?? string.Empty]" /></div>
     <button type="button" id="read-retry" class="nmp-button" @onclick="RetryAsync">@L["Retry"]</button>
 }
 else
@@ -23,7 +23,7 @@ else
     @* A failed refresh after a save keeps the page as it is and says so here; the stored value is not lost. *@
     @if (_loadError is not null)
     {
-        <NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["ReadLoadError", _loadError]">
+        <NoticeBox @key="_attempt" Kind="NoticeKind.Error" Announce="true" Message="@L["ReadLoadError", _loadError]">
             <button type="button" id="read-retry" class="nmp-button" @onclick="RetryAsync">@L["Retry"]</button>
         </NoticeBox>
     }

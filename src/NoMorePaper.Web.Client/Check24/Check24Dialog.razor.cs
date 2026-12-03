@@ -76,15 +76,15 @@ public sealed partial class Check24Dialog : IAsyncDisposable
         && _link is { Address: not null, Outcome: PriceComparisonOutcomeDto.Prefilled or PriceComparisonOutcomeDto.Fallback } link
         && link.Commodity == form.Commodity;
 
-    /// <summary>Opens the dialog with the current parameters; the focus goes to its heading.</summary>
-    public async Task OpenAsync()
+    /// <summary>Opens the dialog with the current parameters; <paramref name="postalCode"/> replaces <see cref="PostalCode"/> for this opening (a host that reads it at the click). The focus goes to its heading.</summary>
+    public async Task OpenAsync(string? postalCode = null)
     {
         if (_isOpen)
         {
             return;
         }
 
-        _form = Check24Form.Start(Commodity, YearlyConsumption, ConsumptionUnit, KilowattHoursPerCubicMetre, PostalCode, CultureInfo.CurrentCulture);
+        _form = Check24Form.Start(Commodity, YearlyConsumption, ConsumptionUnit, KilowattHoursPerCubicMetre, postalCode ?? PostalCode, CultureInfo.CurrentCulture);
         _link = null;
         _error = null;
         _announced = null;

@@ -3452,6 +3452,8 @@
   <data name="HaNoSensor" xml:space="preserve">
     <value>No sensor</value>
   </data>
+  <data name="HaSensorUnchanged" xml:space="preserve"><value>Sensor unchanged.</value></data>
+  <data name="KdChangedMeanwhile" xml:space="preserve"><value>The details changed. Please choose "Create PDF" again.</value></data>
   <data name="HaAssign" xml:space="preserve"><value>Assign</value></data>
   <data name="HaAssignFor" xml:space="preserve"><value>Assign: {0}</value></data>
   <data name="HaSensorsHint" xml:space="preserve">
