@@ -29,3 +29,7 @@ Erzeugt 2026-12-03 im Stitch-Projekt „NoMorePaper“ mit Design-System „Obsi
 - Beispieldaten angleichen (Kündigungsfrist des Stromvertrags 30.09.2026 in der Liste, 30.09.2027 im Detail): in der App kommen die Werte aus den Daten.
 - Datumsfelder im Format der Seitensprache; Validierungsbeispiel am Ende von 22c nicht übernehmen.
 - Preiserhöhung (22b): Symbol + Text bleiben; Farbe nur aus dem bestehenden Theme (Warnfarbe), nie als einziger Träger.
+
+## Nachtrag 2026-12-03: CHECK24-Dialog, weitere Zustände (Spur F)
+- Stitch-Screen `9c4c64ab94a34e969e65ef4ce192f656` (Nachtrag zu 22g): „Ohne Vorbelegung“, „Gas von der Rechnung“ (Faktor kWh je m³), „Feldfehler“ (PLZ, Knopf nicht verfügbar).
+- Spur F hat diese Zustände schon umgesetzt (Commit 95b1612 auf `feat/m06-f-check24`); **Freigabe des Nachtrags durch den Nutzer offen** (Abnahme).
