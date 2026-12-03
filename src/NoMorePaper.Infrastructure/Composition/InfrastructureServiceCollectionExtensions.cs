@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using NoMorePaper.Application.Classification;
+using NoMorePaper.Application.Contracts;
 using NoMorePaper.Application.Deadlines;
 using NoMorePaper.Application.Documents;
 using NoMorePaper.Application.Editing;
@@ -57,6 +58,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IClassificationStore, ClassificationStore>();
         services.AddScoped<IDocumentFieldsStore, EfDocumentFieldsStore>();
         services.AddScoped<IDeadlineStore, EfDeadlineStore>();
+        services.AddScoped<IContractStore, Contracts.EfContractStore>();
         services.AddSingleton<IAppLinks>(provider => new ConfiguredAppLinks(
             configuration[InfrastructureSettings.PublicUrlKey], provider.GetRequiredService<ILogger<ConfiguredAppLinks>>()));
         services.AddInputs();

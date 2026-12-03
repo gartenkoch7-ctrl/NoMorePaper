@@ -20,6 +20,7 @@ Thematisch aufgeteilt, damit Agents nur laden, was sie brauchen. Jede Datei blei
 | [scan-bearbeitung.md](scan-bearbeitung.md) | Scan-Bearbeitung (M4b): Seiten bearbeiten, Zusammenfügen und Teilen, Fassungen, Papierkorb (30 Tage), Stapel-Trennung, Werkzeuge, Messwerte |
 | [eingaenge.md](eingaenge.md) | Eingänge (M4): Annahme mit Besitzer, Privat-Einstellung, Absender-Adressen, Herkunft unklar, Takt der Hintergrund-Eingänge, Geheimnisse, PDF, LLM-Zugang |
 | [fristen.md](fristen.md) | Fristen, Kalender und Home Assistant (M5): Modell, Stufe `Deadlines`, Vorfilter, Prüfungen, Regel `DeadlineEligibility`, iCloud-Abgleich, API-Token und `/api/v1`, HA-Integration, Oberfläche, offene Punkte |
+| [vertraege.md](vertraege.md) | Verträge und Kosten (M6, Spur A): Aufbau, API, Rechte, Kostenregel, Kündigung als Frist, Oberfläche, Abweichungen |
 
 Architekturentscheidungen: [../adr/](../adr/) · Roadmap & Meilensteine: [../plan/](../plan/README.md)
 

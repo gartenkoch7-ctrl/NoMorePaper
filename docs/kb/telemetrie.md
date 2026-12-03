@@ -121,6 +121,9 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 1700 | Debug | `Server/Trash/TrashLog` | Papierkorb aufgelistet: Anzahl Einträge |
 | 1701 | Information | `Server/Trash/TrashLog` | Papierkorb-Anfrage beantwortet: Aktion, Eintrag-Id, Ergebnis |
 | 1702 | Information | `Server/Trash/TrashLog` | Papierkorb geleert: Anzahl Einträge endgültig entfernt |
+| 1750 | Debug | `Server/Contracts/ContractsLog` | Verträge aufgelistet: Anzahl Verträge, Anzahl Kostenzeilen |
+| 1751 | Information | `Server/Contracts/ContractsLog` | Vertragsanfrage beantwortet: Aktion (`create`, `edit`, `confirm`, `end`, `discard`, `link`, `unlink`, `cancellation-deadline`), Vertrags-Id, Ergebnis |
+| 1752 | Debug | `Server/Contracts/ContractsLog` | Vertrag gelesen: Vertrags-Id, gefunden ja/nein |
 | 1800 | Debug | `Server/Deadlines/DeadlinesLog` | Fristen aufgelistet: Umfang (`open`, `with-done`, `upcoming`, `document`), Anzahl Einträge |
 | 1801 | Information | `Server/Deadlines/DeadlinesLog` | Fristenanfrage beantwortet: Aktion (`add`, `change`, `confirm`, `dismiss`, `done`, `reopen`), Frist- bzw. Dokument-Id, Ergebnis |
 | 1802 | Information | `Server/Deadlines/DeadlinesLog` | Anfrage zu den Fristarten beantwortet: Aktion, Ergebnis |
@@ -386,6 +389,20 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 4803 | Information | `Web.Client/Trash/TrashLog` | Papierkorb geleert: Anzahl Einträge |
 | 4804 | Information | `Web.Client/Trash/TrashLog` | Dokument im Viewer in den Papierkorb gelegt |
 | 4805 | Warning | `Web.Client/Trash/TrashLog` | Papierkorb-Aktion fehlgeschlagen: HTTP-Status |
+| 4850 | Debug | `Web.Client/Contracts/ContractsLog` | Seite „Verträge“ geladen: Anzahl Verträge, Anzahl Vorschläge |
+| 4851 | Debug | `Web.Client/Contracts/ContractsLog` | Vertrag geladen: Anzahl Dokumente, Anzahl Kostenjahre |
+| 4852 | Information | `Web.Client/Contracts/ContractsLog` | Vertrag angelegt: Sparte |
+| 4853 | Information | `Web.Client/Contracts/ContractsLog` | Vertrag geändert |
+| 4854 | Information | `Web.Client/Contracts/ContractsLog` | Vertrag bestätigt |
+| 4855 | Information | `Web.Client/Contracts/ContractsLog` | Vertrag beendet |
+| 4856 | Information | `Web.Client/Contracts/ContractsLog` | Vertragsvorschlag verworfen |
+| 4857 | Information | `Web.Client/Contracts/ContractsLog` | Dokument auf einen Vertrag gelegt |
+| 4858 | Information | `Web.Client/Contracts/ContractsLog` | Dokument vom Vertrag gelöst |
+| 4859 | Information | `Web.Client/Contracts/ContractsLog` | Kündigungsdatum als Frist eingetragen |
+| 4860 | Warning | `Web.Client/Contracts/ContractsLog` | Vertragsaktion fehlgeschlagen: Aktion als festes Wort |
+| 4861 | Debug | `Web.Client/Contracts/ContractsLog` | Vertragsformular nicht abgeschickt: Feld als festes Wort |
+| 4862 | Debug | `Web.Client/Contracts/ContractsLog` | Verträge nach Sparte gefiltert: Anzahl angezeigte |
+| 4863 | Debug | `Web.Client/Contracts/ContractsLog` | Aktion einer anderen Spur vor ihrem Bau benutzt (Platzhalter): Aktion als festes Wort |
 | 4900 | Debug | `Web.Client/Classification/SplitSuggestionLog` | Trennvorschlag angezeigt: Teile, leere Seiten |
 | 4901 | Information | `Web.Client/Classification/SplitSuggestionLog` | Trennvorschlag in „Zu prüfen“ angenommen |
 | 4902 | Information | `Web.Client/Classification/SplitSuggestionLog` | Trennvorschlag in „Zu prüfen“ verworfen |
@@ -547,6 +564,16 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 5954 | Debug | `Application/Integration/IntegrationLog` | Schlüssel benutzt, Zeit der letzten Benutzung (auf die Stunde) geschrieben: Schlüssel-Id, Konto-Id, Stunde |
 | 5955 | Debug | `Application/Integration/IntegrationLog` | `/api/v1/summary` beantwortet: Konto-Id, Zu prüfen, Neue (7 Tage), Offene, Überfällige |
 | 5956 | Debug | `Application/Integration/IntegrationLog` | `/api/v1/deadlines` beantwortet: Konto-Id, Anzahl gelieferte von Anzahl offener Fristen |
+| 6100 | Information | `Application/Contracts/ContractLog` | Vertrag angelegt: Konto-Id, Vertrags-Id, Sparte |
+| 6101 | Information | `Application/Contracts/ContractLog` | Vertrag bestätigt: Konto-Id, Vertrags-Id |
+| 6102 | Information | `Application/Contracts/ContractLog` | Vertrag geändert: Konto-Id, Vertrags-Id |
+| 6103 | Information | `Application/Contracts/ContractLog` | Vertrag beendet: Konto-Id, Vertrags-Id |
+| 6104 | Information | `Application/Contracts/ContractLog` | Vertragsvorschlag verworfen: Konto-Id, Vertrags-Id |
+| 6105 | Information | `Application/Contracts/ContractLog` | Dokument auf einen Vertrag gelegt: Konto-, Vertrags-, Dokument-Id |
+| 6106 | Information | `Application/Contracts/ContractLog` | Dokument vom Vertrag gelöst: Konto-, Vertrags-, Dokument-Id |
+| 6107 | Warning | `Application/Contracts/ContractLog` | Änderung am Vertrag abgelehnt: Konto-Id, Ergebnis (`NotFound`, `Forbidden`, `Invalid`, `Conflict`), Aktion als festes Wort, Vertrags-Id |
+| 6108 | Information | `Application/Contracts/ContractLog` | Frist „Kündigung“ für das nächste Kündigungsdatum angelegt: Frist-, Vertrags-, Dokument-, Konto-Id |
+| 6109 | Information | `Application/Contracts/ContractLog` | Frist „Kündigung“ angefragt, gibt es schon: Frist-, Vertrags-, Konto-Id |
 
 Web.Client: Die Ereignisse erscheinen nur in der Browser-Konsole und enthalten nur Sprachkürzel,
 Größen, Anzahlen, Statuscodes, Dauern und technische Fehlernamen – nie Dateinamen, Titel,

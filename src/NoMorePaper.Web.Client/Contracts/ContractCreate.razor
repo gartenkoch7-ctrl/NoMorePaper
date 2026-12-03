@@ -1,0 +1,54 @@
+@page "/vertraege/neu"
+@using NoMorePaper.Contracts.Contracts
+@inject IStringLocalizer<Strings> L
+@inject ContractsApi Api
+@inject NavigationManager Navigation
+@inject ILogger<ContractCreate> Logger
+
+@* New contract by hand (Stitch 22c): the same form as editing. After saving the contract is active and its page opens. *@
+<PageTitle>@L["CtNewTitle"]</PageTitle>
+
+<nav aria-label="@L["CtBreadcrumb"]" class="ct-breadcrumb">
+    <a href="@ContractLinks.List">@L["CtTitle"]</a>
+</nav>
+
+<MudText Typo="Typo.h2" HtmlTag="h1" id="@ContractFocus.Heading" tabindex="-1">@L["CtNewTitle"]</MudText>
+
+<LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+
+<div data-ready>
+    <ContractForm Prefix="ct-new" Label="@L["CtNewTitle"]" SaveLabel="@L["CtCreate"]" AutoFocus="true" Busy="_busy"
+                  OnSave="SaveAsync" OnCancel="Cancel" />
+</div>
+
+@code {
+    private LiveRegion? _error;
+    private bool _busy;
+
+    private async Task SaveAsync(ContractSaveDto save)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _error?.Clear();
+        var result = await Api.CreateAsync(save);
+        _busy = false;
+        if (result.IsSuccess)
+        {
+            Logger.ContractCreated(save.Commodity);
+            Navigation.NavigateTo(ContractLinks.Of(result.Value!.Contract.Id));
+            return;
+        }
+
+        Logger.ContractActionFailed("create");
+        if (_error is not null && result.Error is not null)
+        {
+            await _error.Announce(result.Error);
+        }
+    }
+
+    private void Cancel() => Navigation.NavigateTo(ContractLinks.List);
+}

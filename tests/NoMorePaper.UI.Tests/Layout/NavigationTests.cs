@@ -6,7 +6,7 @@ using Xunit;
 
 namespace NoMorePaper.UI.Tests.Layout;
 
-/// <summary>Side navigation with six main items (M4u step 0, "Deadlines" added in M5) and the menu on narrow screens.</summary>
+/// <summary>Side navigation with seven main items (M4u step 0, "Deadlines" added in M5) and the menu on narrow screens.</summary>
 public sealed class NavigationTests(ServerFixture server)
 {
     [Theory]
@@ -16,6 +16,9 @@ public sealed class NavigationTests(ServerFixture server)
     [InlineData("/dokumente", "Dokumente")]
     [InlineData("/suche", "Dokumente")]
     [InlineData("/fristen/einstellungen", "Fristen")]
+    [InlineData("/vertraege", "Verträge")]
+    [InlineData("/vertraege/neu", "Verträge")]
+    [InlineData("/vertraege/3f2b8c1e-0000-4000-8000-000000000000", "Verträge")]
     [InlineData("/konto", "Einstellungen")]
     [InlineData("/listen", "Einstellungen")]
     [InlineData("/papierkorb", "Einstellungen")]

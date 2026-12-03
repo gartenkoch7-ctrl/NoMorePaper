@@ -47,7 +47,7 @@ public sealed class KeyboardTests(ServerFixture server)
         string[] expected =
         [
             "Zum Inhalt springen", "", "Suchen", "Hochladen", "Abmelden", "Deutsch", "English",
-            "Startseite", "Hinzufügen", "Dokumente", "Zu prüfen", "Fristen", "Einstellungen",
+            "Startseite", "Hinzufügen", "Dokumente", "Zu prüfen", "Fristen", "Verträge", "Einstellungen",
         ];
 
         var stops = new List<FocusState>();

@@ -1,0 +1,199 @@
+@using System.Globalization
+@using NoMorePaper.Contracts.Contracts
+@using NoMorePaper.Contracts.Supply
+@inject IStringLocalizer<Strings> L
+@inject IJSRuntime Js
+@inject ILogger<ContractForm> Logger
+
+@* Contract data (Stitch 22c): provider, commodity, number, start and term, notice, prepayment, target price and whether
+   only the owner sees it. A <form>, so Enter in a field saves. Every field has its label, a hint and, when it is wrong,
+   an error text with symbol next to it (never colour alone); focus goes to the first wrong field. The commodity of an
+   existing contract cannot change. Prices (working and base price) come with the bills and the readings, not here. *@
+<form class="ct-form" novalidate aria-label="@Label" @onsubmit="SaveAsync">
+    <div class="ct-form-fields">
+        <div class="form-field">
+            <label for="@(Prefix)-provider">@L["CtFieldProvider"]</label>
+            <input id="@(Prefix)-provider" class="form-input" type="text" maxlength="100" autocomplete="off" aria-required="true"
+                   @bind="_values.Provider" @bind:event="oninput" aria-invalid="@Invalid(ContractFormField.Provider)"
+                   aria-describedby="@Described(ContractFormField.Provider, "provider-hint")" />
+            <p id="@(Prefix)-provider-hint" class="form-hint">@L["CtFieldProviderHint"]</p>
+            @Error(ContractFormField.Provider)
+        </div>
+        <div class="form-field">
+            <label for="@(Prefix)-commodity">@L["CtFieldCommodity"]</label>
+            <select id="@(Prefix)-commodity" class="form-input" @bind="_values.Commodity" disabled="@(!IsNew)" aria-describedby="@(Prefix)-commodity-hint">
+                @foreach (var commodity in Enum.GetValues<CommodityDto>())
+                {
+                    <option value="@commodity">@L[ContractLabels.CommodityKey(commodity)]</option>
+                }
+            </select>
+            <p id="@(Prefix)-commodity-hint" class="form-hint">@L[IsNew ? "CtFieldCommodityHint" : "CtFieldCommodityFixed"]</p>
+        </div>
+        <div class="form-field">
+            <label for="@(Prefix)-number">@L["CtFieldNumber"]</label>
+            <input id="@(Prefix)-number" class="form-input" type="text" maxlength="64" autocomplete="off"
+                   @bind="_values.ContractNumber" @bind:event="oninput" aria-invalid="@Invalid(ContractFormField.Number)"
+                   aria-describedby="@Described(ContractFormField.Number, "number-hint")" />
+            <p id="@(Prefix)-number-hint" class="form-hint">@L["CtFieldNumberHint"]</p>
+            @Error(ContractFormField.Number)
+        </div>
+        <div class="form-field">
+            <label for="@(Prefix)-start">@L["CtFieldStart"]</label>
+            <input id="@(Prefix)-start" class="form-input" type="date" @bind="_values.Start" aria-invalid="@Invalid(ContractFormField.Start)"
+                   aria-describedby="@Described(ContractFormField.Start, "start-hint")" />
+            <p id="@(Prefix)-start-hint" class="form-hint">@L["CtFieldStartHint"]</p>
+            @Error(ContractFormField.Start)
+        </div>
+        <div class="form-field">
+            <label for="@(Prefix)-initial">@L["CtFieldInitial"]</label>
+            <input id="@(Prefix)-initial" class="form-input" type="number" inputmode="numeric" min="0" max="120" step="1"
+                   @bind="_values.InitialMonths" @bind:event="oninput" aria-invalid="@Invalid(ContractFormField.Initial)"
+                   aria-describedby="@Described(ContractFormField.Initial, "initial-hint")" />
+            <p id="@(Prefix)-initial-hint" class="form-hint">@L["CtFieldInitialHint"]</p>
+            @Error(ContractFormField.Initial)
+        </div>
+        <div class="form-field">
+            <label for="@(Prefix)-renewal">@L["CtFieldRenewal"]</label>
+            <input id="@(Prefix)-renewal" class="form-input" type="number" inputmode="numeric" min="0" max="120" step="1"
+                   @bind="_values.RenewalMonths" @bind:event="oninput" aria-invalid="@Invalid(ContractFormField.Renewal)"
+                   aria-describedby="@Described(ContractFormField.Renewal, "renewal-hint")" />
+            <p id="@(Prefix)-renewal-hint" class="form-hint">@L["CtFieldRenewalHint"]</p>
+            @Error(ContractFormField.Renewal)
+        </div>
+        <fieldset class="form-field ct-notice">
+            <legend>@L["CtFieldNotice"]</legend>
+            <div class="ct-notice-row">
+                <div class="form-field">
+                    <label for="@(Prefix)-notice">@L["CtFieldNoticeValue"]</label>
+                    <input id="@(Prefix)-notice" class="form-input" type="number" inputmode="numeric" min="0" step="1"
+                           @bind="_values.NoticeValue" @bind:event="oninput" aria-invalid="@Invalid(ContractFormField.Notice)"
+                           aria-describedby="@Described(ContractFormField.Notice, "notice-hint")" />
+                </div>
+                <div class="form-field">
+                    <label for="@(Prefix)-notice-unit">@L["CtFieldNoticeUnit"]</label>
+                    <select id="@(Prefix)-notice-unit" class="form-input" @bind="_values.NoticeUnit">
+                        @foreach (var unit in Enum.GetValues<NoticeUnitDto>())
+                        {
+                            <option value="@unit">@L["CtNoticeUnit" + unit]</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <p id="@(Prefix)-notice-hint" class="form-hint">@L["CtFieldNoticeHint"]</p>
+            @Error(ContractFormField.Notice)
+        </fieldset>
+        <div class="form-field">
+            <label for="@(Prefix)-prepayment">@L["CtFieldPrepayment"]</label>
+            <input id="@(Prefix)-prepayment" class="form-input" type="text" inputmode="decimal" autocomplete="off"
+                   @bind="_values.Prepayment" @bind:event="oninput" aria-invalid="@Invalid(ContractFormField.Prepayment)"
+                   aria-describedby="@Described(ContractFormField.Prepayment, "prepayment-hint")" />
+            <p id="@(Prefix)-prepayment-hint" class="form-hint">@L["CtFieldPrepaymentHint"]</p>
+            @Error(ContractFormField.Prepayment)
+        </div>
+        <div class="form-field">
+            <label for="@(Prefix)-target">@L["CtFieldTarget"]</label>
+            <input id="@(Prefix)-target" class="form-input" type="text" inputmode="decimal" autocomplete="off"
+                   @bind="_values.TargetPrice" @bind:event="oninput" aria-invalid="@Invalid(ContractFormField.Target)"
+                   aria-describedby="@Described(ContractFormField.Target, "target-hint")" />
+            <p id="@(Prefix)-target-hint" class="form-hint">@L["CtFieldTargetHint"]</p>
+            @Error(ContractFormField.Target)
+        </div>
+    </div>
+    <div class="ct-check">
+        <input id="@(Prefix)-private" type="checkbox" @bind="_values.IsPrivate" aria-describedby="@(Prefix)-private-hint" />
+        <label for="@(Prefix)-private">@L["CtFieldPrivate"]</label>
+        <p id="@(Prefix)-private-hint" class="form-hint">@L["CtFieldPrivateHint"]</p>
+    </div>
+    <div class="ct-form-actions">
+        <button type="button" class="nmp-button" aria-disabled="@BusyAttribute" @onclick="CancelAsync">@L["Cancel"]</button>
+        <button type="submit" id="@(Prefix)-save" class="nmp-button nmp-button-primary" aria-disabled="@BusyAttribute">@SaveLabel</button>
+    </div>
+</form>
+
+@code {
+    private ContractFormValues _values = new();
+    private string? _wrong;
+    private string? _focusId;
+
+    /// <summary>Unique id prefix of the fields; the save button is "{Prefix}-save".</summary>
+    [Parameter, EditorRequired] public string Prefix { get; set; } = string.Empty;
+
+    /// <summary>The form's accessible name.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public string SaveLabel { get; set; } = string.Empty;
+
+    /// <summary>The contract to change; <c>null</c> for a new one.</summary>
+    [Parameter] public ContractDto? Contract { get; set; }
+
+    /// <summary>Focus the first field when the form opens.</summary>
+    [Parameter] public bool AutoFocus { get; set; }
+
+    /// <summary>While the caller saves, saving and cancelling do nothing; aria-disabled keeps focus on the buttons.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    [Parameter] public EventCallback<ContractSaveDto> OnSave { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private bool IsNew => Contract is null;
+
+    private string? BusyAttribute => Busy ? "true" : null;
+
+    // The initial values are taken once: a re-render of the caller must not overwrite what was typed.
+    protected override void OnInitialized()
+    {
+        _values = Contract is { } contract ? ContractFormValues.From(contract, CultureInfo.CurrentCulture) : new ContractFormValues();
+        _focusId = AutoFocus ? Prefix + "-provider" : null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusId is not { } id)
+        {
+            return;
+        }
+
+        _focusId = null;
+        await Js.InvokeVoidAsync("nmpForms.focusById", id);
+    }
+
+    private string? Invalid(string field) => _wrong == field ? "true" : null;
+
+    // Hint always, the error text too while the field is wrong.
+    private string Described(string field, string hint) => _wrong == field ? $"{Prefix}-{field}-error {Prefix}-{hint}" : $"{Prefix}-{hint}";
+
+    private RenderFragment Error(string field) => __builder =>
+    {
+        if (_wrong == field)
+        {
+            <p id="@($"{Prefix}-{field}-error")" class="ct-field-error">
+                <MudIcon Icon="@Icons.Material.Filled.Error" aria-hidden="true" />
+                <span>@L[ContractFormField.ErrorKey(field)]</span>
+            </p>
+        }
+    };
+
+    private async Task SaveAsync()
+    {
+        if (Busy)
+        {
+            return;
+        }
+
+        var check = _values.Check(CultureInfo.CurrentCulture);
+        if (check.Save is not { } save)
+        {
+            // Focus after the render, so the field is read together with its error.
+            _wrong = check.Field;
+            _focusId = $"{Prefix}-{check.Field}";
+            Logger.ContractFormRefused(check.Field ?? "unknown");
+            return;
+        }
+
+        _wrong = null;
+        await OnSave.InvokeAsync(save);
+    }
+
+    private Task CancelAsync() => Busy ? Task.CompletedTask : OnCancel.InvokeAsync();
+}

@@ -66,9 +66,9 @@ Daraus abgeleitet (Planer, vor der Umsetzung gegen den M5-Stand prüfen):
       den Nutzer; danach UI-Grundlagen (Texte, CSS, API-Clients, Navigation)
 
 ### A. Verträge und Kosten (Kern)
-- [ ] Vertragsliste, Vertragsdetail, Anlegen/Bestätigen/Bearbeiten, Dokumente zuordnen/lösen
-- [ ] Kostenübersicht nach Kategorie, Monat, Jahr (ADR-0014)
-- [ ] Kündigungsfrist aus Laufzeit/Frist → Frist „Kündigung“ (M5)
+- [x] Vertragsliste, Vertragsdetail, Anlegen/Bestätigen/Bearbeiten, Dokumente zuordnen/lösen
+- [x] Kostenübersicht nach Kategorie, Monat, Jahr (ADR-0014) — Sparte und Jahr; Monat folgt mit Spur D, siehe [vertraege.md](../kb/vertraege.md)
+- [x] Kündigungsfrist aus Laufzeit/Frist → Frist „Kündigung“ (M5)
 
 ### B. Erkennung (nach A.1)
 - [ ] Stufe `Contracts`: Vorfilter, Prompt + Schema, Zuordnung (Vertragsnummer/Absender), Vorschlag „neuer Vertrag / zu

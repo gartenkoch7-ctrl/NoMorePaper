@@ -40,6 +40,7 @@ builder.Services.AddScoped<EditingApi>();
 builder.Services.AddScoped<CropInterop>();
 builder.Services.AddScoped<TrashApi>();
 builder.Services.AddScoped<DeadlinesApi>();
+builder.Services.AddScoped<NoMorePaper.Web.Client.Contracts.ContractsApi>();
 builder.Services.AddScoped<CalendarApi>();
 builder.Services.AddScoped<ApiTokensApi>();
 builder.Services.AddSingleton(TimeProvider.System);

@@ -106,7 +106,7 @@ public static class DeadlineFocus
     private static IEnumerable<DeadlineGroup> Shown(bool showDone) =>
         showDone ? [.. DeadlineGroups.OpenGroups, DeadlineGroup.Done] : DeadlineGroups.OpenGroups;
 
-    private static int IndexOf(IReadOnlyList<Contracts.Deadlines.DeadlineDto> list, Guid id)
+    private static int IndexOf(IReadOnlyList<NoMorePaper.Contracts.Deadlines.DeadlineDto> list, Guid id)
     {
         for (var i = 0; i < list.Count; i++)
         {

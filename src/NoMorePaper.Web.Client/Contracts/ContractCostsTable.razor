@@ -1,0 +1,66 @@
+@using System.Globalization
+@using NoMorePaper.Contracts.Contracts
+@inject IStringLocalizer<Strings> L
+
+@* Cost overview (Stitch 22a): a row per commodity, a column per year, a total row. The amounts are gross per calendar
+   year; a cell that rests on a prepayment says "geschätzt" in words. Rows and columns exist only where there is a cost. *@
+<div class="ct-table-scroll" role="region" aria-labelledby="ct-costs-caption" tabindex="0">
+    <table class="ct-table ct-costs">
+        <caption id="ct-costs-caption" class="nmp-visually-hidden">@L["CtCostsCaption"]</caption>
+        <thead>
+            <tr>
+                <th scope="col">@L["CtColCommodity"]</th>
+                @foreach (var year in _table.Years)
+                {
+                    <th scope="col" class="ct-num">@year.ToString(CultureInfo.InvariantCulture)</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in _table.Rows)
+            {
+                <tr @key="row.Commodity">
+                    <th scope="row">@L[ContractLabels.CommodityKey(row.Commodity!.Value)]</th>
+                    @foreach (var cell in row.Cells)
+                    {
+                        <td class="ct-num">@Cell(cell)</td>
+                    }
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th scope="row">@L["CtCostsTotal"]</th>
+                @foreach (var cell in _table.Total.Cells)
+                {
+                    <td class="ct-num ct-total">@Cell(cell)</td>
+                }
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+@code {
+    private ContractCostTable _table = ContractCostTable.From([]);
+
+    [Parameter, EditorRequired] public IReadOnlyList<ContractCostDto> Costs { get; set; } = [];
+
+    protected override void OnParametersSet() => _table = ContractCostTable.From(Costs);
+
+    private RenderFragment Cell(CostCell cell) => __builder =>
+    {
+        if (cell.Amounts.Count == 0)
+        {
+            <span aria-hidden="true">–</span>
+            <span class="nmp-visually-hidden">@L["CtCostNone"]</span>
+        }
+        else
+        {
+            <span>@string.Join(" + ", cell.Amounts.Select(amount => ContractLabels.Amount(amount.Value, amount.Currency, CultureInfo.CurrentCulture)))</span>
+            @if (cell.Estimated)
+            {
+                <span class="ct-estimated"> (@L["CtEstimated"])</span>
+            }
+        }
+    };
+}

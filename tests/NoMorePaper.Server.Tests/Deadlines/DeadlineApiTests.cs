@@ -101,7 +101,7 @@ public sealed class DeadlineApiTests(ApiFixture api)
         Assert.Equal(HttpStatusCode.Forbidden, (await other.PutAsJsonAsync($"/api/deadlines/{id}", edit, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await other.PostAsJsonAsync($"/api/documents/{document}/deadlines", new DeadlineCreateDto(DeadlineKindDto.Other, edit.DueDate, null, null), Ct)).StatusCode);
 
-        using var chosen = await owner.PutAsJsonAsync($"/api/documents/{document}/editors", new Contracts.Classification.SetEditorsRequestDto([otherId]), Ct);
+        using var chosen = await owner.PutAsJsonAsync($"/api/documents/{document}/editors", new NoMorePaper.Contracts.Classification.SetEditorsRequestDto([otherId]), Ct);
         Assert.Equal(HttpStatusCode.NoContent, chosen.StatusCode);
 
         Assert.True((await State(other, document, id)).CanEdit);

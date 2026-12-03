@@ -1,0 +1,243 @@
+/* Verträge (Stitch 22a-c), M6 Spur A. Cards, tables and the facts list use the tokens of the design system; status is
+   symbol and word, never colour alone. No outline rules (ADR-0026). */
+
+.ct-breadcrumb {
+    margin-bottom: var(--nmp-space-sm);
+    color: var(--nmp-text-variant);
+}
+
+.ct-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--nmp-space-sm) var(--nmp-space-md);
+}
+
+.ct-title h1 {
+    margin: 0;
+}
+
+.ct-summary,
+.ct-empty {
+    max-width: 72rem;
+    color: var(--nmp-text-variant);
+}
+
+.ct-empty {
+    display: flex;
+    align-items: center;
+    gap: var(--nmp-space-sm);
+    padding: var(--nmp-space-xl) var(--nmp-space-lg);
+    background: var(--nmp-paper-low);
+    border-radius: var(--nmp-radius);
+}
+
+.ct-section {
+    max-width: 72rem;
+    margin-top: var(--nmp-space-xl);
+}
+
+.ct-section > h2,
+.ct-section-head h2 {
+    margin: 0 0 var(--nmp-space-md);
+}
+
+.ct-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nmp-space-sm) var(--nmp-space-md);
+}
+
+.ct-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--nmp-space-md);
+}
+
+.ct-filter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-xs);
+}
+
+.ct-cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ct-card {
+    padding: var(--nmp-space-lg);
+    background: var(--nmp-surface-container);
+    border-radius: var(--nmp-radius-lg);
+}
+
+.ct-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--nmp-space-sm) var(--nmp-space-md);
+}
+
+.ct-card-head h3 {
+    margin: 0;
+}
+
+.ct-card-number,
+.ct-card-hint {
+    margin: var(--nmp-space-sm) 0 0;
+    color: var(--nmp-text-variant);
+}
+
+.ct-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nmp-space-sm);
+    margin-top: var(--nmp-space-md);
+}
+
+.ct-table-scroll {
+    overflow-x: auto;
+}
+
+.ct-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ct-table th,
+.ct-table td {
+    padding: var(--nmp-space-sm) var(--nmp-space-md);
+    text-align: start;
+    vertical-align: top;
+    border-bottom: 1px solid var(--nmp-surface-container);
+}
+
+.ct-table thead th {
+    color: var(--nmp-text-variant);
+    font-weight: 600;
+}
+
+.ct-table .ct-num {
+    text-align: end;
+    white-space: nowrap;
+}
+
+.ct-table .ct-total {
+    font-weight: 700;
+}
+
+.ct-mono {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.ct-state-date {
+    margin-inline-start: var(--nmp-space-sm);
+    color: var(--nmp-text-variant);
+}
+
+.ct-estimated {
+    color: var(--nmp-text-variant);
+}
+
+.ct-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--nmp-space-md);
+    margin: 0 0 var(--nmp-space-md);
+}
+
+.ct-facts dt {
+    color: var(--nmp-text-variant);
+}
+
+.ct-facts dd {
+    margin: var(--nmp-space-xs) 0 0;
+    overflow-wrap: anywhere;
+}
+
+.ct-note {
+    display: flex;
+    align-items: center;
+    gap: var(--nmp-space-sm);
+    color: var(--nmp-text-variant);
+}
+
+.ct-documents {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-sm);
+    margin: 0 0 var(--nmp-space-md);
+    padding: 0;
+    list-style: none;
+}
+
+.ct-documents li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--nmp-space-sm) var(--nmp-space-md);
+}
+
+.ct-link-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-sm);
+    max-width: 36rem;
+}
+
+.ct-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-lg);
+    max-width: 72rem;
+}
+
+.ct-form-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: var(--nmp-space-lg);
+}
+
+.ct-notice {
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.ct-notice-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nmp-space-md);
+}
+
+.ct-check {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--nmp-space-sm);
+    align-items: center;
+}
+
+.ct-check .form-hint {
+    grid-column: 2;
+}
+
+.ct-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nmp-space-sm);
+}
+
+.ct-field-error {
+    display: flex;
+    align-items: center;
+    gap: var(--nmp-space-xs);
+    margin: var(--nmp-space-xs) 0 0;
+}

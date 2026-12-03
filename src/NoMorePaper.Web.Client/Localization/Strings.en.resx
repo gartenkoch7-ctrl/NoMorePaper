@@ -2955,4 +2955,160 @@
   <data name="TokRevokedNote" xml:space="preserve">
     <value>Access key revoked.</value>
   </data>
+  <data name="NavContracts" xml:space="preserve"><value>Contracts</value></data>
+  <data name="CtTitle" xml:space="preserve"><value>Contracts</value></data>
+  <data name="CtNewTitle" xml:space="preserve"><value>New contract</value></data>
+  <data name="CtBreadcrumb" xml:space="preserve"><value>Path</value></data>
+  <data name="CtLoading" xml:space="preserve"><value>Loading contracts.</value></data>
+  <data name="CtLoadError" xml:space="preserve"><value>The contracts could not be loaded: {0}</value></data>
+  <data name="CtSuggestions" xml:space="preserve"><value>Suggestions to check</value></data>
+  <data name="CtNumberLine" xml:space="preserve"><value>Contract number {0}</value></data>
+  <data name="CtSuggestedHint" xml:space="preserve"><value>Recognised from a document. Please check, then confirm or discard.</value></data>
+  <data name="CtSuggestedBanner" xml:space="preserve"><value>This contract is a suggestion from the recognition. Check the details, then confirm or discard it.</value></data>
+  <data name="CtActionsFor" xml:space="preserve"><value>Actions for {0}</value></data>
+  <data name="CtConfirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="CtCheck" xml:space="preserve"><value>Check</value></data>
+  <data name="CtDiscard" xml:space="preserve"><value>Discard</value></data>
+  <data name="CtDiscardQuestion" xml:space="preserve"><value>Discard suggestion?</value></data>
+  <data name="CtDiscardExplain" xml:space="preserve"><value>The suggestion is deleted. The document stays.</value></data>
+  <data name="CtConfirmedNote" xml:space="preserve"><value>Contract confirmed.</value></data>
+  <data name="CtDiscardedNote" xml:space="preserve"><value>Suggestion discarded.</value></data>
+  <data name="CtMine" xml:space="preserve"><value>My contracts</value></data>
+  <data name="CtFilter" xml:space="preserve"><value>Commodity</value></data>
+  <data name="CtFilterAll" xml:space="preserve"><value>All commodities</value></data>
+  <data name="CtNew" xml:space="preserve"><value>New contract</value></data>
+  <data name="CtEmpty" xml:space="preserve"><value>No contracts yet. Create one.</value></data>
+  <data name="CtEmptyFiltered" xml:space="preserve"><value>No contracts for this commodity.</value></data>
+  <data name="CtListCaption" xml:space="preserve"><value>Contracts with provider, commodity, number, price, cancel by and status</value></data>
+  <data name="CtColProvider" xml:space="preserve"><value>Provider</value></data>
+  <data name="CtColCommodity" xml:space="preserve"><value>Commodity</value></data>
+  <data name="CtColNumber" xml:space="preserve"><value>Number</value></data>
+  <data name="CtColPrice" xml:space="preserve"><value>Price</value></data>
+  <data name="CtColCancelUntil" xml:space="preserve"><value>Cancel by</value></data>
+  <data name="CtColState" xml:space="preserve"><value>Status</value></data>
+  <data name="CtColYear" xml:space="preserve"><value>Year</value></data>
+  <data name="CtColConsumption" xml:space="preserve"><value>Consumption</value></data>
+  <data name="CtColCost" xml:space="preserve"><value>Cost</value></data>
+  <data name="CtCosts" xml:space="preserve"><value>Costs</value></data>
+  <data name="CtCostsCaption" xml:space="preserve"><value>Costs per commodity and year</value></data>
+  <data name="CtCostsTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="CtCostNone" xml:space="preserve"><value>no costs</value></data>
+  <data name="CtCostsNote" xml:space="preserve"><value>Gross amounts per calendar year. "estimated" means: projected from the prepayment.</value></data>
+  <data name="CtEstimated" xml:space="preserve"><value>estimated</value></data>
+  <data name="CtCommodityElectricity" xml:space="preserve"><value>Electricity</value></data>
+  <data name="CtCommodityGas" xml:space="preserve"><value>Gas</value></data>
+  <data name="CtCommodityWater" xml:space="preserve"><value>Water</value></data>
+  <data name="CtCommodityDistrictHeating" xml:space="preserve"><value>District heating</value></data>
+  <data name="CtStateSuggested" xml:space="preserve"><value>Suggestion</value></data>
+  <data name="CtStateActive" xml:space="preserve"><value>Active</value></data>
+  <data name="CtStateEnded" xml:space="preserve"><value>Ended</value></data>
+  <data name="CtMonthsOne" xml:space="preserve"><value>1 month</value></data>
+  <data name="CtMonths" xml:space="preserve"><value>{0} months</value></data>
+  <data name="CtNoticeDaysOne" xml:space="preserve"><value>1 day</value></data>
+  <data name="CtNoticeDays" xml:space="preserve"><value>{0} days</value></data>
+  <data name="CtNoticeWeeksOne" xml:space="preserve"><value>1 week</value></data>
+  <data name="CtNoticeWeeks" xml:space="preserve"><value>{0} weeks</value></data>
+  <data name="CtNoticeMonthsOne" xml:space="preserve"><value>1 month</value></data>
+  <data name="CtNoticeMonths" xml:space="preserve"><value>{0} months</value></data>
+  <data name="CtNoticeUnitDays" xml:space="preserve"><value>Days</value></data>
+  <data name="CtNoticeUnitWeeks" xml:space="preserve"><value>Weeks</value></data>
+  <data name="CtNoticeUnitMonths" xml:space="preserve"><value>Months</value></data>
+  <data name="CtBasisPerUnit" xml:space="preserve"><value>unit</value></data>
+  <data name="CtBasisPerDay" xml:space="preserve"><value>day</value></data>
+  <data name="CtBasisPerMonth" xml:space="preserve"><value>month</value></data>
+  <data name="CtBasisPerYear" xml:space="preserve"><value>year</value></data>
+  <data name="CtCountContractsOne" xml:space="preserve"><value>1 contract</value></data>
+  <data name="CtCountContracts" xml:space="preserve"><value>{0} contracts</value></data>
+  <data name="CtCountSuggestionsOne" xml:space="preserve"><value>1 suggestion to check</value></data>
+  <data name="CtCountSuggestions" xml:space="preserve"><value>{0} suggestions to check</value></data>
+  <data name="CtSummaryCost" xml:space="preserve"><value>Costs {0}: {1}</value></data>
+  <data name="CtPriceNone" xml:space="preserve"><value>No price known</value></data>
+  <data name="CtToReview" xml:space="preserve"><value>to check</value></data>
+  <data name="CtFieldProvider" xml:space="preserve"><value>Provider</value></data>
+  <data name="CtFieldProviderHint" xml:space="preserve"><value>1 to 100 characters, for example the name of the utility.</value></data>
+  <data name="CtFieldCommodity" xml:space="preserve"><value>Commodity</value></data>
+  <data name="CtFieldCommodityHint" xml:space="preserve"><value>Electricity, gas, water or district heating. It cannot be changed afterwards.</value></data>
+  <data name="CtFieldCommodityFixed" xml:space="preserve"><value>The commodity cannot be changed once the contract exists.</value></data>
+  <data name="CtFieldNumber" xml:space="preserve"><value>Contract number</value></data>
+  <data name="CtFieldNumberHint" xml:space="preserve"><value>Printed on the bill. May stay empty.</value></data>
+  <data name="CtFieldStart" xml:space="preserve"><value>Contract start</value></data>
+  <data name="CtFieldStartHint" xml:space="preserve"><value>Needed when a term is given.</value></data>
+  <data name="CtFieldInitial" xml:space="preserve"><value>First term in months</value></data>
+  <data name="CtFieldInitialHint" xml:space="preserve"><value>0 to 120. May stay empty.</value></data>
+  <data name="CtFieldRenewal" xml:space="preserve"><value>Renewal in months</value></data>
+  <data name="CtFieldRenewalHint" xml:space="preserve"><value>By how many months the contract renews, 0 to 120.</value></data>
+  <data name="CtFieldNotice" xml:space="preserve"><value>Notice period</value></data>
+  <data name="CtFieldNoticeValue" xml:space="preserve"><value>Number</value></data>
+  <data name="CtFieldNoticeUnit" xml:space="preserve"><value>Unit</value></data>
+  <data name="CtFieldNoticeHint" xml:space="preserve"><value>For example 6 weeks. May stay empty.</value></data>
+  <data name="CtFieldPrepayment" xml:space="preserve"><value>Monthly prepayment in euros</value></data>
+  <data name="CtFieldPrepaymentHint" xml:space="preserve"><value>For example 85.50. May stay empty.</value></data>
+  <data name="CtFieldTarget" xml:space="preserve"><value>Target price in euros per unit</value></data>
+  <data name="CtFieldTargetHint" xml:space="preserve"><value>The price you want to reach. May stay empty.</value></data>
+  <data name="CtFieldPrivate" xml:space="preserve"><value>Visible only to me</value></data>
+  <data name="CtFieldPrivateHint" xml:space="preserve"><value>Others in the household then do not see this contract.</value></data>
+  <data name="CtFormErrorProvider" xml:space="preserve"><value>Please enter a provider of 1 to 100 characters.</value></data>
+  <data name="CtFormErrorNumber" xml:space="preserve"><value>The contract number may have at most 64 characters.</value></data>
+  <data name="CtFormErrorStart" xml:space="preserve"><value>Please enter the contract start when a term is given.</value></data>
+  <data name="CtFormErrorInitial" xml:space="preserve"><value>The first term must be a whole number of 0 to 120 months.</value></data>
+  <data name="CtFormErrorRenewal" xml:space="preserve"><value>The renewal must be a whole number of 0 to 120 months.</value></data>
+  <data name="CtFormErrorNotice" xml:space="preserve"><value>The notice period must be a whole number: at most 366 days, 52 weeks or 24 months.</value></data>
+  <data name="CtFormErrorPrepayment" xml:space="preserve"><value>The prepayment must be an amount in euros, for example 85.50.</value></data>
+  <data name="CtFormErrorTarget" xml:space="preserve"><value>The target price must be a number with at most 6 decimal places.</value></data>
+  <data name="CtErrorNotOwner" xml:space="preserve"><value>Only the owner of the contract may do that.</value></data>
+  <data name="CtErrorState" xml:space="preserve"><value>The contract has changed meanwhile and was loaded again.</value></data>
+  <data name="CtErrorDocumentGone" xml:space="preserve"><value>The document no longer exists, or you may not see it.</value></data>
+  <data name="CtErrorDocumentTaken" xml:space="preserve"><value>This document already belongs to another contract.</value></data>
+  <data name="CtErrorNoDeadline" xml:space="preserve"><value>For the deadline the contract needs a document and a known way to cancel.</value></data>
+  <data name="CtFacts" xml:space="preserve"><value>Key facts</value></data>
+  <data name="CtEditLabel" xml:space="preserve"><value>Edit contract</value></data>
+  <data name="CtSave" xml:space="preserve"><value>Save</value></data>
+  <data name="CtCreate" xml:space="preserve"><value>Create contract</value></data>
+  <data name="CtSavedNote" xml:space="preserve"><value>Changes saved.</value></data>
+  <data name="CtUnknown" xml:space="preserve"><value>not known</value></data>
+  <data name="CtTerm" xml:space="preserve"><value>Term</value></data>
+  <data name="CtTermText" xml:space="preserve"><value>Since {0}, first term {1}, then renewed by {2}</value></data>
+  <data name="CtVisibility" xml:space="preserve"><value>Visibility</value></data>
+  <data name="CtPrivateOnly" xml:space="preserve"><value>Only me</value></data>
+  <data name="CtShared" xml:space="preserve"><value>Everyone in the household</value></data>
+  <data name="CtNextCancellation" xml:space="preserve"><value>Next cancellation</value></data>
+  <data name="CtCancellationWindow" xml:space="preserve"><value>By {0} at the latest, the contract then ends on {1}</value></data>
+  <data name="CtDeadlineAdd" xml:space="preserve"><value>Add as deadline</value></data>
+  <data name="CtDeadlineExists" xml:space="preserve"><value>The deadline "Cancellation" is entered.</value></data>
+  <data name="CtDeadlineNote" xml:space="preserve"><value>Deadline "Cancellation" entered.</value></data>
+  <data name="CtPerMonth" xml:space="preserve"><value>{0} per month</value></data>
+  <data name="CtPriceNow" xml:space="preserve"><value>Current price</value></data>
+  <data name="CtWorkingPrice" xml:space="preserve"><value>Working price</value></data>
+  <data name="CtBasePrice" xml:space="preserve"><value>Base price</value></data>
+  <data name="CtValidFrom" xml:space="preserve"><value>Valid since {0}</value></data>
+  <data name="CtPriceAlert" xml:space="preserve"><value>Price increase announced, valid from {0}.</value></data>
+  <data name="CtYears" xml:space="preserve"><value>Consumption and costs</value></data>
+  <data name="CtYearsNone" xml:space="preserve"><value>No costs known yet.</value></data>
+  <data name="CtYearsCaption" xml:space="preserve"><value>Consumption and costs per year</value></data>
+  <data name="CtHistory" xml:space="preserve"><value>View history</value></data>
+  <data name="CtDocuments" xml:space="preserve"><value>Documents</value></data>
+  <data name="CtDocumentsNone" xml:space="preserve"><value>No document linked yet.</value></data>
+  <data name="CtUnlink" xml:space="preserve"><value>Detach</value></data>
+  <data name="CtUnlinkFor" xml:space="preserve"><value>Detach document "{0}" from the contract</value></data>
+  <data name="CtUnlinkedNote" xml:space="preserve"><value>Document detached.</value></data>
+  <data name="CtLink" xml:space="preserve"><value>Attach document</value></data>
+  <data name="CtLinkLabel" xml:space="preserve"><value>Attach document</value></data>
+  <data name="CtLinkPick" xml:space="preserve"><value>Document</value></data>
+  <data name="CtLinkNone" xml:space="preserve"><value>Please choose</value></data>
+  <data name="CtLinkSubmit" xml:space="preserve"><value>Attach</value></data>
+  <data name="CtLinkedNote" xml:space="preserve"><value>Document attached.</value></data>
+  <data name="CtActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="CtReading" xml:space="preserve"><value>Enter a reading</value></data>
+  <data name="CtCancellation" xml:space="preserve"><value>Prepare cancellation</value></data>
+  <data name="CtCompare" xml:space="preserve"><value>Compare tariffs</value></data>
+  <data name="CtPlaceholderNote" xml:space="preserve"><value>This function comes later.</value></data>
+  <data name="CtEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="CtEnd" xml:space="preserve"><value>End contract</value></data>
+  <data name="CtEndQuestion" xml:space="preserve"><value>End contract?</value></data>
+  <data name="CtEndExplain" xml:space="preserve"><value>The contract then counts as ended. Documents and costs stay.</value></data>
+  <data name="CtEndDay" xml:space="preserve"><value>Last day</value></data>
+  <data name="CtEndedNote" xml:space="preserve"><value>Contract ended.</value></data>
+  <data name="CtBusy" xml:space="preserve"><value>Please wait …</value></data>
+  <data name="CtEndDayMissing" xml:space="preserve"><value>Please enter the last day.</value></data>
+  <data name="CtLinkNoneChosen" xml:space="preserve"><value>Please choose a document.</value></data>
 </root>
