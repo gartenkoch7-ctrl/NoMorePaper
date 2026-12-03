@@ -78,6 +78,6 @@ public interface IContractStore
     /// <summary>Writes the tracked changes.</summary>
     Task SaveAsync(CancellationToken cancellationToken);
 
-    /// <summary>Writes the tracked changes of a check; <c>false</c> when a row was changed or deleted meanwhile (the next run of its document replaced it), nothing is written then.</summary>
+    /// <summary>Writes the tracked changes of a check; <c>false</c> when a row they change was deleted meanwhile (the next run of its document replaced it), nothing is written then. Only a deleted row is noticed, a value changed by someone else is overwritten. Not for a save after <see cref="RemoveAsync"/>.</summary>
     Task<bool> TrySaveAsync(CancellationToken cancellationToken);
 }

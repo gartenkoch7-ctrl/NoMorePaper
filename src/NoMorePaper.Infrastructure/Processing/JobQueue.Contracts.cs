@@ -123,6 +123,16 @@ public sealed partial class JobQueue : IContractRecognitionQueue
     // The link row stays locked until the commit, so it is neither removed nor moved by hand meanwhile.
     private async Task<bool> StillAsPlannedAsync(Document document, ContractPlan plan, CancellationToken cancellationToken)
     {
+        // Lock order of the stage, a discard and an unlink: document, contract, link. A discard locks the contract first and then deletes its links;
+        // taking the link first here would wait for it while it waits for the contract of that very link.
+        var current = await db.Database.SqlQuery<Guid>($"SELECT contract_id AS \"Value\" FROM contract_documents WHERE document_id = {document.Id}")
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var toLock = current.Concat([plan.LinkedContractId ?? Guid.Empty, plan.ContractId ?? Guid.Empty]).Where(id => id != Guid.Empty).Distinct().ToArray();
+        if (toLock.Length > 0)
+        {
+            await db.Database.ExecuteSqlAsync($"SELECT id FROM contracts WHERE id = ANY({toLock}) ORDER BY id FOR KEY SHARE", cancellationToken).ConfigureAwait(false);
+        }
+
         var links = await db.Database
             .SqlQuery<Guid>($"SELECT contract_id AS \"Value\" FROM contract_documents WHERE document_id = {document.Id} FOR UPDATE")
             .ToListAsync(cancellationToken).ConfigureAwait(false);
