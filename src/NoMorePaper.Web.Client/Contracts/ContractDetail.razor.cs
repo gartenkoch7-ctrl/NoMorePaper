@@ -214,8 +214,14 @@ public sealed partial class ContractDetail
             return;
         }
 
+        // A refusal keeps the question open, so focus stays in it (on the date) instead of jumping to the heading.
         var ended = await RunAsync(() => Api.EndAsync(Id, day), "CtEndedNote", ContractFocus.Heading, Logger.ContractEnded, "end");
-        _ending = !ended && _ending;
+        if (!ended && _loadError is null && Contract is { State: ContractStateDto.Active, CanEdit: true })
+        {
+            _focus.On("ct-end-day");
+        }
+
+        _ending = !ended && _ending && Contract is { State: ContractStateDto.Active };
     }
 
     private async Task SetDeadlineAsync()
@@ -240,16 +246,6 @@ public sealed partial class ContractDetail
         await LoadAsync();
         _busy = false;
         await Report(result.Error, "CtDeadlineNote", result.IsSuccess ? ContractFocus.DeadlineNote : ContractFocus.DeadlineAction);
-    }
-
-    // Other tracks of M6 own these actions; until they exist the button says so instead of doing nothing.
-    private async Task PlaceholderAsync(string action)
-    {
-        Logger.ContractPlaceholderUsed(action);
-        if (_status is not null)
-        {
-            await _status.Announce(L["CtPlaceholderNote"].Value);
-        }
     }
 
     private static string Date(DateOnly day) => day.ToString("d", CultureInfo.CurrentCulture);

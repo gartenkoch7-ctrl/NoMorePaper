@@ -85,6 +85,12 @@ public sealed partial class HaSourceCard
         Logger.HaTested(test.Connection, test.Sensors.Length);
         _connection = test.Connection;
         _sensors = test.Sensors;
+        // A pick that the new list no longer offers must not be stored unseen.
+        foreach (var gone in _choices.Where(choice => choice.Value.Length > 0 && !test.Sensors.Contains(choice.Value)).Select(choice => choice.Key).ToList())
+        {
+            _choices.Remove(gone);
+        }
+
         if (_source is not null)
         {
             var statuses = test.Mappings.ToDictionary(item => item.ContractId, item => item.Status);
@@ -101,22 +107,24 @@ public sealed partial class HaSourceCard
             : L["HaTestedFailed", word]);
     }
 
-    private async Task AssignAsync(HaMappingDto mapping, string? sensor)
+    private async Task AssignAsync(HaMappingDto mapping)
     {
         if (_busy)
         {
-            _selectVersion++;
             return;
         }
 
         _error?.Clear();
         _busy = true;
-        var chosen = string.IsNullOrEmpty(sensor) ? null : sensor;
+        var picked = Chosen(mapping);
+        var chosen = string.IsNullOrEmpty(picked) ? null : picked;
         var result = await Api.SetMappingAsync(mapping.ContractId, chosen);
         if (!result.IsSuccess)
         {
             Logger.HaCallFailed("mapping");
             await ShowErrorAsync(L["ErrorPrefix", result.Error ?? L["ErrorUnreachable"]]);
+            // The select is built again so it shows what is stored.
+            _choices.Remove(mapping.ContractId);
             await LoadAsync();
             _selectVersion++;
             _busy = false;
@@ -124,6 +132,7 @@ public sealed partial class HaSourceCard
             return;
         }
 
+        _choices.Remove(mapping.ContractId);
         Logger.HaSensorAssigned(chosen is not null);
         if (_source is not null)
         {
@@ -174,6 +183,7 @@ public sealed partial class HaSourceCard
 
         Logger.HaSourceDisconnected();
         _connection = null;
+        _choices.Clear();
         _sensors = [];
         _token = string.Empty;
         await LoadAsync();

@@ -103,12 +103,20 @@ else
         }
         @if (_detail.PriceAlert is { } alert)
         {
-            <NoticeBox Kind="NoticeKind.Success" Icon="@Icons.Material.Outlined.TrendingUp" Message="@L["CtPriceAlert", Date(alert.EffectiveFrom)]" />
+            @* Said here (Stitch 22b) and not again in the notes below; the comparison is offered right where the rise is said. *@
+            <NoticeBox Kind="NoticeKind.Success" Icon="@Icons.Material.Outlined.TrendingUp" Message="@L["CtPriceAlert", Date(alert.EffectiveFrom)]">
+                @if (contract.State != ContractStateDto.Suggested)
+                {
+                    <div class="ct-actions">
+                        <button type="button" class="nmp-button" aria-disabled="@BusyAttribute" @onclick="CompareAsync">@L["CtCompare"]</button>
+                    </div>
+                }
+            </NoticeBox>
         }
     </section>
 
     @* Notes of track G (price increase, high usage, prepayment, reading due) in a component of their own. *@
-    <NoMorePaper.Web.Client.Supply.Alerts.ContractAlertsSection ContractId="@contract.Id" />
+    <NoMorePaper.Web.Client.Supply.Alerts.ContractAlertsSection ContractId="@contract.Id" SkipPriceIncrease="@(_detail.PriceAlert is not null)" />
 
     <section class="ct-section" aria-labelledby="ct-years-heading">
         <MudText Typo="Typo.h3" HtmlTag="h2" id="ct-years-heading" tabindex="-1">@L["CtYears"]</MudText>
@@ -210,7 +218,7 @@ else
             {
                 <a class="nmp-button" href="@ContractLinks.Reading(Id)">@L["CtReading"]</a>
                 <a class="nmp-button" href="@ContractLinks.Cancellation(Id)">@L["CtCancellation"]</a>
-                <button type="button" class="nmp-button" aria-disabled="@BusyAttribute" @onclick='() => PlaceholderAsync("compare")'>@L["CtCompare"]</button>
+                <button type="button" class="nmp-button" aria-disabled="@BusyAttribute" @onclick="CompareAsync">@L["CtCompare"]</button>
             }
             @if (contract.CanEdit && !_editing)
             {
@@ -221,6 +229,9 @@ else
                 <button type="button" id="@ContractFocus.EndAction" class="nmp-button" aria-disabled="@BusyAttribute" @onclick="StartEnd">@L["CtEnd"]</button>
             }
         </div>
+        <Check24Dialog @ref="_check24" Id="contract-check24" Commodity="@contract.Commodity" YearlyConsumption="@YearlyConsumption"
+                       ConsumptionUnit="@(contract.Meter?.Unit ?? UnitDto.KilowattHour)" KilowattHoursPerCubicMetre="@contract.Meter?.KilowattHoursPerCubicMetre"
+                       PostalCode="@_postalCode" />
         @if (_ending)
         {
             <ConfirmBox Id="ct-end-box" HeadingLevel="3" Title="@L["CtEndQuestion"]" Text="@L["CtEndExplain"]" ConfirmLabel="@L["CtEnd"]"

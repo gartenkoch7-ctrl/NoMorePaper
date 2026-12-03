@@ -432,7 +432,6 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 4860 | Warning | `Web.Client/Contracts/ContractsLog` | Vertragsaktion fehlgeschlagen: Aktion als festes Wort |
 | 4861 | Debug | `Web.Client/Contracts/ContractsLog` | Vertragsformular nicht abgeschickt: Feld als festes Wort |
 | 4862 | Debug | `Web.Client/Contracts/ContractsLog` | Verträge nach Sparte gefiltert: Anzahl angezeigte |
-| 4863 | Debug | `Web.Client/Contracts/ContractsLog` | Aktion einer anderen Spur vor ihrem Bau benutzt (Platzhalter): Aktion als festes Wort |
 | 4870 | Debug | `Web.Client/Cancellation/CancellationLog` | Seite „Kündigung vorbereiten“ geladen: Absender vorhanden ja/nein |
 | 4871 | Debug | `Web.Client/Cancellation/CancellationLog` | Schreiben in der Vorschau: Art, Anzahl fehlender Pflichtangaben |
 | 4872 | Information | `Web.Client/Cancellation/CancellationLog` | Schreiben als PDF am Vertrag abgelegt: Art |

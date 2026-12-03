@@ -61,7 +61,12 @@ Grundlage: [ADR-0029](../adr/0029-versorger-verbrauch-preise-check24.md) (Ausnah
 | `OnClosed` (`EventCallback`) | nein | nach dem Schließen (Escape, „Abbrechen“, Link); der Fokus ist dann schon zurück am Auslöser |
 
 - **PLZ nie loggen**, nie in eine URL der eigenen App schreiben. Die Anschrift liegt verschlüsselt in
-  `account_postal_addresses` (ADR-0015); einen Endpunkt zum Lesen gibt es zum Stand von Spur F noch nicht (Spur A/E).
+  `account_postal_addresses` (ADR-0015). Die Vertragsseite liest sie erst beim Klick auf „Tarife vergleichen“ über
+  `GET /api/addresses` (`CancellationApi.GetAddressesAsync`): erst `SupplyPoint`, sonst `Sender`; fehlt sie oder schlägt
+  der Aufruf fehl, bleibt das Feld leer und der Dialog fragt danach (kein Fehlertext).
+- **Eingebunden** in `Contracts/ContractDetail` (Abschnitt „Aktionen“; bei angekündigter Preiserhöhung zusätzlich ein
+  Knopf im Hinweis im Abschnitt „Preis aktuell“): Jahresverbrauch = jüngstes Jahr mit bekanntem Verbrauch, Einheit und
+  Gasfaktor vom Zähler des Vertrags.
 - Der Dialog ist ein natives `<dialog>` mit `showModal()` (`wwwroot/js/check24/check24-dialog.js`): Seite dahinter
   inert, Tab bleibt im Dialog, Escape schließt; Fokus beim Öffnen auf die Überschrift, beim Schließen zurück zum
   Element, das ihn geöffnet hat (also den Knopf).
@@ -79,12 +84,11 @@ Grundlage: [ADR-0029](../adr/0029-versorger-verbrauch-preise-check24.md) (Ausnah
 - ⚠️ Rückfall-Hinweis „Ohne Vorbelegung“, Hinweis „von der Gasrechnung“ und Feldfehler sind im Stitch-Bild 22g nicht
   gezeichnet (Zustände des freigegebenen Hinweis-Panels bzw. der Felder); Nachtrag in Stitch offen.
 
-## Offen (für Spur A bzw. Abnahme)
-- **UI-Test (Playwright)**, sobald die Vertragsdetailseite den Dialog trägt: Fokus beim Öffnen auf der Überschrift,
-  beim Schließen zurück am Knopf, Escape schließt, Link ohne `href` und `aria-disabled` solange ungültig,
-  `target="_blank"` + `rel="noopener noreferrer"`, axe DE/EN 0 Verstöße, Bild neben `screen-22g.png` (UI-Prozess
-  Schritt 8). Bis dahin ist nur die Logik getestet (Application, Web.Client `Check24Form`, Server-API).
-- Lesen der PLZ aus `account_postal_addresses` (Endpunkt der Anschriften, Spur A/E).
+## Tests und Offen (Abnahme)
+- **UI-Test (Playwright)** `tests/NoMorePaper.UI.Tests/Contracts/ContractCheck24Tests.cs` (fertig): Fokus beim Öffnen auf
+  der Überschrift, beim Schließen (Escape, „Abbrechen“) zurück am Knopf, Link ohne `href` und `aria-disabled` solange
+  ungültig, `target="_blank"` + `rel="noopener noreferrer"`, nur Vergleichswerte im Body, axe DE/EN 0 Verstöße.
+- Offen: Bild des geöffneten Dialogs neben `screen-22g.png` (UI-Prozess Schritt 8, Sichtabnahme durch den Nutzer).
 - `Check24Endpoints` nutzt `Server/Deadlines/DeadlineRequestBody` (strenges JSON); beim nächsten Anfassen in einen
   gemeinsamen Server-Ordner verschieben.
 

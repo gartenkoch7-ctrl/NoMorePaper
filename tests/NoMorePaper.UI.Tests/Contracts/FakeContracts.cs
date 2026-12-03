@@ -38,6 +38,16 @@ internal sealed class FakeContracts(params ContractDetailDto[] contracts)
 
     public IReadOnlyList<ContractDetailDto> Items => _items;
 
+    /// <summary>A contract that another member decided or deleted meanwhile.</summary>
+    public void Remove(Guid id) => _items.RemoveAll(item => item.Contract.Id == id);
+
+    /// <summary>Gives a contract a price notice, as the server does for an announced rise.</summary>
+    public void SetPriceAlert(Guid id, PriceAlertDto alert)
+    {
+        var index = _items.FindIndex(item => item.Contract.Id == id);
+        _items[index] = _items[index] with { PriceAlert = alert };
+    }
+
     /// <summary>Documents the picker offers.</summary>
     public List<DocumentSummaryDto> Candidates { get; } = [];
 

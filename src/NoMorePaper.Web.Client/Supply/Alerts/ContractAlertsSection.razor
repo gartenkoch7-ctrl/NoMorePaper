@@ -16,16 +16,16 @@
     else if (_loadError is not null)
     {
         <NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["HnLoadError", _loadError]" />
-        <button type="button" class="nmp-button" @onclick="LoadAsync">@L["Retry"]</button>
+        <button type="button" id="al-retry" class="nmp-button" @onclick="RetryAsync">@L["Retry"]</button>
     }
-    else if (_alerts.Count == 0)
+    else if (!_alerts.Any(Shown))
     {
         <p>@L["HnNone"]</p>
     }
     else
     {
         <ul class="al-list">
-            @foreach (var alert in _alerts)
+            @foreach (var alert in _alerts.Where(Shown))
             {
                 <li @key="alert.Kind" class="al-item">
                     <Badge Icon="@AlertTexts.Symbol(alert.Kind)" Text="@_texts.Name(alert.Kind)" />
@@ -42,9 +42,28 @@
     private string? _loadError;
     private bool _loading = true;
 
+    private PendingFocus? _focus;
+
+    [Inject] private IJSRuntime Js { get; set; } = null!;
+
     [Parameter, EditorRequired] public Guid ContractId { get; set; }
 
+    /// <summary>True while the page already says the price increase itself, so a screen reader does not hear it twice.</summary>
+    [Parameter] public bool SkipPriceIncrease { get; set; }
+
     protected override Task OnParametersSetAsync() => LoadAsync();
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => _focus?.ApplyAsync() ?? Task.CompletedTask;
+
+    private bool Shown(ContractAlertDto alert) => !(SkipPriceIncrease && alert.Kind == ContractAlertKindDto.PriceIncrease);
+
+    // The retry button disappears while loading; focus goes to the heading on success and back to the button on failure.
+    private async Task RetryAsync()
+    {
+        _focus ??= new PendingFocus(Js);
+        await LoadAsync();
+        _focus.On(_loadError is null ? "al-heading" : "al-retry");
+    }
 
     private async Task LoadAsync()
     {

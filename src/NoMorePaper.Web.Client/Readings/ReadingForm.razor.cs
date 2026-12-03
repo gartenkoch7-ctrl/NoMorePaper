@@ -24,6 +24,8 @@ public sealed partial class ReadingForm
     private ReadingSaveResultDto? _pending;
     private bool _valueInvalid;
     private bool _dayInvalid;
+    private string? _valueError;
+    private string? _dayError;
     private bool _busy;
 
     [Parameter, EditorRequired] public Guid ContractId { get; set; }
@@ -93,11 +95,14 @@ public sealed partial class ReadingForm
             return;
         }
 
+        _valueInvalid = _dayInvalid = false;
+        _valueError = _dayError = null;
         _error?.Clear();
         _status?.Clear();
         if (!ReadingInput.TryParse(_valueText, CultureInfo.CurrentCulture, out var value))
         {
             _valueInvalid = true;
+            _valueError = L["ReadErrorValue"];
             Logger.ReadingNotSent("value");
             await ShowErrorAsync(L["ReadErrorValue"]);
             _focus.On("read-value");
@@ -107,6 +112,7 @@ public sealed partial class ReadingForm
         if (_day is not { } day || day > Today || day < s_earliestDay)
         {
             _dayInvalid = true;
+            _dayError = L["ReadErrorDay"];
             Logger.ReadingNotSent("day");
             await ShowErrorAsync(L["ReadErrorDay"]);
             _focus.On("read-day");
@@ -127,7 +133,10 @@ public sealed partial class ReadingForm
             Logger.ReadingsCallFailed("save");
             _valueInvalid = result.Field == ReadingsApi.ValueField;
             _dayInvalid = result.Field == ReadingsApi.DayField;
-            await ShowErrorAsync(L["ErrorPrefix", result.Error ?? L["ErrorUnreachable"]]);
+            var reason = result.Error ?? L["ErrorUnreachable"];
+            _valueError = _valueInvalid ? reason : null;
+            _dayError = _dayInvalid ? reason : null;
+            await ShowErrorAsync(L["ErrorPrefix", reason]);
             _focus.On(_dayInvalid ? "read-day" : "read-value");
             return;
         }

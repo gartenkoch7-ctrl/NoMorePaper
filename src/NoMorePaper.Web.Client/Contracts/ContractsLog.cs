@@ -61,8 +61,4 @@ internal static partial class ContractsLog
     [LoggerMessage(EventId = 4862, EventName = "ContractsFiltered", Level = LogLevel.Debug,
         Message = "Contracts filtered by commodity: {Shown} shown")]
     public static partial void ContractsFiltered(this ILogger logger, int shown);
-
-    [LoggerMessage(EventId = 4863, EventName = "ContractPlaceholderUsed", Level = LogLevel.Debug,
-        Message = "Action {Action} of another track used before it exists")]
-    public static partial void ContractPlaceholderUsed(this ILogger logger, string action);
 }

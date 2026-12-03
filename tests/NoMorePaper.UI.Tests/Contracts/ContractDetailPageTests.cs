@@ -56,7 +56,7 @@ public sealed class ContractDetailPageTests(ServerFixture server)
     }
 
     [Fact]
-    public async Task Actions_LinkToTheFixedRoutesOfTheOtherTracks_AndThePlaceholderSaysSo()
+    public async Task Actions_LinkToTheFixedRoutesOfTheOtherTracks_AndTheComparisonIsOffered()
     {
         var (_, session, id) = await OpenAsync(server);
         await using var _ = session;
@@ -65,8 +65,7 @@ public sealed class ContractDetailPageTests(ServerFixture server)
 
         await Assertions.Expect(actions.GetByRole(AriaRole.Link, new() { Name = "Messung erfassen" })).ToHaveAttributeAsync("href", $"vertraege/{id}/messung");
         await Assertions.Expect(actions.GetByRole(AriaRole.Link, new() { Name = "Kündigung vorbereiten" })).ToHaveAttributeAsync("href", $"vertraege/{id}/kuendigung");
-        await actions.GetByRole(AriaRole.Button, new() { Name = "Tarife vergleichen" }).ClickAsync();
-        await Assertions.Expect(Status(page)).ToHaveTextAsync("Diese Funktion kommt später.");
+        await Assertions.Expect(actions.GetByRole(AriaRole.Button, new() { Name = "Tarife vergleichen" })).ToBeVisibleAsync();
     }
 
     [Fact]

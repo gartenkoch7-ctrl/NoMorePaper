@@ -12,13 +12,22 @@
 {
     <p role="status">@L["ReadLoading"]</p>
 }
-else if (_loadError is not null)
+else if (_data is null)
 {
-    <div data-ready><NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["ReadLoadError", _loadError]" /></div>
-    <button type="button" id="read-retry" class="nmp-button" @onclick="ReloadAsync">@L["Retry"]</button>
+    <div data-ready><NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["ReadLoadError", _loadError ?? string.Empty]" /></div>
+    <button type="button" id="read-retry" class="nmp-button" @onclick="RetryAsync">@L["Retry"]</button>
 }
-else if (_data is { } data)
+else
 {
+    var data = _data;
+    @* A failed refresh after a save keeps the page as it is and says so here; the stored value is not lost. *@
+    @if (_loadError is not null)
+    {
+        <NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["ReadLoadError", _loadError]">
+            <button type="button" id="read-retry" class="nmp-button" @onclick="RetryAsync">@L["Retry"]</button>
+        </NoticeBox>
+    }
+
     <p class="read-contract" data-ready>
         @L["ReadFor", data.Provider, L[ReadingLabels.CommodityKey(data.Commodity)]]
         @if (data.Meter.Number is { Length: > 0 } number)

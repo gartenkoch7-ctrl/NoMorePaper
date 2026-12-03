@@ -98,8 +98,8 @@ Daraus abgeleitet (Planer, vor der Umsetzung gegen den M5-Stand prüfen):
 
 ### F. CHECK24-Weitergabe (nach A, klein)
 - [x] Bestätigungsdialog mit **wörtlicher** Adresse, Sparte-Auswahl, Wasser ohne Vergleich
-      (`Check24Dialog`, eigenständig; Einbindung in die Vertragsdetailseite und Playwright-Test des Dialogs durch Spur A,
-      siehe [check24.md](../kb/check24.md) „Offen“)
+      (`Check24Dialog`; eingebunden in die Vertragsdetailseite mit Playwright-Test `ContractCheck24Tests` (UI-Review-Fix),
+      siehe [check24.md](../kb/check24.md))
 - [x] Link im Browser öffnen, Telemetrie ohne Werte
 
 ### G. Hinweise und Home Assistant (nach C, D)

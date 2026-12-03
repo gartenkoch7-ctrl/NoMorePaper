@@ -43,6 +43,7 @@ public sealed partial class CancellationPage
     private CancellationPreviewDto? _preview;
     private IReadOnlyList<LetterFieldDto> _missing = [];
     private CancellationKindDto _kind = CancellationKindDto.Ordinary;
+    private int _previewVersion;
     private string? _loadError;
     private string? _previewError;
     private bool _loading = true;
@@ -123,19 +124,28 @@ public sealed partial class CancellationPage
         _focus.On(_loadError is null ? Heading : Retry);
     }
 
-    private async Task PreviewAsync()
+    // Arrow keys on the radios start several previews in a row; only the newest answer may be shown, or the text read out
+    // would not match the kind that is chosen. Returns false when a newer preview took over meanwhile.
+    private async Task<bool> PreviewAsync()
     {
+        var version = ++_previewVersion;
         var result = await Api.PreviewAsync(Id, _sender.ToRequest(_kind));
+        if (version != _previewVersion)
+        {
+            return false;
+        }
+
         _previewError = result.Error;
         if (!result.IsSuccess)
         {
             Logger.CancellationFailed("preview");
-            return;
+            return true;
         }
 
         _preview = result.Value!;
         _missing = _preview.Missing;
         Logger.CancellationPreviewed(_kind, _missing.Count);
+        return true;
     }
 
     private async Task ChooseAsync(CancellationKindDto kind)
@@ -161,7 +171,12 @@ public sealed partial class CancellationPage
         _error?.Clear();
         _status?.Clear();
         // Fields commit on change, so a click on the button can overtake the preview request: ask again with the final values.
-        await PreviewAsync();
+        if (!await PreviewAsync())
+        {
+            // The user changed something while this ran; the newer preview shows it and a new click makes the letter.
+            return;
+        }
+
         if (_previewError is not null)
         {
             await _error!.Announce(_previewError);

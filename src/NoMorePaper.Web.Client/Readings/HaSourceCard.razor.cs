@@ -46,7 +46,16 @@ public sealed partial class HaSourceCard
 
     protected override Task OnAfterRenderAsync(bool firstRender) => _focus.ApplyAsync();
 
+    // What is picked in each select but not stored yet; storing is the button's job ("Zuordnen").
+    private readonly Dictionary<Guid, string> _choices = [];
+
     private static string SensorId(Guid contractId) => $"ha-sensor-{contractId:N}";
+
+    private static string AssignId(Guid contractId) => $"ha-assign-{contractId:N}";
+
+    private string Chosen(HaMappingDto mapping) => _choices.TryGetValue(mapping.ContractId, out var picked) ? picked : mapping.Sensor ?? string.Empty;
+
+    private void Choose(HaMappingDto mapping, string? sensor) => _choices[mapping.ContractId] = sensor ?? string.Empty;
 
     private IEnumerable<string> SensorsFor(HaMappingDto mapping) =>
         mapping.Sensor is { } own ? _sensors.Append(own).Distinct().Order(StringComparer.Ordinal) : _sensors;
