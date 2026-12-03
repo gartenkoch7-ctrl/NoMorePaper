@@ -3561,4 +3561,85 @@
   <data name="KdSetEncrypted" xml:space="preserve"><value>Die Anschrift wird verschlüsselt gespeichert.</value></data>
   <data name="KdSetSave" xml:space="preserve"><value>Absender speichern</value></data>
   <data name="KdSetSaved" xml:space="preserve"><value>Absender gespeichert.</value></data>
+  <!-- Verlauf (M6 Spur D, Stitch 22d) -->
+  <data name="HistCrumb" xml:space="preserve"><value>Verlauf</value></data>
+  <data name="HistTitle" xml:space="preserve"><value>Verlauf: {0}</value></data>
+  <data name="HistPageTitle" xml:space="preserve"><value>Verlauf: {0} – {1}</value></data>
+  <data name="HistLoading" xml:space="preserve"><value>Verlauf wird geladen.</value></data>
+  <data name="HistLoadError" xml:space="preserve"><value>Der Verlauf konnte nicht geladen werden: {0}</value></data>
+  <data name="HistAddReading" xml:space="preserve"><value>Messung erfassen</value></data>
+  <data name="HistRange" xml:space="preserve"><value>Zeitraum</value></data>
+  <data name="HistRangeTwelveMonths" xml:space="preserve"><value>12 Monate</value></data>
+  <data name="HistRangeThreeYears" xml:space="preserve"><value>3 Jahre</value></data>
+  <data name="HistRangeAll" xml:space="preserve"><value>Alles</value></data>
+  <data name="HistView" xml:space="preserve"><value>Ansicht</value></data>
+  <data name="HistViewWorkingPrice" xml:space="preserve"><value>Arbeitspreis</value></data>
+  <data name="HistViewEffectivePrice" xml:space="preserve"><value>Effektiver Preis</value></data>
+  <data name="HistViewConsumption" xml:space="preserve"><value>Verbrauch</value></data>
+  <data name="HistSubjectWorkingPrice" xml:space="preserve"><value>Der Arbeitspreis</value></data>
+  <data name="HistSubjectEffectivePrice" xml:space="preserve"><value>Der effektive Preis</value></data>
+  <data name="HistSubjectConsumption" xml:space="preserve"><value>Der Verbrauch</value></data>
+  <data name="HistUpdated" xml:space="preserve"><value>Verlauf aktualisiert: {0}, {1}.</value></data>
+  <data name="HistSummaryHeading" xml:space="preserve"><value>Zusammenfassung</value></data>
+  <data name="HistSummaryRose" xml:space="preserve"><value>{0} stieg von {1} {2} auf {3} {4}, das sind {5}.</value></data>
+  <data name="HistSummaryFell" xml:space="preserve"><value>{0} sank von {1} {2} auf {3} {4}, das sind {5}.</value></data>
+  <data name="HistSummarySame" xml:space="preserve"><value>{0} blieb von {1} bis {2} gleich bei {3}.</value></data>
+  <data name="HistSummaryRoseNoPercent" xml:space="preserve"><value>{0} stieg von {1} {2} auf {3} {4}.</value></data>
+  <data name="HistInMonth" xml:space="preserve"><value>im {0}</value></data>
+  <data name="HistInYear" xml:space="preserve"><value>im Jahr {0}</value></data>
+  <data name="HistTotalMonths" xml:space="preserve"><value>Zusammen {0} in {1} Monaten.</value></data>
+  <data name="HistTotalYears" xml:space="preserve"><value>Zusammen {0} in {1} Jahren.</value></data>
+  <data name="HistBadgePriceRose" xml:space="preserve"><value>Preiserhöhung</value></data>
+  <data name="HistBadgePriceFell" xml:space="preserve"><value>Preissenkung</value></data>
+  <data name="HistBadgePriceSame" xml:space="preserve"><value>Preis unverändert</value></data>
+  <data name="HistBadgeConsumptionRose" xml:space="preserve"><value>Verbrauch gestiegen</value></data>
+  <data name="HistBadgeConsumptionFell" xml:space="preserve"><value>Verbrauch gesunken</value></data>
+  <data name="HistBadgeConsumptionSame" xml:space="preserve"><value>Verbrauch unverändert</value></data>
+  <data name="HistCompareHeading" xml:space="preserve"><value>Vergleich</value></data>
+  <data name="HistNoTarget" xml:space="preserve"><value>Kein Wunschpreis eingetragen. Du kannst ihn am Vertrag unter „Bearbeiten“ als Zielpreis eintragen.</value></data>
+  <data name="HistTargetNoPrice" xml:space="preserve"><value>Dein Wunschpreis: {0}. Für den Vergleich fehlt noch ein aktueller Preis.</value></data>
+  <data name="HistTargetAbove" xml:space="preserve"><value>Der aktuelle {0} von {1} liegt {2} über deinem Wunschpreis von {3}.</value></data>
+  <data name="HistTargetBelow" xml:space="preserve"><value>Der aktuelle {0} von {1} liegt {2} unter deinem Wunschpreis von {3}.</value></data>
+  <data name="HistTargetSame" xml:space="preserve"><value>Der aktuelle {0} von {1} entspricht deinem Wunschpreis.</value></data>
+  <data name="HistTargetAboveNoPercent" xml:space="preserve"><value>Der aktuelle {0} von {1} liegt über deinem Wunschpreis von {3}.</value></data>
+  <data name="HistComparedWorking" xml:space="preserve"><value>Arbeitspreis</value></data>
+  <data name="HistComparedEffective" xml:space="preserve"><value>effektive Preis</value></data>
+  <data name="HistNoTariff" xml:space="preserve"><value>Noch kein Tarif bekannt, darum kein Vergleich mit früheren Preisen.</value></data>
+  <data name="HistOneTariff" xml:space="preserve"><value>Aktueller Tarif: Arbeitspreis {1} seit {0}; ein früherer Tarif ist nicht bekannt.</value></data>
+  <data name="HistTariffPrevious" xml:space="preserve"><value>dem vorigen Tarif</value></data>
+  <data name="HistTariffFirst" xml:space="preserve"><value>dem ersten bekannten Tarif</value></data>
+  <data name="HistAgainstRose" xml:space="preserve"><value>Gegenüber {0} ab {1} ({2}) stieg der Arbeitspreis auf {3}, das sind {4}.</value></data>
+  <data name="HistAgainstFell" xml:space="preserve"><value>Gegenüber {0} ab {1} ({2}) sank der Arbeitspreis auf {3}, das sind {4}.</value></data>
+  <data name="HistAgainstSame" xml:space="preserve"><value>Gegenüber {0} ab {1} blieb der Arbeitspreis gleich bei {3}.</value></data>
+  <data name="HistAgainstRoseNoPercent" xml:space="preserve"><value>Gegenüber {0} ab {1} ({2}) stieg der Arbeitspreis auf {3}.</value></data>
+  <data name="HistChartHeading" xml:space="preserve"><value>Diagramm</value></data>
+  <data name="HistChartLabel" xml:space="preserve"><value>Diagramm {0} in {1}: {2} Punkte von {3} bis {4}</value></data>
+  <data name="HistChartHint" xml:space="preserve"><value>Mit den Pfeiltasten durch die Punkte gehen; jeder Punkt wird vorgelesen. Pos1 und Ende springen zum ersten und letzten Punkt.</value></data>
+  <data name="HistPointRole" xml:space="preserve"><value>Datenpunkt</value></data>
+  <data name="HistPointName" xml:space="preserve"><value>{0}, {1} {2}, {3}</value></data>
+  <data name="HistToReview" xml:space="preserve"><value>zu prüfen</value></data>
+  <data name="HistAxisMonth" xml:space="preserve"><value>Monat</value></data>
+  <data name="HistAxisYear" xml:space="preserve"><value>Jahr</value></data>
+  <data name="HistEmptyNone" xml:space="preserve"><value>Noch keine Werte für den Verlauf. Er entsteht aus Zählerständen und den Preisen aus Rechnungen.</value></data>
+  <data name="HistEmptyFew" xml:space="preserve"><value>Für Diagramm und Zusammenfassung braucht es mindestens zwei Werte für „{0}“; im Zeitraum gibt es {1}.</value></data>
+  <data name="HistTableHeading" xml:space="preserve"><value>Tabelle</value></data>
+  <data name="HistCaptionMonth" xml:space="preserve"><value>Verlauf je Monat: Preise, Verbrauch, Kosten und Änderung ({0})</value></data>
+  <data name="HistCaptionYear" xml:space="preserve"><value>Verlauf je Jahr: Preise, Verbrauch, Kosten und Änderung ({0})</value></data>
+  <data name="HistColWorking" xml:space="preserve"><value>Arbeitspreis ({0})</value></data>
+  <data name="HistColBase" xml:space="preserve"><value>Grundpreis ({0})</value></data>
+  <data name="HistColEffective" xml:space="preserve"><value>Effektiv ({0})</value></data>
+  <data name="HistColConsumption" xml:space="preserve"><value>Verbrauch ({0})</value></data>
+  <data name="HistColCost" xml:space="preserve"><value>Kosten ({0})</value></data>
+  <data name="HistColChange" xml:space="preserve"><value>Änderung ({0})</value></data>
+  <data name="HistPerMonthUnit" xml:space="preserve"><value>{0}/Monat</value></data>
+  <data name="HistNone" xml:space="preserve"><value>keine Angabe</value></data>
+  <data name="HistRose" xml:space="preserve"><value>Gestiegen ({0})</value></data>
+  <data name="HistFell" xml:space="preserve"><value>Gesunken ({0})</value></data>
+  <data name="HistSame" xml:space="preserve"><value>Gleich ({0})</value></data>
+  <data name="HistRoseWord" xml:space="preserve"><value>Gestiegen</value></data>
+  <data name="HistFellWord" xml:space="preserve"><value>Gesunken</value></data>
+  <data name="HistSameWord" xml:space="preserve"><value>Gleich</value></data>
+  <data name="HistFirst" xml:space="preserve"><value>Erster Wert</value></data>
+  <data name="HistUntil" xml:space="preserve"><value>{0} (bis {1})</value></data>
+  <data name="HistTargetNoFactor" xml:space="preserve"><value>Dein Wunschpreis gilt je Kubikmeter. Ohne Umrechnungsfaktor (kWh je m³) am Zähler lässt er sich nicht mit dem Preis je kWh vergleichen.</value></data>
 </root>

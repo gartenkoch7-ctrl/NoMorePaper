@@ -88,6 +88,7 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 - Belegt durch Spur F (CHECK24): Server 1790–1799 (`Check24Log`), Web.Client 4890–4899 (`Check24Log`, darin
   `Check24Handoff*`). Die CHECK24-Logik in Application ist rein (`Check24LinkBuilder`) und loggt nicht; darum liegen die
   ursprünglich in 6400–6499 geplanten `Check24Handoff*` im Web.Client, 6400–6499 bleibt der Kündigung.
+- Belegt durch Spur D (Verlauf): Server 1780–1789 (`HistoryLog`, aus dem Vertragsblock 1750–1799), Web.Client 4550–4559 (`HistoryClientLog`), Application 6300–6309 (`HistoryLog`).
 
 ## Katalog
 
@@ -130,6 +131,8 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 1770 | Information | `Server/Cancellation/CancellationLog` | Kündigungsanfrage beantwortet (`preview`, `create`): Vertrags-Id, Ergebnis, Anzahl fehlender Pflichtangaben – nie Absender, Anschrift oder Text |
 | 1771 | Debug | `Server/Cancellation/CancellationLog` | Kündigungsanfrage abgelehnt (400): Body ist keine vollständige Anfrage |
 | 1772 | Debug | `Server/Cancellation/CancellationLog` | Anschriften-Anfrage (`get`, `put`) beantwortet: Ergebnis – nie Inhalte oder PLZ |
+| 1780 | Debug | `Server/Supply/History/HistoryLog` | Verlauf beantwortet (`GET /api/history/contracts/{id}`): Vertrags-Id, gefunden ja/nein |
+| 1781 | Debug | `Server/Supply/History/HistoryLog` | Verlaufsanfrage abgelehnt (400): Feld (`range`, `view`) ist keine bekannte Wahl |
 | 1790 | Debug | `Server/Check24/Check24Log` | CHECK24-Adresse gebaut (`POST /api/check24/link`): Sparte, Ergebnis (`Prefilled`, `Fallback`, `NoComparison`, `Invalid`) – nie Verbrauch, PLZ oder Adresse |
 | 1791 | Debug | `Server/Check24/Check24Log` | CHECK24-Anfrage abgelehnt (400): Body ist keine vollständige Anfrage |
 | 1800 | Debug | `Server/Deadlines/DeadlinesLog` | Fristen aufgelistet: Umfang (`open`, `with-done`, `upcoming`, `document`), Anzahl Einträge |
@@ -459,6 +462,10 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 4473 | Information | `Web.Client/Readings/ReadingsClientLog` | Sensorzuordnung geändert: zugeordnet ja/nein |
 | 4474 | Information | `Web.Client/Readings/ReadingsClientLog` | HA getestet: Verbindungsstatus, Anzahl angebotener Sensoren |
 | 4475 | Warning | `Web.Client/Readings/ReadingsClientLog` | HA-Aufruf fehlgeschlagen: Vorgang (`load`, `save`, `test`, `mapping`, `disconnect`); Status steht in 4790 |
+| 4550 | Debug | `Web.Client/Supply/History/HistoryClientLog` | Verlauf geladen: Zeitraum, Ansicht, Anzahl Zeilen, Anzahl Diagrammpunkte |
+| 4551 | Warning | `Web.Client/Supply/History/HistoryClientLog` | Verlauf nicht geladen; Status steht in 4790 |
+| 4552 | Debug | `Web.Client/Supply/History/HistoryClientLog` | Diagramm per Tastatur bedient: Taste, neuer Punkt (Index), Anzahl Punkte – nie der Wert |
+| 4553 | Debug | `Web.Client/Supply/History/HistoryClientLog` | Verlauf ohne Diagramm (zu wenige Werte): Ansicht, Anzahl Werte |
 | 5000 | Error | `Application/Processing/ProcessingLog` | Für die Stufe des geholten Jobs ist kein `IStageRunner` registriert: Stufe, Dokument-Id, Ergebnis (`RetryScheduled`, `GivenUp`, `ClaimLost`); der Versuch zählt als Fehlschlag mit Wartezeit, die Warteschlange läuft weiter (Fehler beim Speichern: 2107) |
 | 5001 | Information | `Application/Processing/ProcessingLog` | Dokument wurde während seines Versuchs endgültig entfernt (Papierkorb); die Dateien, die der Versuch danach noch schrieb, sind gelöscht: Dokument-Id |
 | 5002 | Warning | `Application/Processing/ProcessingLog` | Nach einem Versuch nicht prüfbar, ob das Dokument noch existiert, oder dessen übrige Dateien nicht löschbar: Dokument-Id, Ausnahmetyp; übrige Dateien kosten nur Platz |
@@ -646,6 +653,7 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 6404 | Information | `Application/Cancellation/CancellationLog` | Anschriften des Kontos gespeichert: Konto-Id, Absender gesetzt, Lieferstelle gesetzt – nie Inhalte |
 | 6405 | Debug | `Application/Cancellation/CancellationLog` | Anschriften des Kontos gelesen: Konto-Id |
 | 6406 | Warning | `Application/Cancellation/CancellationLog` | Speichern der Anschriften abgelehnt, ein Wert zu lang: Konto-Id |
+| 6300 | Debug | `Application/Supply/History/HistoryLog` | Verlauf gebaut: Vertrags-Id, Zeitraum, Ansicht, Schritt (Monat/Jahr), Anzahl Punkte, Zusammenfassung ja/nein – nie Preis, Verbrauch, Datum oder Anbieter |
 
 Web.Client: Die Ereignisse erscheinen nur in der Browser-Konsole und enthalten nur Sprachkürzel,
 Größen, Anzahlen, Statuscodes, Dauern und technische Fehlernamen – nie Dateinamen, Titel,

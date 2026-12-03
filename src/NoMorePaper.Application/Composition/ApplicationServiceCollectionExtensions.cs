@@ -49,6 +49,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddIntegration();
         Calendar.CalendarUseCases.AddCalendarSettings(services);
         Supply.Readings.ReadingUseCases.AddReadings(services);
+        Supply.History.HistoryUseCases.AddHistory(services);
         return services;
     }
 

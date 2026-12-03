@@ -51,6 +51,7 @@ NoMorePaper.Server.Check24.Check24Endpoints.MapCheck24Endpoints(api);
 NoMorePaper.Server.Cancellation.CancellationEndpoints.MapCancellationEndpoints(api);
 NoMorePaper.Server.Calendar.CalendarEndpoints.MapCalendarEndpoints(api);
 NoMorePaper.Server.Supply.Readings.ReadingsEndpoints.MapReadingEndpoints(api);
+NoMorePaper.Server.Supply.History.HistoryEndpoints.MapHistoryEndpoints(api);
 
 // The token API /api/v1 is a group of its own beside /api: API token only, never the cookie (ADR-0028).
 app.MapApiTokens(api);
