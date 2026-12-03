@@ -46,9 +46,11 @@ api.MapTrashEndpoints();
 api.MapEditingEndpoints();
 api.MapDeadlineEndpoints();
 NoMorePaper.Server.Calendar.CalendarEndpoints.MapCalendarEndpoints(api);
+NoMorePaper.Server.Supply.Readings.ReadingsEndpoints.MapReadingEndpoints(api);
 
 // The token API /api/v1 is a group of its own beside /api: API token only, never the cookie (ADR-0028).
 app.MapApiTokens(api);
+NoMorePaper.Server.Supply.Readings.ReadingsApiV1.MapReadingsV1(app);
 app.MapFallbackToFile("index.html");
 
 await app.RunAsync();

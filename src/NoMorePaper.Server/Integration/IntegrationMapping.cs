@@ -11,7 +11,7 @@ internal static class IntegrationMapping
     public static ApiTokenDto ToDto(this ApiToken token)
     {
         ArgumentNullException.ThrowIfNull(token);
-        return new ApiTokenDto(token.Id, token.Name, token.IncludePrivate, token.CreatedAt, token.LastUsedAt);
+        return new ApiTokenDto(token.Id, token.Name, token.IncludePrivate, token.CreatedAt, token.LastUsedAt, (ApiTokenScopeDto)token.Scope);
     }
 
     public static SummaryV1Dto ToV1(this IntegrationCounts counts)

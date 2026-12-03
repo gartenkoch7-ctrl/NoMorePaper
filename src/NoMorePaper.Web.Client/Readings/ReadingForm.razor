@@ -1,0 +1,41 @@
+@* "Manuelle Eingabe" of the measurement page (Stitch 22e): the meter value with its unit, the day and the source,
+   which is always "by hand" here. An odd value is not stored until the person confirms it inside the page.
+   Results and errors are announced through live regions and stay on the page as text. *@
+<section class="read-card" aria-labelledby="read-form-heading">
+    <MudText Typo="Typo.h2" HtmlTag="h2" id="read-form-heading">@L["ReadFormHeading"]</MudText>
+    <LiveRegion @ref="_status" Class="read-note" />
+    <LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+
+    @if (_pending is { } pending)
+    {
+        <ConfirmBox Id="read-odd" HeadingLevel="3" Title="@L["ReadOddTitle"]" Text="@WarningText(pending)"
+                    ConfirmLabel="@L["ReadSaveAnyway"]" CancelLabel="@L["ReadChangeValue"]"
+                    OnConfirm="ConfirmAsync" OnCancel="CancelPending" />
+    }
+    else
+    {
+        <form class="read-form" novalidate @onsubmit="SaveAsync">
+            <div class="form-field">
+                <label for="read-value">@L["ReadValueLabel", Unit]</label>
+                <p id="read-value-hint" class="form-hint">@L["ReadValueHint"]</p>
+                <input id="read-value" class="form-input" type="text" inputmode="decimal" autocomplete="off"
+                       value="@_valueText" @oninput="OnValueInput" aria-required="true"
+                       aria-invalid="@(_valueInvalid ? "true" : null)" aria-describedby="read-value-hint" />
+            </div>
+            <div class="form-field">
+                <label for="read-day">@L["ReadDayLabel"]</label>
+                <input id="read-day" class="form-input" type="date" @bind="_day" @bind:after="OnDayChanged"
+                       max="@Today.ToString("yyyy-MM-dd")" aria-required="true"
+                       aria-invalid="@(_dayInvalid ? "true" : null)" />
+            </div>
+            <p class="read-source">
+                <MudIcon Icon="@ReadingLabels.SourceIcon(ReadingSourceDto.Manual)" aria-hidden="true" />
+                <span>@L["ReadSourceFixed", L[ReadingLabels.SourceKey(ReadingSourceDto.Manual)]]</span>
+            </p>
+            <div class="button-row">
+                <button type="submit" class="nmp-button nmp-button-primary" aria-disabled="@(_busy ? "true" : null)">@L["ReadSave"]</button>
+                <button type="button" class="nmp-button nmp-button-outlined" aria-disabled="@(_busy ? "true" : null)" @onclick="Reset">@L["Cancel"]</button>
+            </div>
+        </form>
+    }
+</section>

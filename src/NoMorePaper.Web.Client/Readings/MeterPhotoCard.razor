@@ -1,0 +1,43 @@
+@using System.Globalization
+@implements IDisposable
+
+@* "Zählerfoto" and "Vorschlag" of the measurement page (Stitch 22e). The photo is read on this server only (ADR-0002).
+   The result is a proposal: it is read aloud through a live region and stored only after the person confirms it
+   ("Stimmt, speichern") or corrects it in the hand form. The browser offers its camera or a file. *@
+<section class="read-card" aria-labelledby="read-photo-heading">
+    <MudText Typo="Typo.h2" HtmlTag="h2" id="read-photo-heading">@L["ReadPhotoHeading"]</MudText>
+    <p id="read-photo-hint" class="form-hint">@L["ReadPhotoHint"]</p>
+    <LiveRegion @ref="_status" Class="read-note" />
+    <LiveRegion @ref="_error" Assertive="true" Class="form-error" />
+
+    <div class="form-field">
+        <label for="read-photo">@L["ReadPhotoLabel"]</label>
+        <InputFile @key="_inputKey" id="read-photo" class="form-input" accept="image/*"
+                   OnChange="OnPhotoAsync" aria-describedby="read-photo-hint" />
+    </div>
+
+    @if (_state == PhotoState.Reading)
+    {
+        <p class="read-progress"><MudIcon Icon="@Icons.Material.Filled.Sync" aria-hidden="true" /><span>@L["ReadPhotoReading"]</span></p>
+    }
+
+    @if (_pending is { } pending)
+    {
+        <ConfirmBox Id="read-photo-odd" HeadingLevel="3" Title="@L["ReadOddTitle"]" Text="@WarningText(pending)"
+                    ConfirmLabel="@L["ReadSaveAnyway"]" CancelLabel="@L["ReadChangeValue"]"
+                    OnConfirm="ConfirmAnywayAsync" OnCancel="CancelPending" />
+    }
+    else if (_state == PhotoState.Found)
+    {
+        <div class="read-proposal" role="group" aria-labelledby="read-proposal-heading" aria-describedby="read-proposal-text">
+            <h3 id="read-proposal-heading" tabindex="-1">@L["ReadProposalHeading"]</h3>
+            <p id="read-proposal-text" class="read-proposal-text">@L["ReadProposalText", ReadingInput.Format(_value, CultureInfo.CurrentCulture), Unit]</p>
+            <div class="button-row">
+                <button type="button" id="read-proposal-save" class="nmp-button nmp-button-primary" aria-disabled="@(_busy ? "true" : null)"
+                        @onclick="SaveProposalAsync">@L["ReadProposalConfirm"]</button>
+                <button type="button" class="nmp-button nmp-button-outlined" aria-disabled="@(_busy ? "true" : null)"
+                        @onclick="CorrectAsync">@L["ReadProposalCorrect"]</button>
+            </div>
+        </div>
+    }
+</section>

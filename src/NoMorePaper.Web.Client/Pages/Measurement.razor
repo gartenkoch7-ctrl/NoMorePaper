@@ -1,0 +1,40 @@
+@page "/vertraege/{ContractId:guid}/messung"
+
+@* Sub page of "Verträge" (Stitch 22e): record a meter value by hand or from a photo, and the latest values below.
+   The cards own their content (hand form, photo, table), so the page only loads the list and keeps them in step. *@
+<PageTitle>@L["ReadTitle"]</PageTitle>
+
+<Breadcrumb Items="_path" />
+
+<MudText Typo="Typo.h2" HtmlTag="h1">@L["ReadTitle"]</MudText>
+
+@if (_loading)
+{
+    <p role="status">@L["ReadLoading"]</p>
+}
+else if (_loadError is not null)
+{
+    <div data-ready><NoticeBox Kind="NoticeKind.Error" Announce="true" Message="@L["ReadLoadError", _loadError]" /></div>
+    <button type="button" id="read-retry" class="nmp-button" @onclick="ReloadAsync">@L["Retry"]</button>
+}
+else if (_data is { } data)
+{
+    <p class="read-contract" data-ready>
+        @L["ReadFor", data.Provider, L[ReadingLabels.CommodityKey(data.Commodity)]]
+        @if (data.Meter.Number is { Length: > 0 } number)
+        {
+            <span> · @L["ReadMeterNumber", number]</span>
+        }
+        <span> · @L["ReadMeterId", data.Meter.Id]</span>
+    </p>
+
+    <div class="read-layout">
+        <div class="read-main">
+            <ReadingForm @ref="_form" ContractId="ContractId" MeterUnit="data.Meter.Unit" Saved="ReloadAsync" />
+            <ReadingTable Rows="data.Recent" MeterUnit="data.Meter.Unit" />
+        </div>
+        <div class="read-side">
+            <MeterPhotoCard ContractId="ContractId" MeterUnit="data.Meter.Unit" Saved="ReloadAsync" Correct="CorrectAsync" />
+        </div>
+    </div>
+}

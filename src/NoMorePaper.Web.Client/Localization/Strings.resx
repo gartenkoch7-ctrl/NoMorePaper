@@ -2863,7 +2863,7 @@
     <value>Home Assistant</value>
   </data>
   <data name="TokIntro" xml:space="preserve">
-    <value>Mit einem Zugriffsschlüssel kann Home Assistant deine Fristen lesen. Der Schlüssel darf nur lesen und sieht keine privaten Dokumente, außer du erlaubst es.</value>
+    <value>Mit einem Zugriffsschlüssel greifen Home Assistant oder ein Skript auf NoMorePaper zu. Jeder Schlüssel hat genau eine Berechtigung: Lesen (Fristen und Übersicht, ohne private Dokumente, außer du erlaubst es) oder Schreiben (nur Zählerstände senden).</value>
   </data>
   <data name="TokCaption" xml:space="preserve">
     <value>Zugriffsschlüssel für Home Assistant</value>
@@ -2954,5 +2954,335 @@
   </data>
   <data name="TokRevokedNote" xml:space="preserve">
     <value>Zugriffsschlüssel widerrufen.</value>
+  </data>
+  <data name="NavContracts" xml:space="preserve">
+    <value>Verträge</value>
+  </data>
+  <data name="NavMeterSource" xml:space="preserve">
+    <value>Zählerquelle</value>
+  </data>
+  <data name="SettingsMeterSourceText" xml:space="preserve">
+    <value>Home Assistant als Quelle für Zählerstände und Zugriffsschlüssel zum Senden von Messungen.</value>
+  </data>
+  <data name="TokColScope" xml:space="preserve">
+    <value>Berechtigung</value>
+  </data>
+  <data name="TokScopeLegend" xml:space="preserve">
+    <value>Berechtigung des Schlüssels</value>
+  </data>
+  <data name="TokScopeRead" xml:space="preserve">
+    <value>Lesen: Fristen und Übersicht lesen</value>
+  </data>
+  <data name="TokScopeWrite" xml:space="preserve">
+    <value>Schreiben: nur Zählerstände senden</value>
+  </data>
+  <data name="TokScopeReadShort" xml:space="preserve">
+    <value>Lesen</value>
+  </data>
+  <data name="TokScopeWriteShort" xml:space="preserve">
+    <value>Schreiben</value>
+  </data>
+  <data name="ReadTitle" xml:space="preserve">
+    <value>Messung erfassen</value>
+  </data>
+  <data name="ReadLoading" xml:space="preserve">
+    <value>Zähler wird geladen …</value>
+  </data>
+  <data name="ReadLoadError" xml:space="preserve">
+    <value>Der Zähler konnte nicht geladen werden: {0}</value>
+  </data>
+  <data name="ReadFor" xml:space="preserve">
+    <value>Zähler von {0} ({1})</value>
+  </data>
+  <data name="ReadMeterNumber" xml:space="preserve">
+    <value>Zählernummer {0}</value>
+  </data>
+  <data name="ReadFormHeading" xml:space="preserve">
+    <value>Manuelle Eingabe</value>
+  </data>
+  <data name="ReadValueLabel" xml:space="preserve">
+    <value>Zählerstand in {0}</value>
+  </data>
+  <data name="ReadValueHint" xml:space="preserve">
+    <value>Nur Ziffern und ein Dezimaltrennzeichen, höchstens drei Nachkommastellen.</value>
+  </data>
+  <data name="ReadDayLabel" xml:space="preserve">
+    <value>Datum der Ablesung</value>
+  </data>
+  <data name="ReadSourceFixed" xml:space="preserve">
+    <value>Quelle: {0}</value>
+  </data>
+  <data name="ReadSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="ReadSourceManual" xml:space="preserve">
+    <value>Von Hand</value>
+  </data>
+  <data name="ReadSourceInvoice" xml:space="preserve">
+    <value>Rechnung</value>
+  </data>
+  <data name="ReadSourcePhoto" xml:space="preserve">
+    <value>Zählerfoto</value>
+  </data>
+  <data name="ReadSourceHomeAssistant" xml:space="preserve">
+    <value>Home Assistant</value>
+  </data>
+  <data name="ReadStatusChecked" xml:space="preserve">
+    <value>Geprüft</value>
+  </data>
+  <data name="ReadStatusToCheck" xml:space="preserve">
+    <value>Bitte prüfen</value>
+  </data>
+  <data name="ReadStatusContradiction" xml:space="preserve">
+    <value>Widerspruch</value>
+  </data>
+  <data name="ReadCommodityElectricity" xml:space="preserve">
+    <value>Strom</value>
+  </data>
+  <data name="ReadCommodityGas" xml:space="preserve">
+    <value>Gas</value>
+  </data>
+  <data name="ReadCommodityWater" xml:space="preserve">
+    <value>Wasser</value>
+  </data>
+  <data name="ReadCommodityDistrictHeating" xml:space="preserve">
+    <value>Fernwärme</value>
+  </data>
+  <data name="ReadWarnNone" xml:space="preserve">
+    <value>Der Wert sieht ungewöhnlich aus.</value>
+  </data>
+  <data name="ReadWarnLower" xml:space="preserve">
+    <value>Der Wert ist niedriger als der Wert vom {0} ({1} {2}). Ein Zähler zählt nur aufwärts.</value>
+  </data>
+  <data name="ReadWarnHigher" xml:space="preserve">
+    <value>Der Wert ist höher als ein späterer Wert vom {0} ({1} {2}). Ein Zähler zählt nur aufwärts.</value>
+  </data>
+  <data name="ReadWarnLarge" xml:space="preserve">
+    <value>Seit dem Wert vom {0} ({1} {2}) wäre viel mehr verbraucht worden, als die Zeit davor erwarten lässt.</value>
+  </data>
+  <data name="ReadErrorValue" xml:space="preserve">
+    <value>Bitte einen Zählerstand von 0 an angeben, mit höchstens drei Nachkommastellen.</value>
+  </data>
+  <data name="ReadErrorDay" xml:space="preserve">
+    <value>Bitte ein Datum seit dem Jahr 2000 angeben, nicht in der Zukunft.</value>
+  </data>
+  <data name="ReadOddTitle" xml:space="preserve">
+    <value>Dieser Wert sieht ungewöhnlich aus</value>
+  </data>
+  <data name="ReadSaveAnyway" xml:space="preserve">
+    <value>Trotzdem speichern</value>
+  </data>
+  <data name="ReadChangeValue" xml:space="preserve">
+    <value>Wert ändern</value>
+  </data>
+  <data name="ReadSavedAdded" xml:space="preserve">
+    <value>Zählerstand gespeichert: {0} {1} am {2}.</value>
+  </data>
+  <data name="ReadSavedReplaced" xml:space="preserve">
+    <value>Der Wert vom {2} wurde ersetzt: {0} {1}.</value>
+  </data>
+  <data name="ReadSavedKept" xml:space="preserve">
+    <value>Nichts geändert: Für den {0} steht schon ein Wert aus einer stärkeren Quelle.</value>
+  </data>
+  <data name="ReadSavedConflict" xml:space="preserve">
+    <value>Achtung: Zwei Quellen weichen für diesen Tag stark voneinander ab, der Wert steht auf „Bitte prüfen“.</value>
+  </data>
+  <data name="ReadRecentHeading" xml:space="preserve">
+    <value>Letzte Messungen</value>
+  </data>
+  <data name="ReadRecentEmpty" xml:space="preserve">
+    <value>Noch keine Messungen.</value>
+  </data>
+  <data name="ReadRecentCaption" xml:space="preserve">
+    <value>Die zehn neuesten Zählerstände dieses Zählers</value>
+  </data>
+  <data name="ReadColDay" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="ReadColValue" xml:space="preserve">
+    <value>Zählerstand</value>
+  </data>
+  <data name="ReadColSource" xml:space="preserve">
+    <value>Quelle</value>
+  </data>
+  <data name="ReadColStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ReadConflictWith" xml:space="preserve">
+    <value>Widerspruch zum Wert vom {0}</value>
+  </data>
+  <data name="ReadPhotoHeading" xml:space="preserve">
+    <value>Zählerfoto</value>
+  </data>
+  <data name="ReadPhotoHint" xml:space="preserve">
+    <value>Das Foto wird nur auf diesem Server gelesen. Du prüfst den Vorschlag, bevor etwas gespeichert wird.</value>
+  </data>
+  <data name="ReadPhotoLabel" xml:space="preserve">
+    <value>Foto des Zählers aufnehmen oder auswählen</value>
+  </data>
+  <data name="ReadPhotoReading" xml:space="preserve">
+    <value>Das Foto wird gelesen …</value>
+  </data>
+  <data name="ReadPhotoNotImage" xml:space="preserve">
+    <value>Bitte ein Foto (Bilddatei) wählen.</value>
+  </data>
+  <data name="ReadPhotoNotFound" xml:space="preserve">
+    <value>Auf dem Foto wurde kein Zählerstand erkannt. Bitte den Wert von Hand eingeben.</value>
+  </data>
+  <data name="ReadPhotoTimeout" xml:space="preserve">
+    <value>Das Foto wird noch gelesen. Bitte später unter Dokumente nachsehen oder den Wert von Hand eingeben.</value>
+  </data>
+  <data name="ReadProposalHeading" xml:space="preserve">
+    <value>Vorschlag</value>
+  </data>
+  <data name="ReadProposalText" xml:space="preserve">
+    <value>Gelesen: {0} {1}. Bitte prüfen.</value>
+  </data>
+  <data name="ReadProposalConfirm" xml:space="preserve">
+    <value>Stimmt, speichern</value>
+  </data>
+  <data name="ReadProposalCorrect" xml:space="preserve">
+    <value>Korrigieren</value>
+  </data>
+  <data name="HaTitle" xml:space="preserve">
+    <value>Zählerquelle Home Assistant</value>
+  </data>
+  <data name="HaPageIntro" xml:space="preserve">
+    <value>Zählerstände aus Home Assistant holen und Zugriffsschlüssel für Skripte verwalten.</value>
+  </data>
+  <data name="HaHeading" xml:space="preserve">
+    <value>Home Assistant als Zählerquelle</value>
+  </data>
+  <data name="HaIntro" xml:space="preserve">
+    <value>Die Adresse und der Zugangstoken bleiben auf diesem Server. Der Token wird verschlüsselt gespeichert und nie angezeigt.</value>
+  </data>
+  <data name="HaLoading" xml:space="preserve">
+    <value>Home Assistant wird geladen …</value>
+  </data>
+  <data name="HaLoadError" xml:space="preserve">
+    <value>Home Assistant konnte nicht geladen werden: {0}</value>
+  </data>
+  <data name="HaAddressLabel" xml:space="preserve">
+    <value>Adresse von Home Assistant</value>
+  </data>
+  <data name="HaAddressHint" xml:space="preserve">
+    <value>Mit http oder https, zum Beispiel http://homeassistant.local:8123</value>
+  </data>
+  <data name="HaTokenLabel" xml:space="preserve">
+    <value>Zugangstoken</value>
+  </data>
+  <data name="HaTokenHint" xml:space="preserve">
+    <value>Ein langlebiger Zugangstoken aus deinem Profil in Home Assistant.</value>
+  </data>
+  <data name="HaTokenStoredHint" xml:space="preserve">
+    <value>Ein Token ist gespeichert und wird nie angezeigt. Leer lassen, um ihn zu behalten. Bei einer anderen Adresse bitte den Token neu eingeben.</value>
+  </data>
+  <data name="HaSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="HaTest" xml:space="preserve">
+    <value>Verbindung testen</value>
+  </data>
+  <data name="HaDisconnect" xml:space="preserve">
+    <value>Verbindung entfernen</value>
+  </data>
+  <data name="HaDisconnectQuestion" xml:space="preserve">
+    <value>Verbindung zu Home Assistant entfernen?</value>
+  </data>
+  <data name="HaDisconnectExplain" xml:space="preserve">
+    <value>Adresse, Token und die Zuordnung der Sensoren werden gelöscht. Gespeicherte Zählerstände bleiben.</value>
+  </data>
+  <data name="HaConnectionLabel" xml:space="preserve">
+    <value>Verbindung: {0}</value>
+  </data>
+  <data name="HaMappingHeading" xml:space="preserve">
+    <value>Zuordnung der Zähler</value>
+  </data>
+  <data name="HaMappingEmpty" xml:space="preserve">
+    <value>Es gibt noch keinen Vertrag mit einem Zähler.</value>
+  </data>
+  <data name="HaMappingCaption" xml:space="preserve">
+    <value>Welcher Sensor liefert den Zählerstand welches Vertrags</value>
+  </data>
+  <data name="HaColCommodity" xml:space="preserve">
+    <value>Vertrag</value>
+  </data>
+  <data name="HaColSensor" xml:space="preserve">
+    <value>Sensor</value>
+  </data>
+  <data name="HaColStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="HaMappingName" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="HaSensorFor" xml:space="preserve">
+    <value>Sensor für {0}</value>
+  </data>
+  <data name="HaNoSensor" xml:space="preserve">
+    <value>Kein Sensor</value>
+  </data>
+  <data name="HaSensorsHint" xml:space="preserve">
+    <value>Mit „Verbindung testen“ holst du die Sensoren aus Home Assistant.</value>
+  </data>
+  <data name="HaDaily" xml:space="preserve">
+    <value>Einmal täglich wird der Zählerstand abgeholt.</value>
+  </data>
+  <data name="HaSaved" xml:space="preserve">
+    <value>Home Assistant gespeichert.</value>
+  </data>
+  <data name="HaTestedConnected" xml:space="preserve">
+    <value>Verbindung: {0}. {1} Sensoren mit Zahlenwert gefunden.</value>
+  </data>
+  <data name="HaTestedFailed" xml:space="preserve">
+    <value>Verbindung: {0}.</value>
+  </data>
+  <data name="HaSensorRemoved" xml:space="preserve">
+    <value>Sensor entfernt.</value>
+  </data>
+  <data name="HaSensorAssigned" xml:space="preserve">
+    <value>Sensor {0} zugeordnet.</value>
+  </data>
+  <data name="HaDisconnected" xml:space="preserve">
+    <value>Verbindung zu Home Assistant entfernt.</value>
+  </data>
+  <data name="HaErrorNotSetUp" xml:space="preserve">
+    <value>Bitte zuerst Adresse und Token speichern.</value>
+  </data>
+  <data name="HaErrorAddress" xml:space="preserve">
+    <value>Bitte eine Adresse mit http oder https angeben.</value>
+  </data>
+  <data name="HaErrorToken" xml:space="preserve">
+    <value>Bitte den Zugangstoken eingeben.</value>
+  </data>
+  <data name="HaErrorSensor" xml:space="preserve">
+    <value>Dieser Sensor ist nicht erlaubt. Bitte einen Sensor aus der Liste wählen.</value>
+  </data>
+  <data name="HaStatusNotChecked" xml:space="preserve">
+    <value>Noch nicht geprüft</value>
+  </data>
+  <data name="HaStatusConnected" xml:space="preserve">
+    <value>Verbunden</value>
+  </data>
+  <data name="HaStatusUnreachable" xml:space="preserve">
+    <value>Nicht erreichbar</value>
+  </data>
+  <data name="HaStatusRejected" xml:space="preserve">
+    <value>Token abgelehnt</value>
+  </data>
+  <data name="HaStatusSensorMissing" xml:space="preserve">
+    <value>Sensor nicht gefunden</value>
+  </data>
+  <data name="HaStatusNotANumber" xml:space="preserve">
+    <value>Kein Zahlenwert</value>
+  </data>
+  <data name="HaStatusTokenUnreadable" xml:space="preserve">
+    <value>Token nicht lesbar, bitte neu eingeben</value>
+  </data>
+  <data name="ReadMeterId" xml:space="preserve">
+    <value>Zähler-Id für Skripte: {0}</value>
+  </data>
+  <data name="ReadPhotoBusy" xml:space="preserve">
+    <value>Ein Foto wird gerade gelesen. Bitte kurz warten und dann das nächste wählen.</value>
   </data>
 </root>

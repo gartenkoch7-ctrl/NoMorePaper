@@ -12,6 +12,7 @@ using NoMorePaper.Web.Client.Documents;
 using NoMorePaper.Web.Client.Editing;
 using NoMorePaper.Web.Client.Inputs;
 using NoMorePaper.Web.Client.Localization;
+using NoMorePaper.Web.Client.Readings;
 using NoMorePaper.Web.Client.Trash;
 using NoMorePaper.Web.Client.Viewer;
 
@@ -42,6 +43,8 @@ builder.Services.AddScoped<TrashApi>();
 builder.Services.AddScoped<DeadlinesApi>();
 builder.Services.AddScoped<CalendarApi>();
 builder.Services.AddScoped<ApiTokensApi>();
+builder.Services.AddScoped<ReadingsApi>();
+builder.Services.AddScoped<HomeAssistantApi>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ViewerInterop>();
 builder.Services.AddScoped<ThumbnailRenderer>();

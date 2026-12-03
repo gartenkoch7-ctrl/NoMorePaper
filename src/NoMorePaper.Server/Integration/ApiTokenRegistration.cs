@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication;
+using NoMorePaper.Application.Integration;
 
 namespace NoMorePaper.Server.Integration;
 
@@ -14,12 +15,18 @@ internal static class ApiTokenRegistration
     /// <summary>The policy of <c>/api/v1</c>: authenticated by <see cref="Scheme"/> alone, a cookie does not count.</summary>
     public const string ReadPolicy = "ApiRead";
 
+    /// <summary>The policy of <c>POST /api/v1/readings</c>: a token with the scope "write readings" alone (ADR-0029).</summary>
+    public const string WritePolicy = "ApiWrite";
+
     public static IServiceCollection AddApiTokens(this IServiceCollection services)
     {
         // Without a scheme name, so the default scheme (cookie) stays as AddServerAccounts set it.
         services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, ApiTokenAuthenticationHandler>(Scheme, configureOptions: null);
         services.AddAuthorizationBuilder()
-            .AddPolicy(ReadPolicy, policy => policy.AddAuthenticationSchemes(Scheme).RequireAuthenticatedUser());
+            .AddPolicy(ReadPolicy, policy => policy.AddAuthenticationSchemes(Scheme).RequireAuthenticatedUser()
+                .RequireClaim(ApiTokenClaims.Scope, nameof(ApiTokenScope.Read)))
+            .AddPolicy(WritePolicy, policy => policy.AddAuthenticationSchemes(Scheme).RequireAuthenticatedUser()
+                .RequireClaim(ApiTokenClaims.Scope, nameof(ApiTokenScope.WriteReadings)));
         return services;
     }
 

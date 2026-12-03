@@ -56,6 +56,7 @@ internal static class WorkerComposition
         builder.Services.AddHostedService<InputScheduler>();
         builder.Services.AddHostedService<TrashPurger>();
         Calendar.CalendarSyncRegistration.AddCalendarSyncService(builder.Services);
+        Supply.Readings.HaReadingPollerRegistration.AddHaReadingPoller(builder.Services);
 
         return builder;
     }

@@ -1,0 +1,148 @@
+/* Messungen (Stitch 22e) und Home Assistant als Zählerquelle (Stitch 22h), M6 Spur C. */
+
+.read-contract {
+    margin: var(--nmp-space-xs) 0 var(--nmp-space-lg);
+    color: var(--nmp-text-variant);
+}
+
+.read-layout {
+    display: grid;
+    gap: var(--nmp-space-lg);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+}
+
+@media (min-width: 64rem) {
+    .read-layout {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+}
+
+.read-main,
+.read-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nmp-space-lg);
+    min-width: 0;
+}
+
+.read-card {
+    padding: var(--nmp-space-lg);
+    background: var(--nmp-surface-container);
+    border-radius: var(--nmp-radius-lg);
+}
+
+.read-card + .read-card,
+.ha-card + .account-tokens {
+    margin-top: var(--nmp-space-lg);
+}
+
+.read-form {
+    display: grid;
+    gap: var(--nmp-space-md);
+    max-width: 32rem;
+}
+
+.read-note:not(:empty),
+.read-card .form-error:not(:empty) {
+    margin: var(--nmp-space-sm) 0;
+}
+
+.read-source,
+.read-status,
+.ha-connection,
+.read-progress {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nmp-space-xs);
+    margin: 0;
+}
+
+.read-empty {
+    margin: var(--nmp-space-sm) 0 0;
+    color: var(--nmp-text-variant);
+}
+
+.read-table {
+    width: 100%;
+    margin-top: var(--nmp-space-md);
+    border-collapse: collapse;
+}
+
+.read-table caption {
+    padding-bottom: var(--nmp-space-sm);
+    color: var(--nmp-text-variant);
+    font: 400 0.6875rem/1rem var(--nmp-font-mono);
+    letter-spacing: 0.05em;
+    text-align: start;
+    text-transform: uppercase;
+}
+
+.read-table :is(th, td) {
+    padding: 0.75rem 1rem;
+    text-align: start;
+    vertical-align: middle;
+}
+
+.read-table tbody tr {
+    border-top: 1px solid var(--nmp-border-strong);
+}
+
+/* A status is a pill with symbol and word; the colour only supports the word. */
+.read-status {
+    padding: 0.125rem 0.625rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+}
+
+.read-status-conflict {
+    color: var(--nmp-error);
+}
+
+.read-conflict-text {
+    display: block;
+    margin-top: var(--nmp-space-xs);
+}
+
+.read-proposal {
+    margin-top: var(--nmp-space-md);
+    padding: var(--nmp-space-md);
+    border: 1px solid var(--nmp-border-strong);
+    border-radius: var(--nmp-radius-lg);
+}
+
+.read-proposal-text {
+    margin: var(--nmp-space-xs) 0 var(--nmp-space-md);
+    font-size: 1.25rem;
+}
+
+.ha-intro,
+.ha-daily {
+    margin: var(--nmp-space-xs) 0 var(--nmp-space-md);
+    color: var(--nmp-text-variant);
+}
+
+.ha-form {
+    display: grid;
+    gap: var(--nmp-space-md);
+    max-width: 40rem;
+}
+
+.ha-subheading {
+    margin: var(--nmp-space-lg) 0 var(--nmp-space-xs);
+}
+
+.ha-connection {
+    margin-top: var(--nmp-space-md);
+}
+
+.tok-scope {
+    margin: 0 0 var(--nmp-space-md);
+    padding: 0;
+    border: 0;
+}
+
+.tok-scope legend {
+    padding: 0;
+    margin-bottom: var(--nmp-space-xs);
+}
