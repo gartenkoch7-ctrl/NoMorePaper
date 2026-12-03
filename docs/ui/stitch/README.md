@@ -5,6 +5,7 @@ Produktcode: Übernommen werden Aufbau, Farben, Abstände und Typografie ins Mud
 `app.css`. Die Barrierefreiheitsregeln aus AGENTS.md §2.5 gehen immer vor.
 
 - [prompts.md](prompts.md) – Beschreibung aller Seiten und Prompts für Stitch
+- [prompts-m6-m5b.md](prompts-m6-m5b.md) – Prompts für die Screens 22–30 (M6, M5b)
 
 ## Ablage
 
@@ -39,6 +40,15 @@ Ablauf und Status-Stufen: [KB ui-prozess.md](../../kb/ui-prozess.md). Stitch-Pro
 | 14 | Seiten bearbeiten (M4b) | `/dokumente/{id}/seiten` | [14-seiten-bearbeiten](14-seiten-bearbeiten/notizen.md) | umgesetzt (Abnahme offen: NVDA); Nachtrag P6 2026-11-24 |
 | 15 | Papierkorb (M4b) | `/papierkorb` | [15-papierkorb](15-papierkorb/notizen.md) | umgesetzt (Abnahme offen: NVDA); Nachtrag P6 2026-11-24 |
 | 16 | Fassungen im Viewer (M4b) | `/dokumente/{id}` | [16-fassungen](16-fassungen/notizen.md) | umgesetzt (Abnahme offen) |
+| 22 | Verträge (M6) | `/vertraege` | [22-vertraege](22-vertraege/notizen.md) | freigegeben 2026-12-03 |
+| 23 | Vertrag ansehen (M6) | `/vertraege/{id}` | [23-vertrag-ansehen](23-vertrag-ansehen/notizen.md) | freigegeben 2026-12-03 |
+| 24 | Verlauf (M6) | `/vertraege/{id}/verlauf` | [24-verlauf](24-verlauf/notizen.md) | freigegeben 2026-12-03 |
+| 25 | Messung erfassen (M6) | `/vertraege/{id}/messung` | [25-messung-erfassen](25-messung-erfassen/notizen.md) | freigegeben 2026-12-03 |
+| 26 | Kündigung vorbereiten (M6) | `/vertraege/{id}/kuendigung` | [26-kuendigung](26-kuendigung/notizen.md) | freigegeben 2026-12-03 |
+| 27 | CHECK24-Weitergabe (M6) | `/vertraege/{id}` | [27-check24-weitergabe](27-check24-weitergabe/notizen.md) | freigegeben 2026-12-03 |
+| 28 | Einstellungen Versorger (M6) | `/konto` | [28-einstellungen-versorger](28-einstellungen-versorger/notizen.md) | freigegeben 2026-12-03 |
+| 29 | Hochladen mobil (M5b) | `/hochladen` | [29-hochladen-mobil](29-hochladen-mobil/notizen.md) | freigegeben 2026-12-03 |
+| 30 | Einstellungen Einbettung und Token (M5b) | `/konto` | [30-einstellungen-einbettung](30-einstellungen-einbettung/notizen.md) | freigegeben 2026-12-03 |
 
 `code.html` von 05–16 wurde aus der Inline-Antwort von `download_file` übertragen (kein Direkt-Download
 möglich, siehe KB [ui-prozess.md](../../kb/ui-prozess.md)); Tippfehler sind nicht ganz ausgeschlossen, Bild

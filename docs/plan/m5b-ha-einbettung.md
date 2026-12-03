@@ -33,7 +33,7 @@ Daraus abgeleitet (Planer):
 - [ ] ADR-0030 anwenden; Einstellung `Embedding:HomeAssistantOrigin` (leer = aus) und Seite „Einstellungen“-Feld
 - [ ] Token-Bereich „Dokumente hochladen“ (M5-Tabelle `api_tokens.scope`; wenn M6 schon eine Spalte `scope` angelegt hat,
       nur den Wert ergänzen)
-- [ ] Stitch-Nachtrag S0: Upload (mobil, drei Schaltflächen), Einstellungen (Einbettung), Token mit Bereich → Freigabe
+- [x] Stitch-Nachtrag S0 (Entwürfe 29–30 freigegeben 2026-12-03, siehe docs/ui/stitch): Upload (mobil, drei Schaltflächen), Einstellungen (Einbettung), Token mit Bereich → Freigabe
 
 ### A. Server (Einbettungsschutz, Cookie, Token)
 - [ ] Middleware: `Content-Security-Policy: frame-ancestors` und `X-Frame-Options` je Einstellung; Standard verboten
