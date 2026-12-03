@@ -113,8 +113,9 @@ public sealed partial class JobQueue : IDeadlineQueue
         }
     }
 
-    // The special cancellation of a shown price alert belongs to the contract stage (M6): it keeps or removes it with
-    // the alert, so a given-up contract run never leaves the alert without its deadline. One this answer found again
+    // The special cancellation of a price alert belongs to the contract stage (M6): it keeps or removes it with the
+    // alert, so a given-up contract run never leaves the alert without its deadline. A dismissed alert's deadline is
+    // left alone as well, else every run would replace it and its calendar entry (new UID each time). One this answer found again
     // (same kind and day) is taken over: unhooked from the alert, it stays a deadline of this stage whatever the
     // contract stage plans; a contract run that still needs it hooks it on again (KeepCancellationAsync). Returns
     // the deadlines left to the contract stage.
@@ -122,7 +123,7 @@ public sealed partial class JobQueue : IDeadlineQueue
         Guid documentId, List<Deadline> existing, List<Deadline> own, CancellationToken cancellationToken)
     {
         var ofAlerts = await db.Set<ContractPriceAlertRow>()
-            .Where(alert => alert.DocumentId == documentId && alert.DismissedAt == null && alert.DeadlineId != null)
+            .Where(alert => alert.DocumentId == documentId && alert.DeadlineId != null)
             .Select(alert => alert.DeadlineId!.Value).ToListAsync(cancellationToken).ConfigureAwait(false);
         var takenOver = existing
             .Where(deadline => ofAlerts.Contains(deadline.Id) && own.Exists(other => deadline.Matches(other.Kind, other.DueDate)))
@@ -165,7 +166,7 @@ public sealed partial class JobQueue : IDeadlineQueue
             {
                 var now = time.GetUtcNow();
                 await ReplaceAutomaticDeadlinesAsync(document.Id, [], now, cancellationToken).ConfigureAwait(false);
-                await ForgetContractFindingsAsync(document.Id, cancellationToken).ConfigureAwait(false);
+                await Findings.ForgetAsync(document.Id, cancellationToken).ConfigureAwait(false);
                 await db.Database.ExecuteSqlAsync(
                     $"UPDATE documents SET deadline_scan_at = {now} WHERE id = {document.Id}", cancellationToken).ConfigureAwait(false);
             }

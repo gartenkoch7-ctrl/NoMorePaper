@@ -25,6 +25,7 @@ public sealed class ContractLiveTests
         ["commodity"] = 0.85,
         ["contract-number"] = 0.85,
         ["period"] = 0.8,
+        ["consumption"] = 0.75,
         ["meter-values"] = 0.8,
         ["working-price"] = 0.85,
         ["base-price"] = 0.85,

@@ -39,4 +39,13 @@ internal static partial class ContractLog
 
     [LoggerMessage(EventId = 6109, Level = LogLevel.Information, Message = "Account {AccountId} asked for the cancellation deadline of contract {ContractId}; deadline {DeadlineId} exists already")]
     public static partial void CancellationDeadlineExists(this ILogger logger, Guid deadlineId, Guid contractId, Guid accountId);
+
+    [LoggerMessage(EventId = 6110, Level = LogLevel.Information, Message = "Account {AccountId} checked tariff {TariffId} of contract {ContractId}")]
+    public static partial void TariffConfirmed(this ILogger logger, Guid tariffId, Guid contractId, Guid accountId);
+
+    [LoggerMessage(EventId = 6111, Level = LogLevel.Information, Message = "Account {AccountId} checked meter value {ReadingId} of contract {ContractId}")]
+    public static partial void ReadingConfirmed(this ILogger logger, Guid readingId, Guid contractId, Guid accountId);
+
+    [LoggerMessage(EventId = 6112, Level = LogLevel.Information, Message = "Account {AccountId} dismissed price alert {AlertId} of contract {ContractId}")]
+    public static partial void PriceAlertDismissed(this ILogger logger, Guid alertId, Guid contractId, Guid accountId);
 }

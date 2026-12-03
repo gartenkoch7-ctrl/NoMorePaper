@@ -112,9 +112,11 @@ public sealed class ContractStageTests(PostgresFixture postgres)
         var contract = await AddContractAsync(harness, ContractTexts.Provider, "VN 4711 0815", isPrivate: false);
         var id = await harness.AddQueuedDocumentAsync();
         await harness.ProcessAllAsync();
+        Guid deadlineBefore;
         await using (var db = harness.OtherWorkerContext())
         {
             await db.Database.ExecuteSqlAsync($"UPDATE contract_price_alerts SET dismissed_at = {ProcessorHarness.Start}", Ct);
+            deadlineBefore = (await db.Deadlines.AsNoTracking().SingleAsync(Ct)).Id;
         }
 
         await RequeueRecognitionAsync(harness, id);
@@ -123,7 +125,10 @@ public sealed class ContractStageTests(PostgresFixture postgres)
         await using var check = harness.OtherWorkerContext();
         Assert.Null(await new EfContractStore(check).OpenPriceAlertAsync(contract.Id, Ct));
         Assert.Equal(1, await AlertCountAsync(check));
-        Assert.Equal(ContractTexts.CancelBy, Assert.Single(await check.Deadlines.AsNoTracking().ToListAsync(Ct)).DueDate);
+        var deadline = Assert.Single(await check.Deadlines.AsNoTracking().ToListAsync(Ct));
+
+        // The same deadline, not a new one each run: a new one would be a new calendar entry every time (M6 review).
+        Assert.Equal((ContractTexts.CancelBy, deadlineBefore), (deadline.DueDate, deadline.Id));
     }
 
     [Fact]

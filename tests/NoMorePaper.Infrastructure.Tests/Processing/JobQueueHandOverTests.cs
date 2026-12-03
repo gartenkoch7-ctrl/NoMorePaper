@@ -8,6 +8,7 @@ using NoMorePaper.Application.Recognition;
 using NoMorePaper.Domain.Classification;
 using NoMorePaper.Domain.Documents;
 using NoMorePaper.Infrastructure.Classification;
+using NoMorePaper.Infrastructure.Contracts;
 using NoMorePaper.Infrastructure.Editing;
 using NoMorePaper.Infrastructure.Inputs;
 using NoMorePaper.Infrastructure.Processing;
@@ -129,6 +130,7 @@ public sealed class JobQueueHandOverTests(PostgresFixture postgres)
             database.Store(),
             new EfAccountPreferencesStore(database.Db()),
             new JobQueue(scope, TimeProvider.System),
+            new EfContractStore(scope),
             new FakeCurrentAccount(admin.Id),
             NullLogger<HandOverDocument>.Instance);
 
@@ -163,6 +165,7 @@ public sealed class JobQueueHandOverTests(PostgresFixture postgres)
             database.Store(),
             new EfAccountPreferencesStore(database.Db()),
             new JobQueue(scope, TimeProvider.System),
+            new EfContractStore(scope),
             new FakeCurrentAccount(admin.Id),
             NullLogger<HandOverDocument>.Instance);
 

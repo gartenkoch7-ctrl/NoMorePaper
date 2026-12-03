@@ -20,7 +20,8 @@ public sealed class GetContract(IContractStore contracts, IDeadlineStore deadlin
         var today = DeadlineClock.Today(time.GetUtcNow());
         var view = ContractViews.Of(bundle, current.Id, today);
         var documents = await contracts.DocumentsAsync(id, current.Id, cancellationToken).ConfigureAwait(false);
-        var alert = await contracts.OpenPriceAlertAsync(id, cancellationToken).ConfigureAwait(false);
+        var open = await contracts.OpenPriceAlertAsync(id, cancellationToken).ConfigureAwait(false);
+        var alert = open is { } shown && shown.IsCurrent(today) ? shown : null;
         var years = YearCostCalculator.Years(bundle.Contract, bundle.Meter, bundle.Tariffs, bundle.Readings, today);
         var deadlineId = view.NextCancellation is { } window
             ? await FindCancellationDeadlineAsync(documents, window.LastDay, cancellationToken).ConfigureAwait(false)
@@ -31,17 +32,9 @@ public sealed class GetContract(IContractStore contracts, IDeadlineStore deadlin
     // A deadline "Kündigung" due on the last day, still open, on any of the contract's documents.
     private async Task<Guid?> FindCancellationDeadlineAsync(IReadOnlyList<ContractDocumentView> documents, DateOnly lastDay, CancellationToken cancellationToken)
     {
-        foreach (var document in documents)
-        {
-            var found = await deadlines.ForDocumentAsync(document.DocumentId, current.Id, cancellationToken).ConfigureAwait(false);
-            var match = found?.FirstOrDefault(view => view.Deadline.Kind == DeadlineKind.Cancellation
-                && view.Deadline.State == DeadlineState.Open && view.Deadline.DueDate == lastDay);
-            if (match is not null)
-            {
-                return match.Deadline.Id;
-            }
-        }
-
-        return null;
+        // One query however many documents the contract has.
+        var found = await deadlines.ForDocumentsAsync([.. documents.Select(document => document.DocumentId)], current.Id, cancellationToken).ConfigureAwait(false);
+        return found.FirstOrDefault(view => view.Deadline.Kind == DeadlineKind.Cancellation
+            && view.Deadline.State == DeadlineState.Open && view.Deadline.DueDate == lastDay)?.Deadline.Id;
     }
 }

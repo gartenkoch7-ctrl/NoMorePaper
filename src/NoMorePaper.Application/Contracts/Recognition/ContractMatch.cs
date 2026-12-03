@@ -5,7 +5,7 @@ namespace NoMorePaper.Application.Contracts.Recognition;
 /// <param name="IsNew">A new contract is suggested ("neuer Vertrag").</param>
 /// <param name="By">
 /// How it was found, a fixed word safe to log: <c>linked</c>, <c>contract-number</c>, <c>meter-number</c>,
-/// <c>provider</c>, <c>new</c>, <c>ambiguous</c> or <c>none</c>.
+/// <c>provider</c>, <c>new</c>, <c>ambiguous</c>, <c>blocked</c> (taken off a contract or suggestion discarded) or <c>none</c>.
 /// </param>
 public sealed record ContractMatch(ContractCandidate? Contract, bool IsNew, string By)
 {

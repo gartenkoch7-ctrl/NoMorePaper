@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using NoMorePaper.Application.Accounts;
+using NoMorePaper.Application.Contracts;
 using NoMorePaper.Application.Documents;
 using NoMorePaper.Application.Processing;
 using NoMorePaper.Domain.Classification;
@@ -18,6 +19,7 @@ public sealed class HandOverDocument(
     IAccountStore accounts,
     IAccountPreferencesStore preferences,
     IJobQueue queue,
+    IContractStore contracts,
     ICurrentAccount current,
     ILogger<HandOverDocument> logger)
 {
@@ -55,9 +57,14 @@ public sealed class HandOverDocument(
         var hidden = recognizeAgain ? new List<Guid>() : await HiddenEntriesAsync(document, newOwnerId, audience, cancellationToken).ConfigureAwait(false);
         document.HandOver(current.Id, newOwnerId, wanted.NewDocumentsPrivate, hidden);
 
+        // The contract of the previous owner is none of the new owner's, nor are the unchecked values read from the
+        // document for it: they go, and the contract stage runs again for the new owner, also when the fields stay
+        // (recognition then keeps them and the stages after it follow).
+        var released = await contracts.ReleaseDocumentAsync(id, cancellationToken).ConfigureAwait(false);
+
         // Same transaction as the hand-over (the store's, still open): a Worker sees the new owner and
         // the new job together, or neither.
-        var requeued = recognizeAgain && await queue.RequeueRecognitionAsync(id, cancellationToken).ConfigureAwait(false);
+        var requeued = (recognizeAgain || released) && await queue.RequeueRecognitionAsync(id, cancellationToken).ConfigureAwait(false);
         await documents.SaveAsync(cancellationToken).ConfigureAwait(false);
         logger.HandedOver(current.Id, id, newOwnerId, requeued, hidden.Count);
         return ChangeOutcome.Changed;

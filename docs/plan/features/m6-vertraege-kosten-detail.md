@@ -93,3 +93,8 @@ Roadmap-Status. **Akzeptanz:** Build grün, Katalog vollständig.
 ## Rückblick (nach Abschluss)
 | Paket | geplante Stufe | passend? | Anmerkung |
 |---|---|---|---|
+
+## Review-Korrekturen (Backend, Branch fix/m06-backend-review)
+- Korpus der Erkennungsmessung (E6): 11 Beispiele als `.txt`-OCR-Texte (9 Versorgerdokumente), keine PDFs; weniger als 8 Layouts. Verbrauchsschwelle 0,75.
+- B4 nur Backend (Tarif/Wert bestätigen, Preishinweis ausblenden); die Oberfläche folgt zuerst als Stitch-Entwurf.
+- E2/E3: Migration `ContractLinkBlocks` (Sperre je Dokument), unvermeidbar. E7: ADR-0031 als Vorschlag, Entscheidung offen.

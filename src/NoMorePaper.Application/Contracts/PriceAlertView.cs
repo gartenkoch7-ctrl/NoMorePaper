@@ -17,4 +17,11 @@ public sealed record PriceAlertView(
     PriceBasis? BaseBasis,
     string Currency,
     Guid? DeadlineId,
-    Guid? DocumentId);
+    Guid? DocumentId)
+{
+    /// <summary>The hint is still shown this many days after the new prices apply; nobody has to dismiss it to make it go away.</summary>
+    public const int ShownDaysAfterEffective = 90;
+
+    /// <summary>Whether the hint is still to be shown on <paramref name="today"/>.</summary>
+    public bool IsCurrent(DateOnly today) => today <= EffectiveFrom.AddDays(ShownDaysAfterEffective);
+}

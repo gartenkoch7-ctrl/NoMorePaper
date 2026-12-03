@@ -40,6 +40,12 @@ public sealed partial class EfDeadlineStore(AppDbContext db) : IDeadlineStore
             : null;
     }
 
+    public async Task<IReadOnlyList<DeadlineView>> ForDocumentsAsync(
+        IReadOnlyCollection<Guid> documentIds, Guid viewerId, CancellationToken cancellationToken) =>
+        documentIds.Count == 0
+            ? []
+            : await ToViewsAsync(VisibleTo(viewerId).Where(deadline => documentIds.Contains(deadline.DocumentId)), viewerId, cancellationToken).ConfigureAwait(false);
+
     public async Task<UpcomingDeadlines> UpcomingAsync(Guid viewerId, DateOnly today, int days, int max, CancellationToken cancellationToken)
     {
         var last = today.AddDays(days);

@@ -5,16 +5,10 @@ using NoMorePaper.Domain.Contracts;
 
 namespace NoMorePaper.Application.Contracts;
 
-/// <summary>
-/// The checks before a change to a contract, in the order every such use case needs: the account still exists, sees
-/// the contract (else "not found", so a private contract stays hidden) and is its owner (else "forbidden").
-/// </summary>
-internal static class ContractGuard
+/// <summary>A service, not a static helper: it reads the database and logs (AGENTS.md 2.6).</summary>
+public sealed class ContractGuard(IContractStore contracts, ICurrentAccount current, ILogger<ContractGuard> logger) : IContractGuard
 {
-    /// <param name="action">Fixed word for the log, e.g. <c>confirm</c>.</param>
-    /// <returns>The tracked contract and <see cref="ChangeOutcome.Changed"/>, or <c>null</c> and the refusal (logged).</returns>
-    public static async Task<(UtilityContract? Contract, ChangeOutcome Outcome)> LoadAsync(
-        IContractStore contracts, ICurrentAccount current, ILogger logger, Guid id, string action, CancellationToken cancellationToken)
+    public async Task<(UtilityContract? Contract, ChangeOutcome Outcome)> LoadAsync(Guid id, string action, CancellationToken cancellationToken)
     {
         if (!await current.ExistsAsync(cancellationToken).ConfigureAwait(false))
         {

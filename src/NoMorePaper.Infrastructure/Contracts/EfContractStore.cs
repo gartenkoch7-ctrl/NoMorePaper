@@ -13,6 +13,8 @@ namespace NoMorePaper.Infrastructure.Contracts;
 /// </summary>
 public sealed partial class EfContractStore(AppDbContext db) : IContractStore
 {
+    private readonly List<Guid> _discarding = [];
+
     public async Task<IReadOnlyList<ContractBundle>> ListVisibleAsync(Guid viewerId, CancellationToken cancellationToken) =>
         await BundlesAsync(VisibleTo(viewerId).AsNoTracking(), cancellationToken).ConfigureAwait(false);
 
@@ -41,13 +43,50 @@ public sealed partial class EfContractStore(AppDbContext db) : IContractStore
 
     public Task RemoveAsync(UtilityContract contract, CancellationToken cancellationToken)
     {
-        // Meter, readings, tariffs, links and alerts go with it through the foreign keys' cascade.
+        // Meter, readings, tariffs, links and alerts go with it through the foreign keys' cascade. Two things do not: the
+        // alerts' automatic special cancellations (their key only lets go), and the documents' wish not to be suggested
+        // for a contract again: without the block the next run would bring the discarded suggestion back. Both are done in
+        // SaveAsync, in one transaction with the delete, so a failed discard leaves no block behind.
+        _discarding.Add(contract.Id);
         db.Contracts.Remove(contract);
         return Task.CompletedTask;
     }
 
-    public async Task SaveAsync(CancellationToken cancellationToken) =>
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    public async Task SaveAsync(CancellationToken cancellationToken)
+    {
+        if (_discarding.Count == 0)
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
+        var discarding = _discarding.ToList();
+        _discarding.Clear();
+        var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false) : null;
+        try
+        {
+            foreach (var id in discarding)
+            {
+                await db.Database.ExecuteSqlAsync(
+                    $"INSERT INTO contract_link_blocks (document_id, blocked_at) SELECT document_id, now() FROM contract_documents WHERE contract_id = {id} ON CONFLICT (document_id) DO NOTHING",
+                    cancellationToken).ConfigureAwait(false);
+                await new ContractFindings(db).RemoveAlertCancellationsAsync(id, cancellationToken).ConfigureAwait(false);
+            }
+
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            if (own is not null)
+            {
+                await own.CommitAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            if (own is not null)
+            {
+                await own.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+    }
 
     // The contracts of the viewer and the shared ones, by provider; the ids tell the rest which rows to load.
     private IQueryable<UtilityContract> VisibleTo(Guid viewerId) =>

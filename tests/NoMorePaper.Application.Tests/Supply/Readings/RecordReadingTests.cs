@@ -98,6 +98,32 @@ public sealed class RecordReadingTests
         Assert.True(_store.Readings.Single(reading => reading.Day == s_today).NeedsReview);
     }
 
+    [Fact]
+    public async Task AnOddHomeAssistantValue_ThatReplacesTheDaysValue_IsMarkedToCheckToo()
+    {
+        await Record(new ReadingEntry(s_today.AddDays(-10), 1000m, ReadingSource.Manual));
+        await Record(new ReadingEntry(s_today, 1010m, ReadingSource.HomeAssistant));
+        Assert.False(_store.Readings.Single(reading => reading.Day == s_today).NeedsReview);
+
+        var result = await Record(new ReadingEntry(s_today, 900m, ReadingSource.HomeAssistant));
+
+        Assert.Equal(RecordOutcome.Replaced, result.Outcome);
+        Assert.True(_store.Readings.Single(reading => reading.Day == s_today).NeedsReview);
+    }
+
+    [Fact]
+    public async Task AWeakerValueThatDiffersMuch_NeverMarksACheckedBillsRow()
+    {
+        var bill = Reading.Record(_store.Meter.Id, s_today, 12874m, ReadingSource.Invoice, Guid.CreateVersion7(), s_now);
+        bill.Confirm();
+        _store.Readings.Add(bill);
+
+        var result = await Record(new ReadingEntry(s_today, 12790m, ReadingSource.HomeAssistant));
+
+        Assert.Equal((RecordOutcome.Kept, true), (result.Outcome, result.Conflict));
+        Assert.False(bill.NeedsReview);
+    }
+
     [Theory]
     [InlineData("-1", 0, RecordOutcome.InvalidValue)]
     [InlineData("1.0005", 0, RecordOutcome.InvalidValue)]

@@ -17,7 +17,7 @@ public sealed class ChangeContractTests
     private readonly RecordingLogger<ChangeContract> _log = new();
     private readonly ChangeContract _change;
 
-    public ChangeContractTests() => _change = new ChangeContract(_store, _current, new FixedClock(s_now), _log);
+    public ChangeContractTests() => _change = new ChangeContract(_store, new ContractGuard(_store, _current, new RecordingLogger<ContractGuard>()), _current, new FixedClock(s_now), _log);
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -111,7 +111,8 @@ public sealed class ChangeContractTests
     public async Task Documents_AreLinked_Refused_AndUnlinked()
     {
         var contract = Own(isPrivate: false);
-        var documents = new ChangeContractDocuments(_store, _current, new FixedClock(s_now), new RecordingLogger<ChangeContractDocuments>());
+        var documents = new ChangeContractDocuments(
+            _store, new ContractGuard(_store, _current, new RecordingLogger<ContractGuard>()), _current, new FixedClock(s_now), new RecordingLogger<ChangeContractDocuments>());
         var document = Guid.CreateVersion7();
         var taken = Guid.CreateVersion7();
         var gone = Guid.CreateVersion7();

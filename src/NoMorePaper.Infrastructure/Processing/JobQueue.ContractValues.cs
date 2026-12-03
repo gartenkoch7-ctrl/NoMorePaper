@@ -10,44 +10,9 @@ namespace NoMorePaper.Infrastructure.Processing;
 // What the contract stage writes (JobQueue.Contracts.cs); the caller holds the document's lock and saves.
 public sealed partial class JobQueue
 {
-    // A text without utility hints (or without text) keeps nothing of what earlier runs read from it and nobody checked:
-    // its unchecked values, its shown price alert and that alert's special cancellation go.
-    private async Task ForgetContractFindingsAsync(Guid documentId, CancellationToken cancellationToken)
-    {
-        var freed = await RemoveUncheckedContractValuesAsync(documentId, cancellationToken).ConfigureAwait(false);
-        await RemoveFreedCancellationsAsync(freed, null, cancellationToken).ConfigureAwait(false);
-    }
-
-    // A new run of the same document replaces what the last one read and nobody checked or dismissed yet. Deleted at
-    // once, before the new rows are added, so the unique keys (a contract's tariff per day, a meter's value per day)
-    // never see old and new together. Returns the deadlines of the removed alerts: the caller decides about them.
-    private async Task<List<Guid>> RemoveUncheckedContractValuesAsync(Guid documentId, CancellationToken cancellationToken)
-    {
-        await db.Tariffs.Where(tariff => tariff.DocumentId == documentId && tariff.NeedsReview)
-            .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
-        await db.Readings.Where(reading => reading.DocumentId == documentId && reading.Source == ReadingSource.Invoice && reading.NeedsReview)
-            .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
-        var alerts = db.Set<ContractPriceAlertRow>().Where(alert => alert.DocumentId == documentId && alert.DismissedAt == null);
-        var freed = await alerts.Where(alert => alert.DeadlineId != null).Select(alert => alert.DeadlineId!.Value)
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
-        await alerts.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
-        return freed;
-    }
-
-    // The special cancellation of a removed alert goes with it (the deadline stage leaves it to this stage unless it
-    // found it again, see KeepAlertCancellationsAsync), unless the new plan uses it again or a person confirmed or
-    // closed it.
-    private async Task RemoveFreedCancellationsAsync(List<Guid> freed, Guid? used, CancellationToken cancellationToken)
-    {
-        if (freed.Count == 0)
-        {
-            return;
-        }
-
-        var deadlines = await db.Deadlines.Where(deadline => freed.Contains(deadline.Id) && deadline.Id != used)
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
-        db.Deadlines.RemoveRange(deadlines.Where(deadline => deadline.IsAutomatic && deadline.State == DeadlineState.Open));
-    }
+    // A new run of the same document replaces what the last one read and nobody checked or dismissed yet; a text without
+    // utility hints keeps none of it. The rules are in ContractFindings, shared with unlinking and handing over.
+    private ContractFindings Findings => new(db);
 
     // Returns the special cancellation the plan's price alert uses, if any.
     private async Task<Guid?> WriteContractPlanAsync(Guid documentId, ContractPlan plan, CancellationToken cancellationToken)
@@ -89,10 +54,10 @@ public sealed partial class JobQueue
             : null;
     }
 
-    // One value per meter and day: a bill's value replaces a weaker source's and is marked when it differs much from
-    // the value it meets (ReadingConflict, ADR-0029); a stronger source's value stays, marked when they differ. A mark
-    // set on a value that stays is not taken back by a later run: only the person clears it. Readings by hand and from
-    // Home Assistant have no document, so no run deletes them.
+    // One value per meter and day: a bill's value takes over a weaker source's when the two agree (ReadingConflict,
+    // ADR-0029); when they differ much, the stored value stays and is marked, as does a stronger source's. A mark set
+    // on a value that stays is not taken back by a later run: only the person clears it. Readings by hand and from Home
+    // Assistant have no document, so no run deletes them; a bill's row that needs review is deleted by its next run.
     private async Task WriteMeterValuesAsync(
         Guid documentId, Guid meterId, Unit unit, IReadOnlyList<MeterValue> values, DateTimeOffset now, CancellationToken cancellationToken)
     {
@@ -127,10 +92,14 @@ public sealed partial class JobQueue
                 continue;
             }
 
+            // A bill's row that still "needs review" is deleted by the next run of its document, so a weaker source's
+            // value must never be turned into one (the old value would be lost). A bill that agrees with the stored value
+            // takes it over as checked: two sources agree. One that differs leaves the stored value in place, marked.
             var decision = ReadingConflict.Decide(old, ReadingSource.Invoice, value.Value, tolerance);
-            if (decision.Replace)
+            if (decision.Replace && !decision.Conflict)
             {
-                old.Replace(value.Value, ReadingSource.Invoice, documentId, decision.Conflict, now);
+                old.Replace(value.Value, ReadingSource.Invoice, documentId, conflict: false, now);
+                old.Confirm();
             }
             else if (decision.Conflict)
             {

@@ -31,9 +31,9 @@ public static class ContractAlertRules
         }
 
         var alerts = new List<ContractAlert>();
-        if (settings.PriceIncrease && priceAlert is not null)
+        if (settings.PriceIncrease && priceAlert is { } increase && increase.IsCurrent(today))
         {
-            alerts.Add(PriceIncrease(priceAlert));
+            alerts.Add(PriceIncrease(increase));
         }
 
         if (settings.HighUsage && HighUsage(bundle, settings.HighUsageFactor, today) is { } high)

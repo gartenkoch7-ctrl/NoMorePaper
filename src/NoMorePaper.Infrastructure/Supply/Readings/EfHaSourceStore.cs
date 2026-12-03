@@ -98,7 +98,18 @@ public sealed class EfHaSourceStore(AppDbContext db) : IHaSourceStore
             existing.CheckedAt = null;
         }
 
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateException)
+        {
+            // Two members assigned the meter at once (the contract is the key), or the account or contract is gone: the
+            // one that lost is told as for a meter another member has, never as a server error.
+            db.ChangeTracker.Clear();
+            return false;
+        }
+
         db.ChangeTracker.Clear();
         return true;
     }

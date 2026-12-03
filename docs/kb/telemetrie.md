@@ -80,7 +80,7 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 - Server 1750–1799 (Verträge, Kündigung, CHECK24-Übergabe, `ContractsLog`), 1950–1999 (Messungen und
   `POST /api/v1/readings`, `ReadingsLog`).
 - Worker 2800–2849 (HA-Abholer, `HaReadingPollerLog`), 2850–2869 (Verträge-Bestand).
-- Infrastructure 3470–3489 (LLM-Prüfung der Verträge, `ContractAssessorLog`), 3490–3499 (Zählerfoto).
+- Infrastructure 3470–3489 (LLM-Prüfung der Verträge, `ContractAssessorLog`), 3490–3499 (Abruf bei Home Assistant, `ReadingHaLog`; der Vorschlag aus dem Zählerfoto loggt in Application 6210).
 - Web.Client 4850–4899 (Verträge, Kündigung, CHECK24-Dialog), 4450–4499 (Messungen, Zählerfoto), 4550–4599
   (Verlauf, Diagramm).
 - Application 6000–6099 (Stufe `Contracts`, `ContractsStageLog`), 6100–6199 (Verträge), 6200–6299 (Messungen,
@@ -127,7 +127,7 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 1701 | Information | `Server/Trash/TrashLog` | Papierkorb-Anfrage beantwortet: Aktion, Eintrag-Id, Ergebnis |
 | 1702 | Information | `Server/Trash/TrashLog` | Papierkorb geleert: Anzahl Einträge endgültig entfernt |
 | 1750 | Debug | `Server/Contracts/ContractsLog` | Verträge aufgelistet: Anzahl Verträge, Anzahl Kostenzeilen |
-| 1751 | Information | `Server/Contracts/ContractsLog` | Vertragsanfrage beantwortet: Aktion (`create`, `edit`, `confirm`, `end`, `discard`, `link`, `unlink`, `cancellation-deadline`), Vertrags-Id, Ergebnis |
+| 1751 | Information | `Server/Contracts/ContractsLog` | Vertragsanfrage beantwortet: Aktion (`create`, `edit`, `confirm`, `end`, `discard`, `link`, `unlink`, `cancellation-deadline`, `confirm-tariff`, `confirm-reading`, `dismiss-price-alert`), Vertrags-Id, Ergebnis |
 | 1752 | Debug | `Server/Contracts/ContractsLog` | Vertrag gelesen: Vertrags-Id, gefunden ja/nein |
 | 1760 | Debug | `Server/Supply/Alerts/AlertsLog` | Hinweise eines Vertrags beantwortet (`GET /api/contracts/{id}/alerts`): Vertrags-Id, gefunden ja/nein, Anzahl Hinweise |
 | 1761 | Debug | `Server/Supply/Alerts/AlertsLog` | Hinweis-Einstellungen beantwortet (`GET`/`PUT /api/alert-settings`): Aktion, Ergebnis |
@@ -231,7 +231,6 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 3401 | Warning | `Infrastructure/Composition/KeyRingCertificateGuard` | Kein Zertifikat konfiguriert, Schlüsselring unverschlüsselt (nur Development) |
 | 3410 | Warning | `Infrastructure/Composition/UnencryptedKeyRevocation` | Unverschlüsselte Schlüssel von vor dem Zertifikat (vor M2) widerrufen: Anzahl; alle Sitzungen enden einmal |
 | 3450 | Information | `Infrastructure/Recognition/DeadlineAssessorLog` | Modell hat die Ausschnitte nach Fristen gelesen: Länge der Ausschnitte (Zeichen), Prompt-Tokens, Dauer in ms, Zahl der Fristen |
-| 3451 | Information | `Infrastructure/Processing/DeadlineQueueLog` | Eine Bearbeitung hat die Fristenstufe des Dokuments übernommen (Id); ein laufender Versuch verliert seinen Anspruch |
 | 3490 | Warning | `Infrastructure/HomeAssistant/ReadingHaLog` | Home Assistant antwortet nicht: Grund (Wort, nie die Adresse) |
 | 3491 | Warning | `Infrastructure/HomeAssistant/ReadingHaLog` | Home Assistant antwortet mit unerwartetem Statuscode: Statuscode |
 | 3492 | Warning | `Infrastructure/HomeAssistant/ReadingHaLog` | Home Assistant liefert eine Antwort, die keine Zustandsliste ist |
@@ -635,7 +634,7 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 5956 | Debug | `Application/Integration/IntegrationLog` | `/api/v1/deadlines` beantwortet: Konto-Id, Anzahl gelieferte von Anzahl offener Fristen |
 | 6000 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Vertragsstufe beginnt: Dokument-Id, Versuch |
 | 6001 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Dokument einem Vertrag zugeordnet: Dokument-, Vertrags-Id, wodurch (`linked`/`contract-number`/`meter-number`/`provider`/`new`), ob neuer Vorschlag, Zahl der Tarife (0/1) und Zählerstände, ob Preiserhöhung, Dauer in ms, Zahl verworfener Werte |
-| 6002 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Vertragsstufe hat nichts übernommen: Dokument-Id, Grund (`no-hints`, `no-owner`, `no-text`, `no-utility-document`, `none` = ohne Anbieter oder verknüpfter Vertrag nicht sichtbar, `ambiguous` = mehrere gleich gute Verträge, `linked` = verknüpfter Vertrag anderer Sparte, `new` = Vorschlag nicht anlegbar) |
+| 6002 | Information | `Application/Contracts/Recognition/ContractsStageLog` | Vertragsstufe hat nichts übernommen: Dokument-Id, Grund (`no-hints`, `no-owner`, `no-text`, `no-utility-document`, `none` = ohne Anbieter oder verknüpfter Vertrag nicht sichtbar, `ambiguous` = mehrere gleich gute Verträge, `linked` = verknüpfter Vertrag anderer Sparte, `new` = Vorschlag nicht anlegbar, `blocked` = Dokument wurde vom Vertrag gelöst oder der Vorschlag verworfen: kein neuer Vorschlag) |
 | 6003 | Debug | `Application/Contracts/Recognition/ContractsStageLog` | Ein gelesener Wert steht so nicht im Text und wurde verworfen: Feld als festes Wort (`provider`, `contract-number`, `meter-number`, `period`, `consumption`, `meter-value`, `working-price`, `base-price`, `prices-from`, `old-price`, `cancel-by`, `vat`), Dokument-Id; nie der Wert |
 | 6004 | Warning | `Application/Contracts/Recognition/ContractsStageLog` | LLM blieb belegt: Dokument-Id, ob der Auftrag zurückgegeben wurde; der Versuch zählt nicht |
 | 6005 | Warning | `Application/Contracts/Recognition/ContractsStageLog` | Versuch fehlgeschlagen: Versuch, Dokument-Id, Grund (Ausnahmetyp oder fester Grund), nächster Versuch |
@@ -654,6 +653,9 @@ keinen freien Hunderterblock mehr und bekommt darum 6000–6999 dazu (Architektu
 | 6107 | Warning | `Application/Contracts/ContractLog` | Änderung am Vertrag abgelehnt: Konto-Id, Ergebnis (`NotFound`, `Forbidden`, `Invalid`, `Conflict`), Aktion als festes Wort, Vertrags-Id |
 | 6108 | Information | `Application/Contracts/ContractLog` | Frist „Kündigung“ für das nächste Kündigungsdatum angelegt: Frist-, Vertrags-, Dokument-, Konto-Id |
 | 6109 | Information | `Application/Contracts/ContractLog` | Frist „Kündigung“ angefragt, gibt es schon: Frist-, Vertrags-, Konto-Id |
+| 6110 | Information | `Application/Contracts/ContractLog` | Tarif geprüft (bestätigt): Konto-, Tarif-, Vertrags-Id |
+| 6111 | Information | `Application/Contracts/ContractLog` | Zählerwert geprüft (bestätigt): Konto-, Wert-, Vertrags-Id |
+| 6112 | Information | `Application/Contracts/ContractLog` | Preishinweis ausgeblendet: Konto-, Hinweis-, Vertrags-Id |
 | 6200 | Information | `Application/Supply/Readings/ReadingIngestLog` | Messung gespeichert: Zähler-Id, Quelle, Ausgang, Konflikt ja/nein |
 | 6201 | Information | `Application/Supply/Readings/ReadingIngestLog` | Messung abgelehnt: Quelle, Grund |
 | 6202 | Information | `Application/Supply/Readings/ReadingIngestLog` | Messung sieht ungewöhnlich aus, Rückfrage: Zähler-Id, Quelle, Art |

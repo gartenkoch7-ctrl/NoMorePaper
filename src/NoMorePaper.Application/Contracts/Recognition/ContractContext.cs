@@ -14,9 +14,11 @@ namespace NoMorePaper.Application.Contracts.Recognition;
 /// The contracts its values may go to (a private document's only to private contracts of its owner), with the linked
 /// one when it is among them.
 /// </param>
+/// <param name="LinkBlocked">Somebody took the document off a contract or threw its suggestion away: no new suggestion for it (it matches only a contract it is put on by hand).</param>
 public sealed record ContractContext(
     string? Correspondent,
     Guid OwnerId,
     bool IsPrivate,
     Guid? LinkedContractId,
-    IReadOnlyList<ContractCandidate> Candidates);
+    IReadOnlyList<ContractCandidate> Candidates,
+    bool LinkBlocked = false);

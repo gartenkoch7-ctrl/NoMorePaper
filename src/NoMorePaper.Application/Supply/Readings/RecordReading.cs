@@ -105,11 +105,19 @@ public sealed class RecordReading(IReadingStore store, IDocumentTextReader docum
             if (decision.Replace)
             {
                 same.Replace(entry.Value, entry.Source, entry.DocumentId, decision.Conflict, now);
+
+                // The odd value of a source nobody confirms (Home Assistant) is marked as a new one is, also as a replacement.
+                if (!finding.IsPlausible && !byPerson)
+                {
+                    same.MarkForReview();
+                }
+
                 result = new RecordResult(RecordOutcome.Replaced, same, Conflict: decision.Conflict);
             }
             else
             {
-                if (decision.Conflict)
+                // A checked bill's row is never marked: the next run of that bill would delete a marked one (JobQueue).
+                if (decision.Conflict && same.Source != ReadingSource.Invoice)
                 {
                     same.MarkForReview();
                 }
