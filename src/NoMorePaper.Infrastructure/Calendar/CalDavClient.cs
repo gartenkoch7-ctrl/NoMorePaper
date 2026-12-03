@@ -65,13 +65,22 @@ public sealed partial class CalDavClient : ICalendarClient, IDisposable
         return await CreateAsync(home, credentials, cancellationToken).ConfigureAwait(false);
     }
 
+    // The zone turns times and the 9:00 alarm into UTC (IcsWriter).
+    public string EventFormat => _settings.TimeZoneId;
+
+    public Uri EventAddress(Uri calendar, Guid deadlineId)
+    {
+        ArgumentNullException.ThrowIfNull(calendar);
+        return new Uri(Collection(calendar), $"{deadlineId:D}.ics");
+    }
+
     public async Task<RemoteCalendarEvent> PutAsync(
         CalendarCredentials credentials, Uri calendar, CalendarEvent calendarEvent, CalendarPrecondition precondition, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(calendar);
         ArgumentNullException.ThrowIfNull(calendarEvent);
         ArgumentNullException.ThrowIfNull(precondition);
-        var target = new Uri(Collection(calendar), $"{calendarEvent.DeadlineId:D}.ics");
+        var target = EventAddress(calendar, calendarEvent.DeadlineId);
         var body = new Body(IcsWriter.Write(calendarEvent, _zone.Value), CalendarType);
         var reply = await SendAsync("put", HttpMethod.Put, target, credentials, body, null, precondition, cancellationToken).ConfigureAwait(false);
         var condition = precondition.MustBeNew ? "new" : precondition.RequiredETag is null ? "always" : "matching";

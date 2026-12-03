@@ -44,6 +44,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddClassification();
         services.AddDeadlines();
         services.AddIntegration();
+        Calendar.CalendarUseCases.AddCalendarSettings(services);
         return services;
     }
 

@@ -23,6 +23,7 @@ public static class CalendarRegistration
     {
         ArgumentNullException.ThrowIfNull(configuration);
         services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<ICalendarStore, EfCalendarStore>();
         services.AddSingleton<ICalendarClient>(provider =>
         {
             var http = new HttpClient(new SocketsHttpHandler

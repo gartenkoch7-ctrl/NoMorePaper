@@ -15,10 +15,20 @@ public interface ICalendarClient
     /// <see cref="CalendarProblem.NoCalendar"/> when the calendar can neither be found nor created.</exception>
     Task<Uri> DiscoverAsync(CalendarCredentials credentials, CancellationToken cancellationToken);
 
-    /// <summary>Writes the event into <paramref name="calendar"/> at an address made from its deadline.</summary>
+    /// <summary>
+    /// What else shapes the events <see cref="PutAsync"/> writes, e.g. the time zone of times and alarms: when it
+    /// changes, the sync writes every event again.
+    /// </summary>
+    string EventFormat { get; }
+
+    /// <summary>Where <see cref="PutAsync"/> writes the event of the deadline in <paramref name="calendar"/>; no request.</summary>
+    Uri EventAddress(Uri calendar, Guid deadlineId);
+
+    /// <summary>Writes the event into <paramref name="calendar"/> at <see cref="EventAddress"/>.</summary>
     /// <returns>The address and the new version of the event.</returns>
     /// <exception cref="CalendarException"><see cref="CalendarProblem.Conflict"/> when <paramref name="precondition"/> failed.</exception>
-    /// <exception cref="InvalidOperationException">The host cannot write events (e.g. its time zone is unknown); no request was sent.</exception>
+    /// <exception cref="InvalidOperationException">The host cannot write events: its time zone is unknown (inner
+    /// <see cref="TimeZoneNotFoundException"/> or <see cref="InvalidTimeZoneException"/>); no request was sent.</exception>
     Task<RemoteCalendarEvent> PutAsync(
         CalendarCredentials credentials, Uri calendar, CalendarEvent calendarEvent, CalendarPrecondition precondition, CancellationToken cancellationToken);
 
